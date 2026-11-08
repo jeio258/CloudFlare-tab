@@ -8,7 +8,7 @@ export function DigitalClockCard() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="flex h-full w-full items-center justify-center font-bold text-ink" style={{ fontFamily: 'Roboto, arial, sans-serif', fontSize: 15 }}>
+    <div className="fg flex h-full w-full items-center justify-center font-bold" style={{ fontFamily: 'Roboto, arial, sans-serif', fontSize: 15 }}>
       {`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`}
     </div>
   );

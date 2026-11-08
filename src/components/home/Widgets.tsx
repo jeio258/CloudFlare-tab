@@ -1,8 +1,8 @@
 // 挂件三件套：实时热榜 / 实时汇率 / 一言（玻璃卡风格对齐 WeatherChip，默认关）
 import { useFetch } from '../../lib/hooks';
 
-const CARD = 'w-[300px] rounded-xl bg-white/60 p-3 text-ink shadow-glass backdrop-blur-md';
-const TITLE = 'mb-2 flex items-center gap-1.5 text-sm font-semibold';
+const CARD = 'w-[300px] rounded-2xl glass p-3 fg';
+const TITLE = 'mb-2 flex items-center gap-1.5 text-sm font-semibold fg';
 
 // ===== 实时热榜 =====
 interface HotItem {
@@ -21,18 +21,18 @@ export function HotEventsCard() {
         实时热榜
       </div>
       {list.length > 0 ? (
-        <ol className="max-h-64 space-y-1 overflow-y-auto text-xs">
+        <ol className="scrollbar-none max-h-64 space-y-1 overflow-y-auto text-xs">
           {list.map((it, i) => (
             <li key={it.title}>
-              <a href={it.url} target="_blank" rel="noreferrer" className="flex gap-1.5 rounded px-1 py-0.5 hover:bg-black/5">
-                <span className={`w-4 shrink-0 text-center font-semibold ${i < 3 ? 'text-red-500' : 'text-gray-400'}`}>{i + 1}</span>
+              <a href={it.url} target="_blank" rel="noreferrer" className="glass-hover flex gap-1.5 rounded px-1 py-0.5">
+                <span className={`w-4 shrink-0 text-center font-semibold ${i < 3 ? 'text-[color:var(--danger)]' : 'fg-faint'}`}>{i + 1}</span>
                 <span className="truncate">{it.title}</span>
               </a>
             </li>
           ))}
         </ol>
       ) : (
-        <div className="py-4 text-center text-xs text-gray-400">{err ? '热榜加载失败' : '加载中…'}</div>
+        <div className="fg-faint py-4 text-center text-xs">{err ? '热榜加载失败' : '加载中…'}</div>
       )}
     </div>
   );
@@ -53,17 +53,17 @@ export function ExchangeRateCard() {
       {Object.keys(rates).length > 0 ? (
         <div className="grid grid-cols-3 gap-1.5">
           {FX.filter((c) => rates[c] > 0).map((c) => (
-            <div key={c} className="flex items-center gap-1 rounded bg-white/70 px-1.5 py-1">
+            <div key={c} className="glass-soft flex items-center gap-1 rounded px-1.5 py-1">
               <img src={`/images/${c}.png`} alt="" className="h-4 w-4 rounded-full" />
               <div className="leading-tight">
-                <div className="text-[10px] text-gray-500">{c}</div>
-                <div className="text-xs font-semibold">{rates[c]}</div>
+                <div className="fg-muted text-[10px]">{c}</div>
+                <div className="fg text-xs font-semibold">{rates[c]}</div>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="py-4 text-center text-xs text-gray-400">{err ? '汇率加载失败' : '加载中…'}</div>
+        <div className="fg-faint py-4 text-center text-xs">{err ? '汇率加载失败' : '加载中…'}</div>
       )}
     </div>
   );
@@ -77,7 +77,7 @@ export function YiyanCard() {
   return (
     <div className={`${CARD} w-[300px]`}>
       <p className="min-h-10 text-sm leading-6">{text || (err ? '一言加载失败' : '一言加载中…')}</p>
-      {text && author && <div className="mt-1 text-right text-xs text-gray-400">—— {author}</div>}
+      {text && author && <div className="fg-faint mt-1 text-right text-xs">—— {author}</div>}
     </div>
   );
 }

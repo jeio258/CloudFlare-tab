@@ -23,17 +23,19 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-[#12151a] text-white" style={{ fontFamily: 'Roboto, arial, sans-serif' }}>
-          <div className="text-5xl">:(</div>
-          <div className="text-lg font-semibold">页面出错了</div>
-          <div className="max-w-md text-center text-sm text-white/60">{this.state.error.message || '发生未知错误'}</div>
-          <button
-            type="button"
-            onClick={() => location.reload()}
-            className="rounded-full bg-white/85 px-5 py-2 text-sm font-semibold text-ink transition hover:bg-white"
-          >
-            刷新页面
-          </button>
+        <div className="flex h-screen w-screen items-center justify-center bg-[color:var(--ink)] p-6" style={{ fontFamily: 'Roboto, arial, sans-serif' }}>
+          <div className="glass flex w-full max-w-md flex-col items-center gap-4 rounded-2xl px-6 py-8 text-center fg">
+            <div className="text-4xl">:(</div>
+            <div className="text-lg font-semibold">页面出错了</div>
+            <div className="fg-muted text-sm">{this.state.error.message || '发生未知错误'}</div>
+            <button
+              type="button"
+              onClick={() => location.reload()}
+              className="btn-primary mt-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
+            >
+              刷新页面
+            </button>
+          </div>
         </div>
       );
     }

@@ -21,7 +21,7 @@ interface Props {
 }
 
 const AddIcon = () => (
-  <svg viewBox="0 0 24 24" className="h-5 w-5 text-ink" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+  <svg viewBox="0 0 24 24" className="fg-muted h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
     <path d="M12 5v14M5 12h14" strokeLinecap="round" />
   </svg>
 );
@@ -79,7 +79,8 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
 
   const { rootRef, onDropOn } = useCardDrag(cards, setCards);
 
-  const cardShell = 'card-hover-hitbox card-motion relative flex overflow-hidden border-0 bg-white shadow-card transition-transform duration-300 hover:-translate-y-0.5';
+  const cardShell =
+    'card-hover-hitbox relative flex overflow-hidden rounded-2xl glass-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]';
 
   // 统一方格网格布局（融合 standard/squares；64px 格，列 gap 32/行 gap 40 → 对齐参考站实测 160/168）
   // 卡片大小 → 网格占格（列,行）；size 显式按六选项，缺省默认一行一列（1×1）
@@ -171,7 +172,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
         onDrop={onDropOn(c.id)}
       >
         {isWidget(c) ? (
-          <div className={`${cardShell} h-full w-full rounded-[18px]`} style={{ backgroundColor: c.bgColor || undefined }}>
+          <div className={`${cardShell} glass h-full w-full`} style={{ backgroundColor: c.bgColor || undefined }}>
             <CardBody card={c} wide={wide} />
           </div>
         ) : (
@@ -181,7 +182,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
             rel="noreferrer"
             title={title}
             onClick={open(c.url, c.title)}
-            className={`${cardShell} h-full w-full rounded-[18px] cursor-grab ${wide ? 'items-center' : 'items-center justify-center'} active:cursor-grabbing`}
+            className={`${cardShell} h-full w-full cursor-grab ${wide ? 'items-center' : 'items-center justify-center'} active:cursor-grabbing`}
             style={{ backgroundColor: c.bgColor || undefined }}
           >
             <CardBody card={c} wide={wide} />
@@ -192,7 +193,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
           <>
             {/* 卡下名称：流内，溢出至行间隙显示 */}
             <span
-              className="mt-1 block w-full truncate text-center text-[14px] font-medium leading-[21px] text-white"
+              className="fg mt-1 block w-full truncate text-center text-[14px] font-medium leading-[21px]"
               style={{ fontFamily: 'Roboto, arial, sans-serif', color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
             >
               {c.title}
@@ -212,8 +213,10 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`rounded-full px-3 py-1 text-xs transition ${
-                t === cur ? 'bg-white/85 font-semibold text-ink shadow' : 'bg-white/25 text-white/85 hover:bg-white/40'
+              className={`rounded-full border px-4 py-2 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
+                t === cur
+                  ? 'border-[color:var(--glass-border)] bg-[var(--glass-bg-hover)] fg font-semibold'
+                  : 'fg-muted glass-hover border-transparent'
               }`}
             >
               {t}
@@ -231,7 +234,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
             type="button"
             onClick={onAddCard}
             aria-label="添加卡片"
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-card transition-transform duration-300 hover:-translate-y-0.5"
+            className="glass glass-hover fg-muted flex h-16 w-16 items-center justify-center rounded-2xl hover:text-[color:var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
           >
             <AddIcon />
           </button>
@@ -242,7 +245,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
           ref={menuRef}
           role="menu"
           aria-label={`卡片菜单：${ctxMenu.card.title}`}
-          className="fixed z-[1000] min-w-44 overflow-hidden rounded-lg bg-white py-1 shadow-glass"
+          className="glass-strong fixed z-[1000] min-w-44 overflow-hidden rounded-2xl py-1.5"
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -257,7 +260,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
             { key: 'delete', label: '删除此卡片', danger: true },
           ] as { key: string; label?: string; disabled?: boolean; danger?: boolean }[]).map((it) =>
             it.key.startsWith('sep') ? (
-              <div key={it.key} className="my-1 h-px bg-black/10" />
+              <div key={it.key} className="my-1 h-px bg-[var(--glass-border-soft)]" />
             ) : (
               <button
                 key={it.key}
@@ -265,7 +268,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
                 role="menuitem"
                 disabled={it.disabled}
                 onClick={() => onCtxAction(ctxMenu, it.key)}
-                className={`block w-full px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 ${it.danger ? 'text-red-500' : 'text-ink'}`}
+                className={`glass-hover block w-full px-3 py-2 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--accent)] disabled:cursor-not-allowed disabled:opacity-40 ${it.danger ? 'text-[color:var(--danger)]' : 'fg'}`}
               >
                 {it.label}
               </button>

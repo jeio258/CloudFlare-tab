@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经典纵向 · 管理后台</title><link rel="stylesheet" href="style.css"></head>
+<body data-plan="1" data-page="admin">
+<div class="wall"></div>
+<div class="stage" style="max-width:1000px">
+  <h2 style="font-size:22px;margin:0 0 4px">管理后台</h2>
+  <p style="color:var(--muted);font-size:12.5px;margin:0 0 20px">仅管理员可见 · 用户 / 公告 / 默认主页</p>
+  <div style="display:flex;gap:8px;margin-bottom:18px">
+    <button class="btn pri" data-tab2="dash">仪表盘</button><button class="btn" data-tab2="users">用户</button><button class="btn" data-tab2="notice">公告</button><button class="btn" data-tab2="default">默认主页</button>
+  </div>
+  <div class="sec"><div class="box">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 0">
+      <div><div class="ds">总用户</div><div style="font-size:26px">128</div></div>
+      <div><div class="ds">今日新增</div><div style="font-size:26px">6</div></div>
+      <div><div class="ds">开启分享</div><div style="font-size:26px">23</div></div>
+    </div>
+  </div></div>
+  <div class="sec"><div class="st">用户管理</div><div class="box">
+    <div class="row"><div><div class="lb">lanyue</div><div class="ds">管理员 · 正常 · 2026-10-01</div></div><div class="ctl"><button class="btn" data-act="禁用">禁用</button><button class="btn danger" data-act="删除用户">删除</button></div></div>
+    <div class="row"><div><div class="lb">tester</div><div class="ds">普通用户 · 正常 · 2026-10-12</div></div><div class="ctl"><button class="btn" data-act="禁用">禁用</button><button class="btn danger" data-act="删除用户">删除</button></div></div>
+  </div></div>
+  <div class="sec"><div class="st">公告</div><div class="box">
+    <div class="row"><div><div class="lb">站点维护通知</div><div class="ds">已发布 · 2026-11-01</div></div><div class="ctl"><button class="btn" data-act="编辑公告">编辑</button><button class="btn danger" data-act="删除公告">删除</button></div></div>
+  </div></div>
+  <div class="bottom"><a href="home.html">← 返回预览首页</a></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script></body></html>

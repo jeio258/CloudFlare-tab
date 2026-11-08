@@ -13,19 +13,19 @@ export default function AvatarMenu({ onOpenTab }: Props) {
       type="button"
       aria-label="用户入口"
       onClick={() => onOpenTab(isLogin ? 'home' : 'profile')}
-      className="-m-2 inline-block cursor-pointer rounded-full p-2"
+      className="-m-2 inline-block cursor-pointer rounded-full p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
     >
       {userInfo?.avatar ? (
         <img
           src={userInfo.avatar}
           alt=""
-          className="h-8 w-8 rounded-full border-2 border-black/35 object-cover transition-all hover:border-white/50"
+          className="h-8 w-8 rounded-full border border-[color:var(--glass-border)] object-cover shadow-[var(--glass-shadow-sm)] transition-colors hover:border-[color:var(--accent)]"
         />
       ) : (
         <img
           src="/favicon.ico"
           alt="默认头像"
-          className="h-8 w-8 rounded-full border-2 border-black/35 bg-white/60 object-cover transition-all hover:border-white/50"
+          className="h-8 w-8 rounded-full border border-[color:var(--glass-border)] bg-[var(--glass-bg)] object-cover shadow-[var(--glass-shadow-sm)] transition-colors hover:border-[color:var(--accent)]"
         />
       )}
     </button>

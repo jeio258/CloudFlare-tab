@@ -1,11 +1,12 @@
 // 个人中心：资料编辑 + 改密码
 import { useEffect, useState } from 'react';
-import { Button, Form, Input, Select, message, Divider } from 'antd';
+import { Button, Form, Input, Select, message } from 'antd';
 import { UserOutlined, LockOutlined, SaveOutlined } from '@ant-design/icons';
 import { useAuth } from '../../../store/auth';
 import { post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
 import type { UserInfo } from '../../../api/types';
+import { Pane } from './ui';
 
 export function ProfilePanel() {
   const { token, userInfo, setUserInfo, logout } = useAuth();
@@ -48,9 +49,9 @@ export function ProfilePanel() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="mb-2 text-sm font-semibold">基础资料</div>
+    <Pane>
+      <div className="glass-soft rounded-2xl p-4">
+        <div className="mb-3 text-[13px] font-semibold fg">基础资料</div>
         <Form form={infoForm} layout="vertical" requiredMark={false}>
           <Form.Item name="username" label="用户名" rules={[{ required: true }]}>
             <Input prefix={<UserOutlined />} />
@@ -76,10 +77,8 @@ export function ProfilePanel() {
         </Form>
       </div>
 
-      <Divider />
-
-      <div>
-        <div className="mb-2 text-sm font-semibold">修改密码</div>
+      <div className="glass-soft rounded-2xl p-4">
+        <div className="mb-3 text-[13px] font-semibold fg">修改密码</div>
         <Form form={pwdForm} layout="vertical" requiredMark={false}>
           <Form.Item name="oldPassword" label="原密码" rules={[{ required: true }]}>
             <Input.Password prefix={<LockOutlined />} />
@@ -106,10 +105,9 @@ export function ProfilePanel() {
         </Form>
       </div>
 
-      <Divider />
       <Button danger block onClick={logout}>
         退出登录
       </Button>
-    </div>
+    </Pane>
   );
 }

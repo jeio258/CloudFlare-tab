@@ -21,11 +21,11 @@ export function DashboardSection() {
     { label: '分享开启', value: d?.shareUsers },
   ];
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
       {items.map((it) => (
-        <div key={it.label} className="rounded-lg border border-gray-200 px-4 py-3">
-          <div className="text-xs text-gray-400">{it.label}</div>
-          <div className="text-2xl font-semibold text-ink">{it.value ?? '-'}</div>
+        <div key={it.label} className="glass rounded-2xl px-3 py-3 sm:px-4">
+          <div className="text-[11px] fg-faint">{it.label}</div>
+          <div className="mt-1 text-xl font-semibold fg sm:text-2xl">{it.value ?? '-'}</div>
         </div>
       ))}
     </div>

@@ -20,7 +20,7 @@ export function MemoCard({ id, compact }: CompProps) {
       value={text}
       onChange={(e) => setText(e.target.value)}
       placeholder="记一笔…"
-      className="h-full w-full resize-none bg-transparent px-1 text-[10px] leading-tight text-ink outline-none placeholder:text-gray-300"
+      className="fg h-full w-full resize-none bg-transparent px-1 text-[10px] leading-tight outline-none placeholder:text-[color:var(--fg-faint)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--accent)]"
       rows={compact ? 2 : 3}
     />
   );

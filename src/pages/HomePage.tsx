@@ -25,7 +25,7 @@ function GridToggleButton({ immersive, onToggle }: { immersive: boolean; onToggl
       type="button"
       aria-label={immersive ? '退出沉浸状态' : '进入沉浸状态'}
       onClick={onToggle}
-      className="fixed right-[76px] top-[16px] z-50 -m-3.5 p-3.5 text-white/95 transition-colors hover:text-white"
+      className="fixed right-[62px] top-[14px] z-50 grid h-8 w-8 place-items-center rounded-full glass-soft glass-hover fg-muted hover:text-[color:var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
     >
       <svg viewBox="0 0 1024 1024" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
         <path d="M864 144H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm0 400H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zM464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm0 400H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16z" />
@@ -66,7 +66,7 @@ export default function HomePage() {
           settings.simpleText ? (
             <div
               onClick={() => settings.simpleExitByText && updateSettings({ simpleMode: false })}
-              className={`flex flex-none items-center justify-center px-4 pt-[62px] text-center text-white ${settings.simpleExitByText ? 'cursor-pointer' : ''}`}
+              className={`fg flex flex-none items-center justify-center px-4 pt-[62px] text-center ${settings.simpleExitByText ? 'cursor-pointer' : ''}`}
               style={{ minHeight: settings.simpleTextHeight, color: settings.simpleChangeColor ? settings.simpleTextColor : undefined }}
             >
               {settings.simpleText}

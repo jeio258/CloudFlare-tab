@@ -1,5 +1,6 @@
-// 搜索栏：设置驱动（默认引擎/联想开关），玻璃面 600×48 对齐参考
+// 搜索栏：设置驱动（默认引擎/联想开关），玻璃拟态面（p6 基准）
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useSite } from '../../store/site';
 import { STORAGE_KEYS, readJSON, writeJSON } from '../../lib/storage';
 
@@ -79,6 +80,11 @@ export function openUrl(url: string, mode: 'newtab' | 'new' | 'self') {
   else window.open(url, '_blank', 'noopener');
 }
 
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]';
+const MENU_ITEM_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--accent)]';
+
 export default function SearchBar() {
   const { settings, updateSettings } = useSite();
   const engine = allEngines(settings).find((e) => e.value === settings.engine) || ENGINES[0];
@@ -138,40 +144,64 @@ export default function SearchBar() {
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
   }, [engOpen]);
+  // 外观设置（高度/圆角/宽度/透明度）仍由设置面板驱动：圆角与透明度只能内联下发，
+  // 透明度写进 --glass-bg，玻璃面其余（模糊/描边/阴影）保持 token 口径
+  const surfaceStyle = {
+    maxWidth: settings.searchMaxWidth,
+    height: h,
+    borderRadius: settings.searchRadius,
+    '--glass-bg': `rgba(255,255,255,${alpha})`,
+  } as CSSProperties;
   return (
-    <div className="pointer-events-none flex h-min items-center *:pointer-events-auto">
+    <div className="pointer-events-none relative z-30 flex h-min items-center *:pointer-events-auto">
+      {/* z-30 上提到不含 backdrop-filter 的外层：玻璃面自身形成层叠上下文后，内部下拉仍整体压在卡片之上 */}
       <div
-        className="relative z-30 flex w-[73vw] items-stretch overflow-visible shadow-glass backdrop-blur-[40px] backdrop-saturate-200"
-        style={{ maxWidth: settings.searchMaxWidth, height: h, borderRadius: settings.searchRadius, backgroundColor: `rgba(255,255,255,${alpha})` }}
+        className="glass relative flex w-[73vw] items-stretch overflow-visible rounded-2xl transition-colors focus-within:border-[color:var(--accent)]"
+        style={surfaceStyle}
       >
         {/* 引擎选择（self-stretch 统一内外高度，移动端不溢出裁切） */}
-        <div ref={engRef} className="relative flex items-stretch">
+        <div ref={engRef} className="relative flex items-stretch rounded-l-[inherit]">
           <button
             type="button"
             onClick={() => setEngOpen((o) => !o)}
-            className="flex items-center gap-1.5 self-stretch pl-4 pr-2 text-sm text-ink transition-colors hover:bg-black/5"
+            aria-haspopup="listbox"
+            aria-expanded={engOpen}
+            className={`glass-hover flex items-center gap-1.5 self-stretch rounded-l-[inherit] pl-4 pr-2.5 fg-muted hover:text-[color:var(--fg)] ${FOCUS_RING}`}
           >
             <img src={engine.icon} alt={engine.name} className="h-6 w-6 object-contain" />
-            <svg viewBox="0 0 1024 1024" className="h-3 w-3 opacity-30 transition-transform" fill="currentColor" aria-hidden>
+            <svg viewBox="0 0 1024 1024" className="h-3 w-3 fg-faint transition-transform" fill="currentColor" aria-hidden>
               <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
             </svg>
           </button>
           {engOpen && (
-            <div className="absolute left-0 top-full z-[60] mt-1 min-w-36 overflow-hidden rounded-lg bg-white py-1 shadow-glass">
-              {allEngines(settings).map((e) => (
-                <button
-                  key={e.value}
-                  type="button"
-                  onClick={() => {
-                    updateSettings({ engine: e.value });
-                    setEngOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-ink transition-colors hover:bg-black/5"
-                >
-                  <img src={e.icon} alt="" className="h-5 w-5 object-contain" />
-                  {e.name}
-                </button>
-              ))}
+            <div
+              role="listbox"
+              aria-label="搜索引擎"
+              className="glass-strong absolute left-0 top-full z-[60] mt-2 max-h-80 min-w-[150px] overflow-y-auto rounded-2xl p-1.5"
+            >
+              {allEngines(settings).map((e) => {
+                const active = e.value === engine.value;
+                return (
+                  <button
+                    key={e.value}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    onClick={() => {
+                      updateSettings({ engine: e.value });
+                      setEngOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${MENU_ITEM_RING} ${
+                      active
+                        ? 'bg-[var(--accent-weak)] fg'
+                        : 'fg-muted hover:bg-[var(--glass-bg-hover)] hover:text-[color:var(--fg)]'
+                    }`}
+                  >
+                    <img src={e.icon} alt="" className="h-5 w-5 shrink-0 object-contain" />
+                    <span className="min-w-0 flex-1 truncate">{e.name}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -189,13 +219,13 @@ export default function SearchBar() {
             }}
             autoFocus={settings.searchAutoFocus}
             placeholder={settings.searchPlaceholder}
-            className="h-full w-full min-w-0 bg-transparent px-1 font-medium text-ink outline-none placeholder:text-ink/40"
+            className="h-full w-full min-w-0 bg-transparent px-2 font-medium fg outline-none placeholder:text-[color:var(--fg-faint)]"
           />
           {focus && q.trim() && sugs.length > 0 && (
             <div
               role="listbox"
               aria-label="搜索联想"
-              className="absolute left-0 top-full z-[60] mt-1 w-full overflow-hidden rounded-lg bg-white py-1 shadow-glass"
+              className="glass-strong absolute left-0 top-full z-[60] mt-2 max-h-80 w-full overflow-y-auto rounded-2xl p-1.5"
             >
               {sugs.map((s, i) => (
                 <div
@@ -206,9 +236,9 @@ export default function SearchBar() {
                     e.preventDefault(); // 防止 input 失焦
                   }}
                   onClick={() => fillInput(s)}
-                  className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm text-ink transition-colors hover:bg-black/5"
+                  className={`glass-hover flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm fg ${MENU_ITEM_RING}`}
                 >
-                  <svg viewBox="0 0 1024 1024" className="h-3.5 w-3.5 shrink-0 opacity-40" fill="currentColor" aria-hidden>
+                  <svg viewBox="0 0 1024 1024" className="h-3.5 w-3.5 shrink-0 fg-faint" fill="currentColor" aria-hidden>
                     <path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.6 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.6 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0 0 11.6 0l43.6-43.5a8.2 8.2 0 0 0 0-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z" />
                   </svg>
                   <span className="min-w-0 flex-1 truncate">{s}</span>
@@ -220,7 +250,7 @@ export default function SearchBar() {
                       e.stopPropagation();
                       fillInput(s);
                     }}
-                    className="shrink-0 rounded p-0.5 text-gray-400 transition-colors hover:bg-black/10 hover:text-ink"
+                    className="shrink-0 rounded-md p-0.5 fg-faint transition-colors hover:bg-[var(--glass-bg-hover)] hover:text-[color:var(--fg)]"
                   >
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M12 5v14M5 12h14" />
@@ -231,7 +261,7 @@ export default function SearchBar() {
             </div>
           )}
           {focus && settings.searchHistory && !q.trim() && history.length > 0 && (
-            <div className="absolute left-0 top-full z-[60] mt-1 w-full overflow-hidden rounded-lg bg-white py-1 shadow-glass">
+            <div className="glass-strong absolute left-0 top-full z-[60] mt-2 max-h-80 w-full overflow-y-auto rounded-2xl p-1.5">
               {history.map((s) => (
                 <button
                   key={s}
@@ -240,27 +270,25 @@ export default function SearchBar() {
                     e.preventDefault();
                     go(s);
                   }}
-                  className="flex w-full items-center gap-2 truncate px-3 py-1.5 text-left text-sm text-ink transition-colors hover:bg-black/5"
+                  className={`glass-hover flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm fg ${MENU_ITEM_RING}`}
                 >
-                  <svg viewBox="0 0 1024 1024" className="h-3.5 w-3.5 shrink-0 opacity-40" fill="currentColor" aria-hidden>
+                  <svg viewBox="0 0 1024 1024" className="h-3.5 w-3.5 shrink-0 fg-faint" fill="currentColor" aria-hidden>
                     <path d="M536.1 273H488c-1.8 0-3.3 1.4-3.4 3.2l-8.8 336.7c-.1 1.9 1.5 3.5 3.4 3.5h59.4c1.9 0 3.5-1.6 3.4-3.5l-8.8-336.7c-.1-1.8-1.6-3.2-3.4-3.2zM512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" />
                   </svg>
-                  {s}
+                  <span className="min-w-0 flex-1 truncate">{s}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
-        {/* 搜索按钮（图标/文字两种样式；高度断点统一 32/36，不随设置值溢出容器） */}
+        {/* 搜索按钮（图标/文字两种样式；固定 32 高度，搜索栏调到最小 36 也不溢出） */}
         <div className="flex items-center self-stretch">
           <button
             type="button"
             aria-label="搜索"
             onClick={() => go()}
-            className={`mx-2 my-1 flex items-center justify-center self-center rounded-full text-ink transition-colors hover:bg-black/10 active:scale-95 ${
-              settings.searchBtnStyle === 'text'
-                ? 'min-h-9 min-w-9 px-3'
-                : 'h-9 w-9'
+            className={`btn-primary mx-2 self-center rounded-full transition hover:brightness-110 active:scale-95 ${FOCUS_RING} ${
+              settings.searchBtnStyle === 'text' ? 'h-8 px-3.5' : 'h-8 w-8 px-0'
             }`}
           >
             {settings.searchBtnStyle === 'text' ? (

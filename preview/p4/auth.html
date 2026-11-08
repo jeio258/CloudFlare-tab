@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bento 磁贴 · 登录</title><link rel="stylesheet" href="style.css"></head>
+<body data-plan="4" data-page="auth">
+<div class="wall"></div>
+<div style="position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:24px">
+  <div style="width:min(420px,100%)">
+    <div style="text-align:center;margin-bottom:22px">
+      <div class="avatar" style="width:52px;height:52px;margin:0 auto 12px;font-size:14px">LY</div>
+      <div style="font-size:20px;font-weight:600">欢迎回来</div>
+      <div class="ds" style="margin-top:6px">登录后同步卡片与设置到云端</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:16px">
+      <span class="atab seg on" data-tab="login" style="flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer">登录</span>
+      <span class="atab" data-tab="reg" style="flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;color:var(--muted);border:1px solid var(--line)">注册</span>
+      <span class="atab" data-tab="find" style="flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;color:var(--muted);border:1px solid var(--line)">找回密码</span>
+    </div>
+    <div class="box" style="border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel2)" id="aform">
+      <div class="f"><label>用户名</label><input placeholder="字母开头 3–20 位"></div>
+      <div class="f"><label>密码</label><input type="password" placeholder="6–32 位"></div>
+      <div class="f" id="findExtra" style="display:none"><label>新密码</label><input type="password" placeholder="6–32 位"></div>
+    </div>
+    <button class="btn pri" id="aBtn" style="width:100%;height:40px;margin-top:14px;border-radius:10px">登 录</button>
+    <div style="display:flex;justify-content:space-between;margin-top:14px"><a href="home.html" style="color:var(--muted);font-size:12px;text-decoration:none">← 返回首页</a><a href="share.html" style="color:var(--muted);font-size:12px;text-decoration:none">分享主页 →</a></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script></body></html>

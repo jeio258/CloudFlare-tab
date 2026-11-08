@@ -18,6 +18,10 @@ const MSG: Record<'invalid' | 'stopped' | 'denied', string> = {
   denied: '主页暂不可见',
 };
 
+// 非 ok 态没有分享者背景色，用站点默认壁纸垫底，玻璃面板才有可模糊的底
+const WALL = { backgroundImage: 'url(/images/wallpaper.webp)' };
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]';
+
 export default function SharePage({ shareId }: { shareId: string }) {
   const [st, setSt] = useState<State>({ code: 'loading' });
 
@@ -51,32 +55,36 @@ export default function SharePage({ shareId }: { shareId: string }) {
 
   if (st.code === 'loading') {
     return (
-      <div className="flex min-h-screen items-center justify-center text-muted">加载中…</div>
+      <div className="flex min-h-screen items-center justify-center bg-center bg-cover px-4" style={WALL}>
+        <div className="glass fg-muted rounded-2xl px-5 py-3 text-sm">加载中…</div>
+      </div>
     );
   }
   if (st.code !== 'ok') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper">
-        <img src="/images/empty.svg" alt="" className="h-24 w-24 opacity-60" />
-        <div className="text-muted">{MSG[st.code]}</div>
-        <a href="/" className="text-sm text-blue-500 hover:underline">
-          去逛逛 CloudFlare-tab
-        </a>
+      <div className="flex min-h-screen items-center justify-center bg-center bg-cover px-4 py-10" style={WALL}>
+        <div className="glass flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl px-6 py-10">
+          <img src="/images/empty.svg" alt="" className="h-24 w-24 opacity-60" />
+          <div className="fg-muted text-sm">{MSG[st.code]}</div>
+          <a href="/" className={`btn-primary ${FOCUS}`}>
+            去逛逛 CloudFlare-tab
+          </a>
+        </div>
       </div>
     );
   }
   return (
     <div className="min-h-screen" style={{ background: st.bg }}>
-      <div className="flex min-h-screen flex-col items-center pt-24">
+      <div className="flex min-h-screen flex-col items-center px-4 pt-24">
         {st.cards.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-8 px-6">
+          <div className="flex flex-wrap justify-center gap-8">
             {st.cards.map((c) => (
               <a
                 key={c.id}
                 href={c.url}
                 target="_blank"
                 rel="noreferrer"
-                className="relative flex h-16 w-40 items-center overflow-hidden rounded-[18px] bg-white shadow-card transition-transform duration-300 hover:-translate-y-0.5"
+                className={`glass glass-hover relative flex h-16 w-40 items-center overflow-hidden rounded-2xl hover:-translate-y-0.5 ${FOCUS}`}
               >
                 <img
                   src={iconSrc(c.icon, c.url)}
@@ -87,17 +95,17 @@ export default function SharePage({ shareId }: { shareId: string }) {
                 <div className="relative z-10 flex items-center gap-2 px-4">
                   <img src={iconSrc(c.icon, c.url)} alt="" className="h-10 w-10 shrink-0 object-contain" />
                   <div className="min-w-0">
-                    <div className="line-clamp-1 text-sm font-semibold text-ink">{c.title}</div>
-                    <div className="line-clamp-1 text-sm font-medium text-muted">{c.subTitle}</div>
+                    <div className="line-clamp-1 fg text-sm font-semibold">{c.title}</div>
+                    <div className="line-clamp-1 fg-muted text-sm font-medium">{c.subTitle}</div>
                   </div>
                 </div>
               </a>
             ))}
           </div>
         ) : (
-          <div className="text-white/60">TA 还没有分享任何卡片</div>
+          <div className="fg-muted">TA 还没有分享任何卡片</div>
         )}
-        <div className="fixed bottom-3 text-xs text-white/50">来自 CloudFlare-tab 的分享主页</div>
+        <div className="fg-faint fixed bottom-3 text-xs">来自 CloudFlare-tab 的分享主页</div>
       </div>
     </div>
   );

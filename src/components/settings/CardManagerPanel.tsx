@@ -9,7 +9,7 @@ import { CardListHeader, CardListSection } from './cardManager/CardListSection';
 export function CardManagerPanel({ initialBatch = false, initialSelect }: { initialBatch?: boolean; initialSelect?: string } = {}) {
   const m = useCardManager(initialBatch, initialSelect);
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 fg">
       <CardListHeader m={m} />
       {m.batch && <BatchToolbar m={m} />}
       <BookmarkImport m={m} />

@@ -1,11 +1,12 @@
 // 用户管理分区
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Modal, Select, Table, Tag, message } from 'antd';
+import { Form, Input, Modal, Select, Table, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { authHdr } from './shared';
+import { focusRing } from '../../settings/panels/ui';
+import { authHdr, tagAccent, tagDanger, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
 interface UserRow {
@@ -72,30 +73,30 @@ export function UserSection() {
       dataIndex: 'userType',
       key: 'userType',
       width: 90,
-      render: (v: number) => (v === 1 ? <Tag color="gold">管理员</Tag> : <Tag>用户</Tag>),
+      render: (v: number) => (v === 1 ? <span className={tagAccent}>管理员</span> : <span className={tagMuted}>用户</span>),
     },
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
       width: 80,
-      render: (v: number) => (v === 1 ? <Tag color="green">正常</Tag> : <Tag color="red">禁用</Tag>),
+      render: (v: number) => (v === 1 ? <span className={tagAccent}>正常</span> : <span className={tagDanger}>禁用</span>),
     },
     {
       title: '操作',
       key: 'op',
       width: 220,
       render: (_, r) => (
-        <span className="space-x-1">
-          <Button size="small" type="link" onClick={() => act('/api/console/setUserType', { userId: r.id, type: r.userType === 1 ? 0 : 1 }, r.userType === 1 ? '已撤销管理员' : '已设为管理员')}>
+        <span className="flex flex-wrap items-center gap-1">
+          <button type="button" className={rowActAccent} onClick={() => act('/api/console/setUserType', { userId: r.id, type: r.userType === 1 ? 0 : 1 }, r.userType === 1 ? '已撤销管理员' : '已设为管理员')}>
             {r.userType === 1 ? '撤管理' : '设管理'}
-          </Button>
-          <Button size="small" type="link" onClick={() => act(r.status === 1 ? '/api/console/disableUser' : '/api/console/enableUser', { userId: r.id }, r.status === 1 ? '已禁用' : '已启用')}>
+          </button>
+          <button type="button" className={rowActMuted} onClick={() => act(r.status === 1 ? '/api/console/disableUser' : '/api/console/enableUser', { userId: r.id }, r.status === 1 ? '已禁用' : '已启用')}>
             {r.status === 1 ? '禁用' : '启用'}
-          </Button>
-          <Button size="small" type="link" danger onClick={() => { if (confirm('确认删除该用户？将级联删除其云数据')) act('/api/console/deleteUser', { userId: r.id }, '已删除'); }}>
+          </button>
+          <button type="button" className={rowActDanger} onClick={() => { if (confirm('确认删除该用户？将级联删除其云数据')) act('/api/console/deleteUser', { userId: r.id }, '已删除'); }}>
             删除
-          </Button>
+          </button>
         </span>
       ),
     },
@@ -103,13 +104,15 @@ export function UserSection() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Input.Search placeholder="搜索用户名/昵称" allowClear onSearch={setKw} style={{ maxWidth: 220 }} />
-        <Button type="primary" onClick={() => setAddOpen(true)}>
+        <button type="button" onClick={() => setAddOpen(true)} className={`btn-primary ${focusRing}`}>
           新建用户
-        </Button>
+        </button>
       </div>
-      <Table<UserRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+      <div className="glass overflow-hidden rounded-2xl p-2">
+        <Table<UserRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+      </div>
       <Modal open={addOpen} title="新建用户" onCancel={() => setAddOpen(false)} onOk={addUser} width={400} zIndex={1100} okText="保存">
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item name="username" label="用户名" rules={[{ required: true }]}>

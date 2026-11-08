@@ -45,7 +45,7 @@ function cardInner(c: HomeCard, settings: SiteSettings) {
         <img src={iconSrc(c.icon, c.url)} onError={onIconError} alt="" aria-hidden className="pointer-events-none absolute left-4 top-1/2 max-h-10 max-w-10 -translate-y-1/2 object-contain opacity-10" />
         <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden">
           <span
-            className="line-clamp-2 px-2 text-center text-sm font-semibold text-ink"
+            className="line-clamp-2 px-2 text-center fg text-sm font-semibold"
             style={{ color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
           >
             {c.title}
@@ -69,7 +69,7 @@ function cardInner(c: HomeCard, settings: SiteSettings) {
         </div>
         <div className="min-w-0 flex-1 text-right">
           <span
-            className="line-clamp-1 text-sm font-semibold text-ink"
+            className="line-clamp-1 fg text-sm font-semibold"
             style={{ color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
           >
             {c.title}
@@ -84,7 +84,7 @@ function cardInner(c: HomeCard, settings: SiteSettings) {
 function narrowInner(c: HomeCard, settings: SiteSettings) {
   return c.displayStyle === 'text' ? (
     <span
-      className="line-clamp-2 px-1.5 text-center text-sm font-semibold text-ink"
+      className="line-clamp-2 px-1.5 text-center fg text-sm font-semibold"
       style={{ color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
     >
       {c.title}

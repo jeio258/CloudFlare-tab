@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, Input, Switch, message } from 'antd';
 import { useAuth } from '../../../store/auth';
 import { post } from '../../../api/request';
+import { Pane, Group, Row, Hint } from './ui';
 
 export function SharePanel() {
   const { token, userInfo, setUserInfo } = useAuth();
@@ -26,12 +27,13 @@ export function SharePanel() {
 
   const shareUrl = shareId ? `${location.origin}/s/${shareId}` : '';
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm">开启主页分享</span>
-        <Switch checked={enabled} loading={loading} onChange={toggle} />
-      </div>
-      <div className="text-xs text-gray-500">开启后，他人可通过分享链接（/s/分享ID 或 /s/你的用户名）查看你的卡片主页（只读）。</div>
+    <Pane>
+      <Group>
+        <Row label="开启主页分享">
+          <Switch checked={enabled} loading={loading} onChange={toggle} />
+        </Row>
+      </Group>
+      <Hint>开启后，他人可通过分享链接（/s/分享ID 或 /s/你的用户名）查看你的卡片主页（只读）。</Hint>
       {enabled && shareUrl && (
         <div className="flex items-center gap-2">
           <Input readOnly value={shareUrl} />
@@ -46,6 +48,6 @@ export function SharePanel() {
           </Button>
         </div>
       )}
-    </div>
+    </Pane>
   );
 }

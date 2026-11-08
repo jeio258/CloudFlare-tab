@@ -1,11 +1,12 @@
 // 公告管理分区
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Modal, Table, Tag, message } from 'antd';
+import { Form, Input, Modal, Table, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { authHdr } from './shared';
+import { focusRing } from '../../settings/panels/ui';
+import { authHdr, tagAccent, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
 interface NoticeRow {
@@ -63,25 +64,25 @@ export function NoticeSection() {
       dataIndex: 'status',
       key: 'status',
       width: 90,
-      render: (v: number) => (v === 1 ? <Tag color="green">已发布</Tag> : <Tag>待确认</Tag>),
+      render: (v: number) => (v === 1 ? <span className={tagAccent}>已发布</span> : <span className={tagMuted}>待确认</span>),
     },
     {
       title: '操作',
       key: 'op',
       width: 260,
       render: (_, r) => (
-        <span className="space-x-1">
+        <span className="flex flex-wrap items-center gap-1">
           {r.status === 0 && (
-            <Button size="small" type="link" onClick={() => act('/api/console/confirmNotice', { id: r.id }, '已发布')}>
+            <button type="button" className={rowActAccent} onClick={() => act('/api/console/confirmNotice', { id: r.id }, '已发布')}>
               确认发布
-            </Button>
+            </button>
           )}
-          <Button size="small" type="link" onClick={() => { setEditing(r); setOpen(true); }}>
+          <button type="button" className={rowActMuted} onClick={() => { setEditing(r); setOpen(true); }}>
             编辑
-          </Button>
-          <Button size="small" type="link" danger onClick={() => { if (confirm('确认删除该公告？')) act('/api/console/deleteNotice', { id: r.id }, '已删除'); }}>
+          </button>
+          <button type="button" className={rowActDanger} onClick={() => { if (confirm('确认删除该公告？')) act('/api/console/deleteNotice', { id: r.id }, '已删除'); }}>
             删除
-          </Button>
+          </button>
         </span>
       ),
     },
@@ -90,11 +91,13 @@ export function NoticeSection() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button type="primary" onClick={() => { setEditing(null); setOpen(true); }}>
+        <button type="button" onClick={() => { setEditing(null); setOpen(true); }} className={`btn-primary ${focusRing}`}>
           新建公告
-        </Button>
+        </button>
       </div>
-      <Table<NoticeRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+      <div className="glass overflow-hidden rounded-2xl p-2">
+        <Table<NoticeRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+      </div>
       <Modal open={open} title={editing ? '编辑公告' : '新建公告'} onCancel={() => setOpen(false)} onOk={save} width={520} zIndex={1100} okText="保存">
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item name="title" label="标题" rules={[{ required: true }]}>

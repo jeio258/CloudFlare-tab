@@ -22,11 +22,11 @@ export default function WeatherChip() {
   if (!w) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-sm text-ink shadow-glass backdrop-blur-md">
+    <div className="glass fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-2xl px-3 py-2 text-sm fg">
       <img src={`/images/w${w.weather_icon_id}.png`} alt="" className="h-8 w-8" />
       <div className="leading-tight">
         <div className="font-semibold">{w.city}</div>
-        <div className="text-xs text-gray-600">
+        <div className="fg-muted text-xs">
           {w.current_temperature} {w.current_condition}
         </div>
       </div>

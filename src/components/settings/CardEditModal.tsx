@@ -8,6 +8,7 @@ import { fetchSiteInfoWithFavicon } from '../../lib/siteInfo';
 import type { HomeCard } from '../../api/types';
 import { newCardId } from '../../lib/id';
 import { WIDGET_TYPES } from '../home/WidgetCards';
+import { glassTheme } from './panels/ui';
 
 interface FormValues {
   title: string;
@@ -98,7 +99,7 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
   const isLink = !form.getFieldValue('type') || form.getFieldValue('type') === 'link';
 
   return (
-    <ConfigProvider locale={zhCN}>
+    <ConfigProvider locale={zhCN} theme={glassTheme()}>
     <Modal
       title={cardId === 'new' ? '添加卡片' : '编辑卡片'}
       open={open}
@@ -108,9 +109,15 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
       width={480}
       zIndex={1100}
       destroyOnClose
+      classNames={{
+        content: 'glass-strong overflow-hidden !rounded-2xl !p-0',
+        header: '!mb-0 !border-b !border-[color:var(--glass-border-soft)] !bg-transparent !px-5 !py-3.5 [&_.ant-modal-title]:text-[15px] [&_.ant-modal-title]:font-semibold [&_.ant-modal-title]:text-[color:var(--fg)]',
+        body: '!px-5 !py-4',
+        footer: '!m-0 !border-t !border-[color:var(--glass-border-soft)] !bg-transparent !px-5 !py-3',
+      }}
       styles={{ body: { maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' } }}
     >
-      <Form form={form} layout="vertical" requiredMark={false} className="mt-3">
+      <Form form={form} layout="vertical" requiredMark={false} className="mt-1">
         <Form.Item name="title" label="卡片名称" rules={[{ required: true, message: '请输入名称' }]}>
           <Input placeholder="如：GitHub" />
         </Form.Item>

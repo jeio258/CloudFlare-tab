@@ -1,17 +1,25 @@
 // 批量操作分区：分组移动 / 删除 / 图标 / 字号与颜色
-import { Button, Input, InputNumber, Select } from 'antd';
+import { Input, InputNumber, Select } from 'antd';
 import type { CardManagerApi } from './useCardManager';
+import { focusRing } from '../panels/ui';
+
+const COLOR_INPUT =
+  `h-7 w-9 shrink-0 cursor-pointer rounded-lg border border-[color:var(--glass-border-soft)] bg-transparent p-0.5 ${focusRing}`;
 
 export function BatchToolbar({ m }: { m: CardManagerApi }) {
   return (
-    <div className="space-y-2 rounded-lg border border-blue-200 bg-blue-50 p-3">
+    <div className="glass space-y-2.5 rounded-2xl border-[color:var(--accent-weak)] p-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-blue-600">已选 {m.selected.size} 张</span>
-        <Button size="small" type="link" onClick={m.selectAllOrNone}>
+        <span className="text-xs fg-muted">已选 {m.selected.size} 张</span>
+        <button
+          type="button"
+          onClick={m.selectAllOrNone}
+          className={`rounded-md px-1.5 py-0.5 text-xs text-[color:var(--accent)] transition hover:bg-[color:var(--glass-bg-hover)] ${focusRing}`}
+        >
           {m.selected.size === m.cards.length ? '全不选' : '全选'}
-        </Button>
+        </button>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Select
           value={m.batchGroup}
           onChange={m.setBatchGroup}
@@ -21,21 +29,21 @@ export function BatchToolbar({ m }: { m: CardManagerApi }) {
           allowClear
           options={m.groups.map((g) => ({ value: g, label: g }))}
         />
-        <Button size="small" onClick={m.batchMoveGroup}>
+        <button type="button" onClick={m.batchMoveGroup} className={`btn-ghost ${focusRing}`}>
           移动
-        </Button>
-        <Button size="small" danger onClick={m.batchDelete}>
+        </button>
+        <button type="button" onClick={m.batchDelete} className={`btn-ghost !text-[color:var(--danger)] ${focusRing}`}>
           删除
-        </Button>
+        </button>
       </div>
-      <div className="flex items-center gap-2">
-        <Input size="small" value={m.batchIcon} onChange={(e) => m.setBatchIcon(e.target.value)} placeholder="批量设置图标 URL" />
-        <Button size="small" onClick={m.batchSetIcon}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input size="small" value={m.batchIcon} onChange={(e) => m.setBatchIcon(e.target.value)} placeholder="批量设置图标 URL" className="min-w-32 flex-1" />
+        <button type="button" onClick={m.batchSetIcon} className={`btn-ghost ${focusRing}`}>
           应用
-        </Button>
+        </button>
       </div>
       {/* 批量样式（对齐参考：批量调整字号/文字颜色/背景颜色） */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--glass-border-soft)] pt-2.5">
         <InputNumber
           size="small"
           min={9}
@@ -46,32 +54,41 @@ export function BatchToolbar({ m }: { m: CardManagerApi }) {
           className="w-20"
           addonAfter="px"
         />
-        <Button size="small" disabled={m.batchFontSize === null} onClick={() => m.batchApplyStyle({ fontSize: m.batchFontSize ?? undefined })}>
+        <button
+          type="button"
+          disabled={m.batchFontSize === null}
+          onClick={() => m.batchApplyStyle({ fontSize: m.batchFontSize ?? undefined })}
+          className={`btn-ghost disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+        >
           应用字号
-        </Button>
+        </button>
         <input
           type="color"
           aria-label="批量文字颜色"
           value={m.batchFontColor}
           onChange={(e) => m.setBatchFontColor(e.target.value)}
-          className="h-6 w-8 cursor-pointer rounded border border-gray-300"
+          className={COLOR_INPUT}
         />
-        <Button size="small" onClick={() => m.batchApplyStyle({ fontColor: m.batchFontColor })}>
+        <button type="button" onClick={() => m.batchApplyStyle({ fontColor: m.batchFontColor })} className={`btn-ghost ${focusRing}`}>
           文字色
-        </Button>
+        </button>
         <input
           type="color"
           aria-label="批量背景颜色"
           value={m.batchBgColor}
           onChange={(e) => m.setBatchBgColor(e.target.value)}
-          className="h-6 w-8 cursor-pointer rounded border border-gray-300"
+          className={COLOR_INPUT}
         />
-        <Button size="small" onClick={() => m.batchApplyStyle({ bgColor: m.batchBgColor })}>
+        <button type="button" onClick={() => m.batchApplyStyle({ bgColor: m.batchBgColor })} className={`btn-ghost ${focusRing}`}>
           背景色
-        </Button>
-        <Button size="small" onClick={() => m.batchApplyStyle({ fontSize: undefined, fontColor: undefined, bgColor: undefined })}>
+        </button>
+        <button
+          type="button"
+          onClick={() => m.batchApplyStyle({ fontSize: undefined, fontColor: undefined, bgColor: undefined })}
+          className={`btn-ghost ${focusRing}`}
+        >
           清除样式
-        </Button>
+        </button>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export default function ClockAndDate() {
   // 替换为自定义文本（主/副）
   if (settings.clockReplace === 'text') {
     return (
-      <div className="flex flex-col text-white" style={shellStyle}>
+      <div className="fg flex flex-col" style={shellStyle}>
         {settings.clockMainText && (
           <div style={{ fontSize: settings.clockMainHeight, lineHeight: `${settings.clockMainHeight}px`, fontWeight: settings.clockMainBold ? 700 : 400 }}>{settings.clockMainText}</div>
         )}
@@ -56,7 +56,7 @@ export default function ClockAndDate() {
   }
   // 替换为自定义 HTML（外部可污染字段——云同步/备份导入，DOMPurify 白名单净化防存储 XSS）
   if (settings.clockReplace === 'html' && settings.clockHtml) {
-    return <div className="text-white" style={{ opacity: settings.clockOpacity }} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(settings.clockHtml) }} />;
+    return <div className="fg" style={{ opacity: settings.clockOpacity }} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(settings.clockHtml) }} />;
   }
 
   // 默认：时钟 + 日期（对齐 tab.kfkf.asia：`YYYY M D` 空格分隔，无星期/农历默认）
@@ -77,15 +77,15 @@ export default function ClockAndDate() {
   // 移动端时钟按 37.5/56 比例缩放（对齐参考移动基线），默认值保持响应式 class
   const isDefaultHeight = settings.clockHeight === 56;
   return (
-    <div className="flex flex-col gap-2 text-white" style={shellStyle}>
+    <div className="fg flex flex-col gap-2" style={shellStyle}>
       <div
-        className={isDefaultHeight ? 'text-[37.5px] font-bold leading-[37.5px] md:text-[56px] md:leading-[56px]' : 'font-bold'}
+        className={isDefaultHeight ? 'text-[37.5px] font-light leading-[37.5px] tracking-tight tabular-nums md:text-[56px] md:leading-[56px]' : 'font-light tracking-tight tabular-nums'}
         style={isDefaultHeight ? undefined : { fontSize: settings.clockHeight, lineHeight: `${settings.clockHeight}px` }}
       >
         {timeText}
       </div>
       {settings.showDate && (
-        <div className="flex gap-2 text-base font-bold leading-4">
+        <div className="fg-muted flex gap-2 text-[13.5px] font-medium leading-4">
           {showSolar && solar && <div>{solar}</div>}
           {settings.showWeek && <div>{`星期${WEEK[now.getDay()]}`}</div>}
           {showLunar && lunarText && <div>{lunarText}</div>}

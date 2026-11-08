@@ -1,11 +1,12 @@
 // 默认主页与历史快照分区
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Table, Tag, message } from 'antd';
+import { Table, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { authHdr } from './shared';
+import { focusRing } from '../../settings/panels/ui';
+import { authHdr, tagAccent, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
 interface DefaultRow {
@@ -49,9 +50,9 @@ export function DefaultHomeSection() {
         try {
           const d = JSON.parse(v) as { home?: { cards?: Array<{ title?: string }> } };
           const titles = (d.home?.cards || []).map((c) => c.title).join('、');
-          return <span className="text-xs text-gray-500">{titles || '(空数据)'}</span>;
+          return <span className="text-xs fg-muted">{titles || '(空数据)'}</span>;
         } catch {
-          return <span className="text-xs text-gray-400">(无法解析)</span>;
+          return <span className="text-xs fg-faint">(无法解析)</span>;
         }
       },
     },
@@ -62,27 +63,27 @@ export function DefaultHomeSection() {
       dataIndex: 'enabled',
       key: 'enabled',
       width: 80,
-      render: (v: number) => (v === 1 ? <Tag color="green">启用中</Tag> : <Tag>停用</Tag>),
+      render: (v: number) => (v === 1 ? <span className={tagAccent}>启用中</span> : <span className={tagMuted}>停用</span>),
     },
     {
       title: '操作',
       key: 'op',
       width: 180,
       render: (_, r) => (
-        <span className="space-x-1">
+        <span className="flex flex-wrap items-center gap-1">
           {r.enabled === 0 && (
-            <Button size="small" type="link" onClick={() => act('/api/console/enableDefaultData', { id: r.id }, '已启用')}>
+            <button type="button" className={rowActAccent} onClick={() => act('/api/console/enableDefaultData', { id: r.id }, '已启用')}>
               启用
-            </Button>
+            </button>
           )}
           {r.enabled === 1 && (
-            <Button size="small" type="link" onClick={() => act('/api/console/disableDefaultData', { id: r.id }, '已停用')}>
+            <button type="button" className={rowActMuted} onClick={() => act('/api/console/disableDefaultData', { id: r.id }, '已停用')}>
               停用
-            </Button>
+            </button>
           )}
-          <Button size="small" type="link" danger onClick={() => { if (confirm('确认删除该历史快照？')) act('/api/console/deleteDefaultData', { id: r.id }, '已删除'); }}>
+          <button type="button" className={rowActDanger} onClick={() => { if (confirm('确认删除该历史快照？')) act('/api/console/deleteDefaultData', { id: r.id }, '已删除'); }}>
             删除
-          </Button>
+          </button>
         </span>
       ),
     },
@@ -91,15 +92,18 @@ export function DefaultHomeSection() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button
-          size="small"
+        <button
+          type="button"
           onClick={() => act('/api/console/clearDefaultData', {}, '已清理（保留最近 10 条）')}
+          className={`btn-ghost ${focusRing}`}
         >
           清理历史
-        </Button>
+        </button>
       </div>
-      <Table<DefaultRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
-      <p className="mt-2 text-xs text-gray-400">
+      <div className="glass overflow-hidden rounded-2xl p-2">
+        <Table<DefaultRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+      </div>
+      <p className="mt-3 text-xs leading-5 fg-faint">
         提示：当前首页点击「卡片管理」修改后，可在个人中心「数据同步」上传；再在下方启用对应历史快照作为公开默认主页。
       </p>
     </div>

@@ -21,14 +21,14 @@ export default function WallpaperLayer() {
 
   if (settings.colorMode === 'color') {
     return (
-      <div className="ease-set fixed inset-0 z-0 h-screen w-screen scale-110 overflow-hidden">
+      <div className="fixed inset-0 z-0 h-screen w-screen scale-110 overflow-hidden">
         <div className="fixed inset-0 h-screen w-full" style={{ background: settings.color }} />
       </div>
     );
   }
   if (settings.colorMode === 'gradient') {
     return (
-      <div className="ease-set fixed inset-0 z-0 h-screen w-screen overflow-hidden">
+      <div className="fixed inset-0 z-0 h-screen w-screen overflow-hidden">
         <div
           className="fixed inset-0 h-screen w-full"
           style={{ background: `linear-gradient(135deg, ${settings.gradientFrom} 0%, ${settings.gradientTo} 100%)` }}
@@ -38,7 +38,7 @@ export default function WallpaperLayer() {
   }
   const url = settings.wallpaperSlideshow && urls.length > 0 ? urls[slide % urls.length] : settings.wallpaper || '/images/wallpaper.webp';
   return (
-    <div className="ease-set fixed inset-0 z-0 h-screen w-screen scale-110 overflow-hidden">
+    <div className="fixed inset-0 z-0 h-screen w-screen scale-110 overflow-hidden">
       <div
         className="fixed inset-0 h-screen w-full bg-center bg-cover bg-no-repeat"
         style={{ backgroundImage: `url(${url})`, filter }}

@@ -1,10 +1,11 @@
 // 迁移备份：整包导出/导入（与云快照同构 {settings, cards}）
 import { useRef } from 'react';
-import { Button, Divider, message } from 'antd';
+import { Button, message } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { useSite } from '../../../store/site';
 import { DEFAULT_SETTINGS } from '../../../store/settings';
 import { normalizeCards, normalizeSettings } from '../../../lib/normalize';
+import { Pane, Section } from './ui';
 
 export function BackupPanel() {
   const { settings, updateSettings, cards, setCards } = useSite();
@@ -47,18 +48,13 @@ export function BackupPanel() {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="mb-2 text-sm font-semibold">导出备份</div>
-        <div className="mb-2 text-xs text-gray-400">将当前设置与全部卡片导出为 JSON 文件（与云端快照同构）。</div>
+    <Pane>
+      <Section title="导出备份" desc="将当前设置与全部卡片导出为 JSON 文件（与云端快照同构）。">
         <Button icon={<DownloadOutlined />} onClick={exportBackup}>
           导出 JSON
         </Button>
-      </div>
-      <Divider />
-      <div>
-        <div className="mb-2 text-sm font-semibold">导入还原</div>
-        <div className="mb-2 text-xs text-gray-400">选择此前导出的备份文件，导入前会确认覆盖。</div>
+      </Section>
+      <Section title="导入还原" desc="选择此前导出的备份文件，导入前会确认覆盖。">
         <input
           ref={fileRef}
           type="file"
@@ -71,7 +67,7 @@ export function BackupPanel() {
           }}
         />
         <Button icon={<UploadOutlined />} onClick={() => fileRef.current?.click()}>选择备份文件</Button>
-      </div>
-    </div>
+      </Section>
+    </Pane>
   );
 }

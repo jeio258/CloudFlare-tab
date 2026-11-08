@@ -15,15 +15,15 @@ export default function HistoryWidget() {
 
   if (list.length === 0) return null;
   return (
-    <div className="w-72 rounded-xl bg-white/70 p-3 text-ink shadow-glass backdrop-blur-md">
-      <div className="mb-1.5 text-xs font-semibold text-gray-500">历史记录</div>
+    <div className="glass w-72 rounded-2xl p-3 fg">
+      <div className="fg-muted mb-1.5 text-xs font-semibold">历史记录</div>
       <div className="max-h-48 space-y-0.5 overflow-y-auto">
         {list.map((v, i) => (
           <button
             key={`${v.url}-${i}`}
             type="button"
             onClick={() => openUrl(v.url, settings.openType)}
-            className="block w-full truncate rounded px-1.5 py-1 text-left text-xs transition-colors hover:bg-black/5"
+            className="fg-muted block w-full truncate rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-[var(--glass-bg-hover)] hover:text-[color:var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
             title={v.title ? `${v.title} · ${v.url}` : v.url}
           >
             {v.title ? `${v.title} · ` : ''}
