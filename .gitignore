@@ -6,3 +6,7 @@ dist/
 test-results/
 docs/
 extension-dist/
+
+# 设计稿 / 预览（本地保留，不入库）
+preview/
+design-proposals/
