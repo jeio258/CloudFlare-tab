@@ -79,7 +79,7 @@ export default function ClockAndDate() {
   return (
     <div className="fg flex flex-col gap-2" style={shellStyle}>
       <div
-        className={isDefaultHeight ? 'text-[37.5px] font-light leading-[37.5px] tracking-tight tabular-nums md:text-[56px] md:leading-[56px]' : 'font-light tracking-tight tabular-nums'}
+        className={isDefaultHeight ? 'text-[40px] font-light leading-[40px] tracking-tight tabular-nums md:text-[64px] md:leading-[64px]' : 'font-light tracking-tight tabular-nums'}
         style={isDefaultHeight ? undefined : { fontSize: settings.clockHeight, lineHeight: `${settings.clockHeight}px` }}
       >
         {timeText}

@@ -226,7 +226,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
       )}
       {/* 统一方格网格（全端一致）：64px auto-fill，列 gap 32/行 gap 40；justify-center 使末行前空隙均分两侧（修复窄屏偏左） */}
       <div
-        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:64px] [grid-template-columns:repeat(auto-fill,64px)] gap-x-8 gap-y-10"
+        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:56px] [grid-template-columns:repeat(auto-fill,56px)] gap-x-[30px] gap-y-[28px]"
       >
         {shown.map((c) => gridCard(c))}
         {onAddCard && (
@@ -234,7 +234,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
             type="button"
             onClick={onAddCard}
             aria-label="添加卡片"
-            className="glass glass-hover fg-muted flex h-16 w-16 items-center justify-center rounded-2xl hover:text-[color:var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
+            className="glass glass-hover fg-muted flex h-14 w-14 items-center justify-center rounded-2xl hover:text-[color:var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
           >
             <AddIcon />
           </button>

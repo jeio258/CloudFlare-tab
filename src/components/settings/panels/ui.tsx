@@ -138,7 +138,7 @@ export function glassTheme(): ThemeConfig {
 }
 
 export function Pane({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`space-y-4 fg ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[760px] space-y-5 fg ${className}`}>{children}</div>;
 }
 
 export function Section({
@@ -181,7 +181,7 @@ export function Row({
   className?: string;
 }) {
   return (
-    <div className={`flex items-center justify-between gap-3 px-4 py-3 ${className}`}>
+    <div className={`flex min-h-[52px] items-center justify-between gap-4 px-4 py-3.5 ${className}`}>
       <div className="min-w-0">
         <div className="text-[13px] leading-5 fg">{label}</div>
         {desc != null && <div className="mt-0.5 text-xs leading-4 fg-faint">{desc}</div>}
