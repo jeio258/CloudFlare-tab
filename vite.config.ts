@@ -49,8 +49,18 @@ const pagesPlugin = () => ({
   },
 });
 
+// 本地 dev/preview 没有 Workers 运行时：/api 统一转发到线上一份部署，
+// 否则 /api/* 会回落到 index.html，搜索联想、天气、图标等全部静默为空。
+// 注意：登录/同步等写接口也会打到线上库，需要改数据时请改用 wrangler dev。
+const API_ORIGIN = process.env.API_ORIGIN || 'https://vab.994613.xyz';
+const apiProxy = {
+  '/api': { target: API_ORIGIN, changeOrigin: true, secure: true },
+};
+
 export default defineConfig({
   plugins: [react(), pagesPlugin()],
+  server: { proxy: apiProxy },
+  preview: { proxy: apiProxy },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
