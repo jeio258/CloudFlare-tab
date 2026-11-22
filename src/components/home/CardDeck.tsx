@@ -161,6 +161,8 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
   const gridCard = (c: HomeCard) => {
     const [colSpan] = gridSpan(c);
     const wide = colSpan >= 2;
+    // 单格固定 56×56 图标块；跨格填满占位（宽格内容自带标题）
+    const shellBox = wide ? 'h-full w-full items-center justify-center' : 'h-14 w-14 items-center justify-center';
     const title = `${c.title}${c.subTitle ? ' · ' + c.subTitle : ''}`;
     return ctxWrap(c, (
       <div
@@ -172,7 +174,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
         onDrop={onDropOn(c.id)}
       >
         {isWidget(c) ? (
-          <div className={`${cardShell} glass h-full w-full`} style={{ backgroundColor: c.bgColor || undefined }}>
+          <div className={`${cardShell} glass ${shellBox}`} style={{ backgroundColor: c.bgColor || undefined }}>
             <CardBody card={c} wide={wide} />
           </div>
         ) : (
@@ -182,18 +184,18 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
             rel="noreferrer"
             title={title}
             onClick={open(c.url, c.title)}
-            className={`${cardShell} h-full w-full cursor-grab ${wide ? 'items-center' : 'items-center justify-center'} active:cursor-grabbing`}
+            className={`${cardShell} ${shellBox} cursor-grab active:cursor-grabbing`}
             style={{ backgroundColor: c.bgColor || undefined }}
           >
             <CardBody card={c} wide={wide} />
           </a>
         )}
         <HoverActions card={c} onEditCard={onEditCard} onDelete={(id) => setCards(cards.filter((x) => x.id !== id))} />
-        {c.displayStyle !== 'image' && (
+        {!wide && c.displayStyle !== 'image' && (
           <>
-            {/* 卡下名称：流内，溢出至行间隙显示 */}
+            {/* 卡下名称：单格卡片专属（宽格标题在卡内），7px 间距对齐设计稿 */}
             <span
-              className="fg mt-1 block w-full truncate text-center text-[14px] font-medium leading-[21px]"
+              className="fg mt-[7px] block w-full truncate text-center text-[11px] font-medium leading-[14px]"
               style={{ fontFamily: 'Roboto, arial, sans-serif', color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
             >
               {c.title}
@@ -207,13 +209,13 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
   return (
     <div ref={rootRef} className="w-full">
       {groups.length > 0 && (
-        <div className="mb-4 flex flex-wrap justify-center gap-2">
+        <div className="mb-5 flex flex-wrap justify-center gap-2">
           {tabList.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`rounded-full border px-4 py-2 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
+              className={`rounded-full border px-[14px] py-[7px] text-[12.5px] leading-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
                 t === cur
                   ? 'border-[color:var(--glass-border)] bg-[var(--glass-bg-hover)] fg font-semibold'
                   : 'fg-muted glass-hover border-transparent'
@@ -226,7 +228,7 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
       )}
       {/* 统一方格网格（全端一致）：64px auto-fill，列 gap 32/行 gap 40；justify-center 使末行前空隙均分两侧（修复窄屏偏左） */}
       <div
-        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:56px] [grid-template-columns:repeat(auto-fill,56px)] gap-x-[30px] gap-y-[28px]"
+        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:auto] [grid-template-columns:repeat(auto-fill,56px)] gap-x-[30px] gap-y-[28px]"
       >
         {shown.map((c) => gridCard(c))}
         {onAddCard && (

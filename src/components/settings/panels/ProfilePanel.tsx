@@ -1,12 +1,12 @@
 // 个人中心：资料编辑 + 改密码
 import { useEffect, useState } from 'react';
-import { Button, Form, Input, Select, message } from 'antd';
+import { Form, Input, Select, message } from 'antd';
 import { UserOutlined, LockOutlined, SaveOutlined } from '@ant-design/icons';
 import { useAuth } from '../../../store/auth';
 import { post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
 import type { UserInfo } from '../../../api/types';
-import { Pane } from './ui';
+import { Pane, GlassBtn } from './ui';
 
 export function ProfilePanel() {
   const { token, userInfo, setUserInfo, logout } = useAuth();
@@ -71,9 +71,10 @@ export function ProfilePanel() {
           <Form.Item name="phone" label="手机号">
             <Input />
           </Form.Item>
-          <Button type="primary" icon={<SaveOutlined />} loading={loading} onClick={saveInfo}>
+          <GlassBtn variant="primary" disabled={loading} onClick={saveInfo}>
+            <SaveOutlined />
             保存资料
-          </Button>
+          </GlassBtn>
         </Form>
       </div>
 
@@ -99,15 +100,15 @@ export function ProfilePanel() {
             ]}>
             <Input.Password prefix={<LockOutlined />} />
           </Form.Item>
-          <Button loading={loading} onClick={changePwd}>
+          <GlassBtn disabled={loading} onClick={changePwd}>
             修改密码
-          </Button>
+          </GlassBtn>
         </Form>
       </div>
 
-      <Button danger block onClick={logout}>
+      <GlassBtn variant="danger" onClick={logout} className="w-full">
         退出登录
-      </Button>
+      </GlassBtn>
     </Pane>
   );
 }

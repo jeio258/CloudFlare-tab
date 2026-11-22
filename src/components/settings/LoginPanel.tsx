@@ -1,10 +1,10 @@
 // 登录面板：个人中心未登录时直接在此登录/注册（头像下拉弹窗也可登录，双入口）
 import { useState } from 'react';
-import { Button, Form, Input, message } from 'antd';
+import { Form, Input, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuth } from '../../store/auth';
 import { post } from '../../api/request';
-import { Pane } from './panels/ui';
+import { Pane, GlassBtn } from './panels/ui';
 
 export function LoginPanel() {
   const { login } = useAuth();
@@ -56,7 +56,7 @@ export function LoginPanel() {
     <Pane>
       <div className="glass-soft rounded-2xl p-4">
         <div className="mb-3 text-[13px] fg-muted">{mode === 'login' ? '登录以同步数据、管理卡片' : '注册新账号'}</div>
-        <Form form={form} layout="vertical" requiredMark={false}>
+        <Form form={form} layout="vertical" requiredMark={false} size="large" className="[&_.ant-form-item]:!mb-4">
           <Form.Item name="username" rules={[{ required: true, message: '请输入用户名' }]}>
             <Input id="login-form_username" prefix={<UserOutlined />} placeholder="用户名" size="large" />
           </Form.Item>
@@ -81,26 +81,25 @@ export function LoginPanel() {
               <Input.Password prefix={<LockOutlined />} placeholder="密码" size="large" />
             </Form.Item>
           )}
-          <Button
-            type="primary"
-            block
-            size="large"
-            loading={loading}
+          <GlassBtn
+            variant="primary"
+            className="!h-11 w-full !text-[14px]"
+            disabled={loading}
             onClick={mode === 'login' ? doLogin : mode === 'register' ? doRegister : doForgot}
           >
-            {mode === 'login' ? '登 录' : mode === 'register' ? '注 册' : '重 置'}
-          </Button>
+            {loading ? '处理中…' : mode === 'login' ? '登 录' : mode === 'register' ? '注 册' : '重 置'}
+          </GlassBtn>
         </Form>
       </div>
-      <div className="text-center text-[13px]">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
         {mode === 'register' ? (
-          <Button type="link" onClick={() => setMode('login')}>已有账号，去登录</Button>
+          <GlassBtn onClick={() => setMode('login')}>已有账号，去登录</GlassBtn>
         ) : mode === 'forgot' ? (
-          <Button type="link" onClick={() => setMode('login')}>想起密码了，去登录</Button>
+          <GlassBtn onClick={() => setMode('login')}>想起密码了，去登录</GlassBtn>
         ) : (
           <>
-            <Button type="link" onClick={() => setMode('register')}>注册账号</Button>
-            <Button type="link" onClick={() => setMode('forgot')}>忘记密码</Button>
+            <GlassBtn onClick={() => setMode('register')}>注册账号</GlassBtn>
+            <GlassBtn onClick={() => setMode('forgot')}>忘记密码</GlassBtn>
           </>
         )}
       </div>

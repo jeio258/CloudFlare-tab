@@ -1,11 +1,11 @@
 // 搜索栏：默认引擎（内置+自定义）+ 联想 + 引擎管理
 import { useState } from 'react';
-import { Button, Input, InputNumber, Select, Switch, message } from 'antd';
+import { Input, InputNumber, Select, message } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useSite } from '../../../store/site';
 import { allEngines } from '../../home/SearchBar';
 import { newCardId } from '../../../lib/id';
-import { Pane, Section, Group, Row, Label, Hint, itemCard } from './ui';
+import { Pane, Section, Group, Row, Label, Hint, itemCard, Toggle, GlassBtn } from './ui';
 
 export function SearchPanel() {
   const { settings, updateSettings } = useSite();
@@ -39,16 +39,16 @@ export function SearchPanel() {
       </Section>
       <Group>
         <Row label="搜索联想词/建议">
-          <Switch checked={settings.showSuggest} onChange={(v) => updateSettings({ showSuggest: v })} />
+          <Toggle checked={settings.showSuggest} onChange={(v) => updateSettings({ showSuggest: v })} />
         </Row>
         <Row label="本地搜索历史记录">
-          <Switch checked={settings.searchHistory} onChange={(v) => updateSettings({ searchHistory: v })} />
+          <Toggle checked={settings.searchHistory} onChange={(v) => updateSettings({ searchHistory: v })} />
         </Row>
         <Row label="搜索后清除输入框内容">
-          <Switch checked={settings.clearSearchAfter} onChange={(v) => updateSettings({ clearSearchAfter: v })} />
+          <Toggle checked={settings.clearSearchAfter} onChange={(v) => updateSettings({ clearSearchAfter: v })} />
         </Row>
         <Row label="搜索栏自动聚焦">
-          <Switch checked={settings.searchAutoFocus} onChange={(v) => updateSettings({ searchAutoFocus: v })} />
+          <Toggle checked={settings.searchAutoFocus} onChange={(v) => updateSettings({ searchAutoFocus: v })} />
         </Row>
       </Group>
       <Section title="搜索栏外观">
@@ -65,12 +65,12 @@ export function SearchPanel() {
           <InputNumber min={320} max={1200} step={20} value={settings.searchMaxWidth} onChange={(v) => updateSettings({ searchMaxWidth: Number(v ?? 600) })} className="w-full" />
         </div>
         <div>
-          <Label>搜索栏初始透明度（{settings.searchOpacity}）</Label>
-          <InputNumber min={0.1} max={1} step={0.05} value={settings.searchOpacity} onChange={(v) => updateSettings({ searchOpacity: Number(v ?? 0.7) })} className="w-full" />
+          <Label>玻璃浓度（{settings.searchOpacity}）</Label>
+          <InputNumber min={0} max={1} step={0.05} value={settings.searchOpacity} onChange={(v) => updateSettings({ searchOpacity: Number(v ?? 0.6) })} className="w-full" />
         </div>
         <div>
-          <Label>选中时透明度（{settings.searchFocusOpacity}）</Label>
-          <InputNumber min={0.1} max={1} step={0.05} value={settings.searchFocusOpacity} onChange={(v) => updateSettings({ searchFocusOpacity: Number(v ?? 0.7) })} className="w-full" />
+          <Label>聚焦时玻璃浓度（{settings.searchFocusOpacity}）</Label>
+          <InputNumber min={0} max={1} step={0.05} value={settings.searchFocusOpacity} onChange={(v) => updateSettings({ searchFocusOpacity: Number(v ?? 0.8) })} className="w-full" />
         </div>
         <div>
           <Label>搜索按钮样式</Label>
@@ -99,13 +99,13 @@ export function SearchPanel() {
                 <div className="truncate text-[13px] font-medium fg">{c.name}</div>
                 <div className="truncate text-xs fg-faint">{c.template}</div>
               </div>
-              <Button
-                size="small"
-                type="text"
-                danger
-                icon={<DeleteOutlined />}
+              <GlassBtn
+                variant="danger"
+                className="w-8 !px-0"
                 onClick={() => updateSettings({ customEngines: settings.customEngines.filter((x) => x.id !== c.id) })}
-              />
+              >
+                <DeleteOutlined />
+              </GlassBtn>
             </div>
           ))}
         </div>
@@ -113,9 +113,10 @@ export function SearchPanel() {
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="引擎名称（如：DuckDuckGo）" />
           <Input value={template} onChange={(e) => setTemplate(e.target.value)} placeholder="URL（含 %s，如 https://x.com/search?q=%s）" />
           <Input value={iconUrl} onChange={(e) => setIconUrl(e.target.value)} placeholder="图标地址（可选，如 https://x.com/favicon.ico）" />
-          <Button size="small" icon={<PlusOutlined />} onClick={addEngine}>
+          <GlassBtn onClick={addEngine}>
+            <PlusOutlined />
             添加引擎
-          </Button>
+          </GlassBtn>
         </div>
       </Section>
     </Pane>

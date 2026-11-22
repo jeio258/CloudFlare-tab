@@ -2,14 +2,14 @@
 import { useRef } from 'react';
 import { ImportOutlined } from '@ant-design/icons';
 import type { CardManagerApi } from './useCardManager';
-import { focusRing } from '../panels/ui';
+import { GlassBtn } from '../panels/ui';
 
 export function BookmarkImport({ m }: { m: CardManagerApi }) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
     <>
       {m.imported > 0 && (
-        <div className="rounded-2xl border border-[color:var(--accent-weak)] bg-[color:var(--accent-weak)] px-3 py-2 text-xs fg">
+        <div className="rounded-2xl border border-[color:var(--accent-weak)] bg-[color:var(--accent-weak)] px-4 py-2 text-xs fg">
           已导入 {m.imported} 个书签（来自浏览器书签文件），可在下方列表中编辑或删除。
         </div>
       )}
@@ -31,9 +31,9 @@ export function BookmarkImport({ m }: { m: CardManagerApi }) {
             if (fileRef.current) fileRef.current.value = '';
           }}
         />
-        <button type="button" onClick={() => fileRef.current?.click()} className={`btn-ghost ${focusRing}`}>
+        <GlassBtn onClick={() => fileRef.current?.click()}>
           <ImportOutlined /> 选择书签文件
-        </button>
+        </GlassBtn>
       </div>
     </>
   );

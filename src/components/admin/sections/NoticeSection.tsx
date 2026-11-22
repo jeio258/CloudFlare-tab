@@ -5,7 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { focusRing } from '../../settings/panels/ui';
+import { GlassBtn } from '../../settings/panels/ui';
 import { authHdr, tagAccent, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
@@ -91,15 +91,27 @@ export function NoticeSection() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => { setEditing(null); setOpen(true); }} className={`btn-primary ${focusRing}`}>
+        <GlassBtn variant="primary" onClick={() => { setEditing(null); setOpen(true); }}>
           新建公告
-        </button>
+        </GlassBtn>
       </div>
       <div className="glass overflow-hidden rounded-2xl p-2">
-        <Table<NoticeRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+        <Table<NoticeRow> rowKey="id" size="middle" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
       </div>
-      <Modal open={open} title={editing ? '编辑公告' : '新建公告'} onCancel={() => setOpen(false)} onOk={save} width={520} zIndex={1100} okText="保存">
-        <Form form={form} layout="vertical" className="mt-4">
+      <Modal
+        open={open}
+        title={editing ? '编辑公告' : '新建公告'}
+        onCancel={() => setOpen(false)}
+        width={520}
+        zIndex={1100}
+        footer={
+          <div className="flex justify-end gap-2">
+            <GlassBtn onClick={() => setOpen(false)}>取消</GlassBtn>
+            <GlassBtn variant="primary" onClick={save}>保存</GlassBtn>
+          </div>
+        }
+      >
+        <Form form={form} layout="vertical" size="large" className="mt-4 [&_.ant-form-item]:!mb-4">
           <Form.Item name="title" label="标题" rules={[{ required: true }]}>
             <Input />
           </Form.Item>

@@ -1,7 +1,7 @@
 // 时间日期（对齐参考 clockAndDate 注册表）
-import { Input, InputNumber, Select, Switch } from 'antd';
+import { Input, InputNumber, Select } from 'antd';
 import { useSite } from '../../../store/site';
-import { Pane, Section, Group, Row, Label } from './ui';
+import { Pane, Section, Group, Row, Label, Toggle } from './ui';
 
 export function ClockPanel() {
   const { settings, updateSettings } = useSite();
@@ -10,13 +10,13 @@ export function ClockPanel() {
     <Pane>
       <Group>
         <Row label="时钟开关">
-          <Switch checked={s.showClock} onChange={(v) => updateSettings({ showClock: v })} />
+          <Toggle checked={s.showClock} onChange={(v) => updateSettings({ showClock: v })} />
         </Row>
         <Row label="时间格式（24 小时制）">
-          <Switch checked={s.clock24h} onChange={(v) => updateSettings({ clock24h: v })} />
+          <Toggle checked={s.clock24h} onChange={(v) => updateSettings({ clock24h: v })} />
         </Row>
         <Row label="秒钟">
-          <Switch checked={s.clockSeconds} onChange={(v) => updateSettings({ clockSeconds: v })} />
+          <Toggle checked={s.clockSeconds} onChange={(v) => updateSettings({ clockSeconds: v })} />
         </Row>
       </Group>
       <div>
@@ -25,7 +25,7 @@ export function ClockPanel() {
       </div>
       <Group>
         <Row label="日期开关">
-          <Switch checked={s.showDate} onChange={(v) => updateSettings({ showDate: v })} />
+          <Toggle checked={s.showDate} onChange={(v) => updateSettings({ showDate: v })} />
         </Row>
       </Group>
       {s.showDate && (
@@ -35,15 +35,15 @@ export function ClockPanel() {
             <div className="grid grid-cols-3 gap-2">
               {([['dateYear', '年'], ['dateMonth', '月'], ['dateDay', '日']] as const).map(([k, label]) => (
                 <div key={k} className="glass-soft flex items-center justify-between gap-1 rounded-xl px-2 py-2">
-                  <span className="text-xs fg">阳历{label}</span>
-                  <Switch size="small" checked={s[k]} onChange={(v) => updateSettings({ [k]: v })} />
+                  <span className="min-w-0 text-[11px] leading-tight fg">阳历{label}</span>
+                  <Toggle checked={s[k]} onChange={(v) => updateSettings({ [k]: v })} />
                 </div>
               ))}
             </div>
           </div>
           <Group>
             <Row label="星期/周">
-              <Switch checked={s.showWeek} onChange={(v) => updateSettings({ showWeek: v })} />
+              <Toggle checked={s.showWeek} onChange={(v) => updateSettings({ showWeek: v })} />
             </Row>
           </Group>
           <div className="space-y-2">
@@ -51,8 +51,8 @@ export function ClockPanel() {
             <div className="grid grid-cols-3 gap-2">
               {([['lunarYear', '年'], ['lunarMonth', '月'], ['lunarDay', '日']] as const).map(([k, label]) => (
                 <div key={k} className="glass-soft flex items-center justify-between gap-1 rounded-xl px-2 py-2">
-                  <span className="text-xs fg">农历{label}</span>
-                  <Switch size="small" checked={s[k]} onChange={(v) => updateSettings({ [k]: v })} />
+                  <span className="min-w-0 text-[11px] leading-tight fg">农历{label}</span>
+                  <Toggle checked={s[k]} onChange={(v) => updateSettings({ [k]: v })} />
                 </div>
               ))}
             </div>
@@ -61,7 +61,7 @@ export function ClockPanel() {
       )}
       <Group>
         <Row label="时间日期阴影">
-          <Switch checked={s.clockShadow} onChange={(v) => updateSettings({ clockShadow: v })} />
+          <Toggle checked={s.clockShadow} onChange={(v) => updateSettings({ clockShadow: v })} />
         </Row>
       </Group>
       <div>
@@ -97,7 +97,7 @@ export function ClockPanel() {
             <Input value={s.clockMainText} onChange={(e) => updateSettings({ clockMainText: e.target.value })} placeholder="主文本内容" />
             <Group>
               <Row label="主文本加粗">
-                <Switch checked={s.clockMainBold} onChange={(v) => updateSettings({ clockMainBold: v })} />
+                <Toggle checked={s.clockMainBold} onChange={(v) => updateSettings({ clockMainBold: v })} />
               </Row>
             </Group>
             <div>
@@ -106,7 +106,7 @@ export function ClockPanel() {
             </div>
             <Group>
               <Row label="副文本开关">
-                <Switch checked={s.clockSubOn} onChange={(v) => updateSettings({ clockSubOn: v })} />
+                <Toggle checked={s.clockSubOn} onChange={(v) => updateSettings({ clockSubOn: v })} />
               </Row>
             </Group>
             {s.clockSubOn && (

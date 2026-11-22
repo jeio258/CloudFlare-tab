@@ -1,10 +1,10 @@
 // 重置回退：分类重置（设置 / 卡片 / 全部）
 import { useState } from 'react';
-import { Button, message } from 'antd';
+import { message } from 'antd';
 import { useSite, DEFAULT_CARDS } from '../../../store/site';
 import { DEFAULT_SETTINGS } from '../../../store/settings';
 import { STORAGE_KEYS, keysWithPrefix, removeKey } from '../../../lib/storage';
-import { Pane, Hint } from './ui';
+import { Pane, Hint, GlassBtn } from './ui';
 
 // 危险区配色由 --danger 派生，避免在组件内写死红色
 const dangerZone = {
@@ -42,27 +42,23 @@ export function ResetPanel() {
           <div className="text-[13px] font-medium fg">重置设置</div>
           <div className="mt-0.5 text-xs fg-faint">全部设置恢复默认，卡片保留</div>
         </div>
-        <Button size="small" onClick={resetSettingsOnly}>
-          重置
-        </Button>
+        <GlassBtn onClick={resetSettingsOnly}>重置</GlassBtn>
       </div>
       <div className="glass-soft flex items-center justify-between gap-3 rounded-xl px-4 py-3">
         <div>
           <div className="text-[13px] font-medium fg">重置卡片</div>
           <div className="mt-0.5 text-xs fg-faint">恢复默认 {DEFAULT_CARDS.length} 张卡片（当前 {cards.length} 张）</div>
         </div>
-        <Button size="small" onClick={resetCards}>
-          重置
-        </Button>
+        <GlassBtn onClick={resetCards}>重置</GlassBtn>
       </div>
       <div className="glass-soft flex items-center justify-between gap-3 rounded-xl px-4 py-3" style={dangerZone}>
         <div>
           <div className="text-[13px] font-medium text-[color:var(--danger)]">全部重置</div>
           <div className="mt-0.5 text-xs text-[color:var(--danger)] opacity-75">设置与卡片全部恢复默认，不可恢复</div>
         </div>
-        <Button size="small" danger onClick={resetAllFn}>
+        <GlassBtn variant="danger" onClick={resetAllFn}>
           重置
-        </Button>
+        </GlassBtn>
       </div>
       {all && <div className="text-xs fg-muted">已全部重置完成。</div>}
       {/* 数据清理（对齐参考「找回数据/数据丢失/清理」族，本地子集） */}
@@ -72,24 +68,22 @@ export function ResetPanel() {
           <div className="text-[13px] font-medium fg">清除搜索历史</div>
           <div className="mt-0.5 text-xs fg-faint">删除本设备记录的搜索历史</div>
         </div>
-        <Button
-          size="small"
+        <GlassBtn
           onClick={() => {
             removeKey(STORAGE_KEYS.searchHistory);
             message.success('搜索历史已清除');
           }}
         >
           清除
-        </Button>
+        </GlassBtn>
       </div>
       <div className="glass-soft flex items-center justify-between gap-3 rounded-xl px-4 py-3" style={dangerZone}>
         <div>
           <div className="text-[13px] font-medium text-[color:var(--danger)]">清除全部本地数据</div>
           <div className="mt-0.5 text-xs text-[color:var(--danger)] opacity-75">删除本设备全部 localStorage（设置/卡片/缓存），不可恢复</div>
         </div>
-        <Button
-          size="small"
-          danger
+        <GlassBtn
+          variant="danger"
           onClick={() => {
             if (!confirm('将清除本设备全部本地数据并刷新页面，确认继续？')) return;
             // 本应用数据全在 persist: 前缀下（见 STORAGE_KEYS），按前缀清除等价于清空本地数据
@@ -98,7 +92,7 @@ export function ResetPanel() {
           }}
         >
           清除
-        </Button>
+        </GlassBtn>
       </div>
     </Pane>
   );

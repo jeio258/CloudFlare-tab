@@ -80,7 +80,7 @@ export default function HomePage() {
             <div onClick={toggleImmersive} className="cursor-pointer">
               <ClockAndDate />
             </div>
-            <div className="mt-8">
+            <div className="mt-8 w-full">
               <SearchBar />
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function HomePage() {
         >
           {!immersive && (
             <>
-              <div className="mt-10 w-full">
+              <div className="mt-[26px] w-full">
                 <CardDeck
                   cards={cards}
                   groups={settings.cardGroups}

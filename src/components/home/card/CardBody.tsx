@@ -90,7 +90,7 @@ function narrowInner(c: HomeCard, settings: SiteSettings) {
       {c.title}
     </span>
   ) : (
-    <img src={iconSrc(c.icon, c.url)} onError={onIconError} alt={c.title} className="max-h-12 max-w-12 object-contain" />
+    <img src={iconSrc(c.icon, c.url)} onError={onIconError} alt={c.title} className="max-h-[52px] max-w-[52px] object-contain" />
   );
 }
 

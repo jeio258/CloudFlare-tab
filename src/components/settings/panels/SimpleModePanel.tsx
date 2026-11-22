@@ -1,7 +1,7 @@
 // 简约模式：极简视图（对齐参考 simpleMode 分组，砍无契约依赖的动画/独立壁纸项）
-import { Input, InputNumber, Switch } from 'antd';
+import { Input, InputNumber } from 'antd';
 import { useSite } from '../../../store/site';
-import { Pane, Section, Group, Row, Label, Hint, swatch } from './ui';
+import { Pane, Section, Group, Row, Label, Hint, swatch, Toggle } from './ui';
 
 export function SimpleModePanel() {
   const { settings, updateSettings } = useSite();
@@ -11,17 +11,17 @@ export function SimpleModePanel() {
     <Pane>
       <Group>
         <Row label="进入简约模式">
-          <Switch checked={s.simpleMode} onChange={(v) => updateSettings({ simpleMode: v })} />
+          <Toggle checked={s.simpleMode} onChange={(v) => updateSettings({ simpleMode: v })} />
         </Row>
       </Group>
       <Section title="布局更新">
         <Group>
           <Row label="移除顶部（时间搜索均禁用）">
-            <Switch checked={rm} onChange={(v) => updateSettings({ simpleRemoveHeader: v })} />
+            <Toggle checked={rm} onChange={(v) => updateSettings({ simpleRemoveHeader: v })} />
           </Row>
           <Row label="更新字体颜色">
             <input type="color" value={s.simpleFont || '#333333'} disabled={!s.simpleFont} onChange={(e) => updateSettings({ simpleFont: e.target.value })} className={swatch} />
-            <Switch checked={!!s.simpleFont} onChange={(v) => updateSettings({ simpleFont: v ? '#333333' : '' })} />
+            <Toggle checked={!!s.simpleFont} onChange={(v) => updateSettings({ simpleFont: v ? '#333333' : '' })} />
           </Row>
         </Group>
       </Section>
@@ -35,7 +35,7 @@ export function SimpleModePanel() {
           />
           <Group>
             <Row label="点击文本退出简约模式">
-              <Switch checked={s.simpleExitByText} onChange={(v) => updateSettings({ simpleExitByText: v })} />
+              <Toggle checked={s.simpleExitByText} onChange={(v) => updateSettings({ simpleExitByText: v })} />
             </Row>
           </Group>
           <div>
@@ -44,7 +44,7 @@ export function SimpleModePanel() {
           </div>
           <Group>
             <Row label="简约模式改变文字颜色">
-              <Switch checked={s.simpleChangeColor} onChange={(v) => updateSettings({ simpleChangeColor: v })} />
+              <Toggle checked={s.simpleChangeColor} onChange={(v) => updateSettings({ simpleChangeColor: v })} />
             </Row>
           </Group>
           {s.simpleChangeColor && (

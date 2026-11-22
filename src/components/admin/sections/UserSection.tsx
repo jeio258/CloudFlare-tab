@@ -5,7 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { focusRing } from '../../settings/panels/ui';
+import { GlassBtn } from '../../settings/panels/ui';
 import { authHdr, tagAccent, tagDanger, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
@@ -106,15 +106,27 @@ export function UserSection() {
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Input.Search placeholder="搜索用户名/昵称" allowClear onSearch={setKw} style={{ maxWidth: 220 }} />
-        <button type="button" onClick={() => setAddOpen(true)} className={`btn-primary ${focusRing}`}>
+        <GlassBtn variant="primary" onClick={() => setAddOpen(true)}>
           新建用户
-        </button>
+        </GlassBtn>
       </div>
       <div className="glass overflow-hidden rounded-2xl p-2">
-        <Table<UserRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+        <Table<UserRow> rowKey="id" size="middle" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
       </div>
-      <Modal open={addOpen} title="新建用户" onCancel={() => setAddOpen(false)} onOk={addUser} width={400} zIndex={1100} okText="保存">
-        <Form form={form} layout="vertical" className="mt-4">
+      <Modal
+        open={addOpen}
+        title="新建用户"
+        onCancel={() => setAddOpen(false)}
+        width={400}
+        zIndex={1100}
+        footer={
+          <div className="flex justify-end gap-2">
+            <GlassBtn onClick={() => setAddOpen(false)}>取消</GlassBtn>
+            <GlassBtn variant="primary" onClick={addUser}>保存</GlassBtn>
+          </div>
+        }
+      >
+        <Form form={form} layout="vertical" size="large" className="mt-4 [&_.ant-form-item]:!mb-4">
           <Form.Item name="username" label="用户名" rules={[{ required: true }]}>
             <Input placeholder="字母开头，3-20 位" />
           </Form.Item>

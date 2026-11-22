@@ -6,26 +6,25 @@ import {
 import { iconSrc } from '../../../lib/iconSrc';
 import type { HomeCard } from '../../../api/types';
 import type { CardManagerApi } from './useCardManager';
-import { focusRing } from '../panels/ui';
+import { focusRing, GlassBtn } from '../panels/ui';
 
 const ICON_BTN =
-  `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[color:var(--fg-muted)] transition hover:bg-[color:var(--glass-bg-hover)] hover:text-[color:var(--fg)] disabled:pointer-events-none disabled:opacity-25 ${focusRing}`;
+  `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[color:var(--fg-muted)] transition hover:bg-[color:var(--glass-bg-hover)] hover:text-[color:var(--fg)] disabled:pointer-events-none disabled:opacity-25 ${focusRing}`;
 
 export function CardListHeader({ m }: { m: CardManagerApi }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span className="text-xs fg-muted">共 {m.cards.length} 张卡片</span>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
+        <GlassBtn
           onClick={m.toggleBatch}
-          className={`btn-ghost ${focusRing} ${m.batch ? '!border-[color:var(--accent)] !bg-[color:var(--accent-weak)]' : ''}`}
+          className={m.batch ? '!border-[color:var(--accent)] !bg-[color:var(--accent-weak)]' : ''}
         >
           <CheckOutlined /> {m.batch ? '完成' : '批量管理'}
-        </button>
-        <button type="button" onClick={() => m.setEditTarget('new')} className={`btn-primary ${focusRing}`}>
+        </GlassBtn>
+        <GlassBtn variant="primary" onClick={() => m.setEditTarget('new')}>
           <PlusOutlined /> 添加卡片
-        </button>
+        </GlassBtn>
       </div>
     </div>
   );
@@ -36,7 +35,7 @@ export function CardListSection({ m }: { m: CardManagerApi }) {
 
   // 分组分区渲染：未分组 + 各分组
   const renderRow = (c: HomeCard, globalIdx: number) => (
-    <div key={c.id} className="flex items-center gap-2.5 px-3 py-2 transition hover:bg-[color:var(--glass-bg-hover)]">
+    <div key={c.id} className="flex min-h-[48px] items-center gap-2 px-4 py-2 transition hover:bg-[color:var(--glass-bg-hover)]">
       {batch && <Checkbox checked={selected.has(c.id)} onChange={() => m.toggleSelect(c.id)} />}
       <img src={iconSrc(c.icon, c.url) || '/icons/website.svg'} alt="" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
       <div className="min-w-0 flex-1">
@@ -44,7 +43,7 @@ export function CardListSection({ m }: { m: CardManagerApi }) {
         <div className="truncate text-[11px] fg-faint">{c.url}</div>
       </div>
       {!batch && (
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button type="button" aria-label="上移" disabled={globalIdx === 0} onClick={() => m.move(globalIdx, -1)} className={ICON_BTN}>
             <ArrowUpOutlined />
           </button>

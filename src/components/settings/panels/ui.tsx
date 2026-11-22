@@ -205,3 +205,92 @@ export const focusRing =
 export const swatch = `h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-[color:var(--glass-border-soft)] bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`;
 
 export const itemCard = 'glass-soft rounded-xl px-3.5 py-2.5';
+
+
+/* ===== 自绘玻璃控件（替换 antd 原生控件的观感）===== */
+export function Toggle({
+  checked,
+  onChange,
+  disabled = false,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
+        checked ? 'border-transparent bg-[color:var(--accent)]' : 'border-[color:var(--glass-border)] bg-[color:var(--glass-bg)]'
+      }`}
+    >
+      <span
+        className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-all duration-200 ${
+          checked ? 'left-[22px]' : 'left-[2px]'
+        }`}
+      />
+    </button>
+  );
+}
+
+export function Seg<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="inline-flex shrink-0 rounded-lg border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-bg)] p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          className={`rounded-md px-3 py-1 text-[12px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--accent)] ${
+            o.value === value ? 'bg-[color:var(--accent)] font-medium text-[#14121f]' : 'fg-muted hover:text-[color:var(--fg)]'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function GlassBtn({
+  children,
+  onClick,
+  variant = 'ghost',
+  disabled = false,
+  className = '',
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  variant?: 'ghost' | 'primary' | 'danger';
+  disabled?: boolean;
+  className?: string;
+}) {
+  const base =
+    'inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-3 text-[12.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]';
+  const skin =
+    variant === 'primary'
+      ? 'border border-transparent bg-[color:var(--accent)] font-semibold text-[#14121f] hover:brightness-110'
+      : variant === 'danger'
+        ? 'border border-[color:var(--glass-border-soft)] text-[color:var(--danger)] hover:bg-[color:var(--danger)]/12'
+        : 'border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-bg)] hover:border-[color:var(--glass-border)] hover:bg-[color:var(--glass-bg-hover)]';
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${skin} ${className}`}>
+      {children}
+    </button>
+  );
+}

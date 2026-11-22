@@ -21,7 +21,7 @@ body {
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Helvetica Neue', Arial, sans-serif;
   font-size: var(--fs-body);
-  color: var(--ink);
+  color: var(--fg);
 }
 
 /* 参考自定义类（对齐原站 DOM 口径） */
@@ -51,6 +51,29 @@ body {
   display: none;
 }
 
+
+
+/* 浅色背景：同一套玻璃语义切到「深字浅面」，避免白字压浅底色不可读 */
+:root[data-lum='light'] {
+  --fg: #10151d;
+  --fg-muted: rgba(16, 21, 29, 0.68);
+  --fg-faint: rgba(16, 21, 29, 0.46);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-hover: rgba(255, 255, 255, 0.84);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(15, 23, 42, 0.14);
+  --glass-border-soft: rgba(15, 23, 42, 0.09);
+  --glass-shadow: 0 24px 60px -32px rgba(15, 23, 42, 0.35);
+  --glass-shadow-sm: 0 8px 24px -16px rgba(15, 23, 42, 0.28);
+}
+
+/* 搜索栏玻璃面：浓度由内联 --search-a 驱动，浅色下反转为高不透明白面 */
+.glass-search {
+  background: rgba(255, 255, 255, var(--search-a, 0.16));
+}
+:root[data-lum='light'] .glass-search {
+  background: rgba(255, 255, 255, calc(0.5 + var(--search-a, 0.16) * 1.2));
+}
 
 /* ===== 玻璃设计系统（p6 基准）：所有组件统一消费以下令牌与语义类，禁止再写一次性颜色 ===== */
 :root {

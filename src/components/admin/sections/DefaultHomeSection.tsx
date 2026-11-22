@@ -5,7 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useAuth } from '../../../store/auth';
 import { get, post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
-import { focusRing } from '../../settings/panels/ui';
+import { GlassBtn } from '../../settings/panels/ui';
 import { authHdr, tagAccent, tagMuted, rowActMuted, rowActAccent, rowActDanger } from './shared';
 import type { ApiList } from './shared';
 
@@ -92,16 +92,12 @@ export function DefaultHomeSection() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <button
-          type="button"
-          onClick={() => act('/api/console/clearDefaultData', {}, '已清理（保留最近 10 条）')}
-          className={`btn-ghost ${focusRing}`}
-        >
+        <GlassBtn variant="danger" onClick={() => act('/api/console/clearDefaultData', {}, '已清理（保留最近 10 条）')}>
           清理历史
-        </button>
+        </GlassBtn>
       </div>
       <div className="glass overflow-hidden rounded-2xl p-2">
-        <Table<DefaultRow> rowKey="id" size="small" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
+        <Table<DefaultRow> rowKey="id" size="middle" loading={loading} columns={columns} dataSource={rows} pagination={{ pageSize: 10 }} scroll={{ x: true }} />
       </div>
       <p className="mt-3 text-xs leading-5 fg-faint">
         提示：当前首页点击「卡片管理」修改后，可在个人中心「数据同步」上传；再在下方启用对应历史快照作为公开默认主页。

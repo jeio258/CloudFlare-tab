@@ -1,6 +1,6 @@
 // 卡片编辑弹窗（对齐上游 addorEditCardForm 弹窗形式）：卡片管理与首页 hover 编辑共用
 import { useEffect, useState } from 'react';
-import { ConfigProvider, Button, Form, Input, InputNumber, Modal, Select, message } from 'antd';
+import { ConfigProvider, Form, Input, InputNumber, Modal, Select, message } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { CloudDownloadOutlined } from '@ant-design/icons';
 import { useSite } from '../../store/site';
@@ -8,7 +8,7 @@ import { fetchSiteInfoWithFavicon } from '../../lib/siteInfo';
 import type { HomeCard } from '../../api/types';
 import { newCardId } from '../../lib/id';
 import { WIDGET_TYPES } from '../home/WidgetCards';
-import { glassTheme } from './panels/ui';
+import { glassTheme, GlassBtn } from './panels/ui';
 
 interface FormValues {
   title: string;
@@ -104,11 +104,15 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
       title={cardId === 'new' ? '添加卡片' : '编辑卡片'}
       open={open}
       onCancel={onClose}
-      onOk={save}
-      okText="保存"
       width={480}
       zIndex={1100}
       destroyOnClose
+      footer={
+        <div className="flex justify-end gap-2">
+          <GlassBtn onClick={onClose}>取消</GlassBtn>
+          <GlassBtn variant="primary" onClick={save}>保存</GlassBtn>
+        </div>
+      }
       classNames={{
         content: 'glass-strong overflow-hidden !rounded-2xl !p-0',
         header: '!mb-0 !border-b !border-[color:var(--glass-border-soft)] !bg-transparent !px-5 !py-3.5 [&_.ant-modal-title]:text-[15px] [&_.ant-modal-title]:font-semibold [&_.ant-modal-title]:text-[color:var(--fg)]',
@@ -117,7 +121,7 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
       }}
       styles={{ body: { maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' } }}
     >
-      <Form form={form} layout="vertical" requiredMark={false} className="mt-1">
+      <Form form={form} layout="vertical" requiredMark={false} size="large" className="mt-1 [&_.ant-form-item]:!mb-4">
         <Form.Item name="title" label="卡片名称" rules={[{ required: true, message: '请输入名称' }]}>
           <Input placeholder="如：GitHub" />
         </Form.Item>
@@ -149,18 +153,18 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
           }
         </Form.Item>
         {isLink && (
-          <Button size="small" icon={<CloudDownloadOutlined />} loading={fetching} onClick={autoFill} className="mb-3">
-            获取网站信息
-          </Button>
+          <GlassBtn onClick={autoFill} disabled={fetching} className="mb-4">
+            <CloudDownloadOutlined /> {fetching ? '获取中…' : '获取网站信息'}
+          </GlassBtn>
         )}
         {manualIcon ? (
           <Form.Item name="icon" label="图标 URL（手动填写）">
             <Input placeholder="https://…/favicon.ico" />
           </Form.Item>
         ) : (
-          <Button size="small" type="link" onClick={() => setManualIcon(true)} className="mb-3 px-0">
+          <GlassBtn onClick={() => setManualIcon(true)} className="mb-4">
             手动填写图标 URL
-          </Button>
+          </GlassBtn>
         )}
         <Form.Item name="displayStyle" label="展示样式">
           <Select

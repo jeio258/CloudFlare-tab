@@ -1,11 +1,11 @@
 // 主界面：壁纸 / 背景色 / 挂件
 import { useEffect, useState } from 'react';
-import { Button, Input, InputNumber, Select, Switch } from 'antd';
+import { Input, InputNumber, Select } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useSite } from '../../../store/site';
 import { WALLPAPERS } from '../../home/wallpapers';
 import { get } from '../../../api/request';
-import { Pane, Section, Group, Row, Label, Hint, swatch, itemCard, focusRing } from './ui';
+import { Pane, Section, Group, Row, Label, Hint, swatch, itemCard, focusRing, Toggle, GlassBtn } from './ui';
 
 export function HomePanel() {
   const { settings, updateSettings } = useSite();
@@ -92,7 +92,7 @@ export function HomePanel() {
           </div>
           <Group>
             <Row label="幻灯片轮播壁纸">
-              <Switch checked={settings.wallpaperSlideshow} onChange={(v) => updateSettings({ wallpaperSlideshow: v })} />
+              <Toggle checked={settings.wallpaperSlideshow} onChange={(v) => updateSettings({ wallpaperSlideshow: v })} />
             </Row>
           </Group>
           {settings.wallpaperSlideshow && (
@@ -125,7 +125,7 @@ export function HomePanel() {
       )}
       <Group>
         <Row label="简约模式">
-          <Switch checked={settings.simpleMode} onChange={(v) => updateSettings({ simpleMode: v })} />
+          <Toggle checked={settings.simpleMode} onChange={(v) => updateSettings({ simpleMode: v })} />
         </Row>
       </Group>
       <Section title="打开方式">
@@ -142,7 +142,7 @@ export function HomePanel() {
       </Section>
       <Group>
         <Row label="显示底部区域">
-          <Switch checked={settings.showBottomLinks} onChange={(v) => updateSettings({ showBottomLinks: v })} />
+          <Toggle checked={settings.showBottomLinks} onChange={(v) => updateSettings({ showBottomLinks: v })} />
         </Row>
         {settings.showBottomLinks && (
           <div className="space-y-2 px-4 py-3">
@@ -160,13 +160,13 @@ export function HomePanel() {
                       updateSettings({ bottomLinks: next });
                     }}
                   />
-                  <Button
-                    size="small"
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
+                  <GlassBtn
+                    variant="danger"
+                    className="w-8 !px-0"
                     onClick={() => updateSettings({ bottomLinks: settings.bottomLinks.filter((_, j) => j !== i) })}
-                  />
+                  >
+                    <DeleteOutlined />
+                  </GlassBtn>
                 </div>
                 <Input
                   size="small"
@@ -190,17 +190,16 @@ export function HomePanel() {
                 />
               </div>
             ))}
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
+            <GlassBtn
               onClick={() => updateSettings({ bottomLinks: [...(settings.bottomLinks || []), { name: '', url: '' }] })}
             >
+              <PlusOutlined />
               添加链接
-            </Button>
+            </GlassBtn>
           </div>
         )}
         <Row label="天气挂件">
-          <Switch checked={settings.showWeather} onChange={(v) => updateSettings({ showWeather: v })} />
+          <Toggle checked={settings.showWeather} onChange={(v) => updateSettings({ showWeather: v })} />
         </Row>
         {settings.showWeather && (
           <div className="px-4 py-3">
@@ -208,19 +207,19 @@ export function HomePanel() {
           </div>
         )}
         <Row label="历史记录挂件">
-          <Switch checked={settings.showHistoryWidget} onChange={(v) => updateSettings({ showHistoryWidget: v })} />
+          <Toggle checked={settings.showHistoryWidget} onChange={(v) => updateSettings({ showHistoryWidget: v })} />
         </Row>
         <Row label="伪装助手（F2 切换）">
-          <Switch checked={settings.disguiseEnabled} onChange={(v) => updateSettings({ disguiseEnabled: v })} />
+          <Toggle checked={settings.disguiseEnabled} onChange={(v) => updateSettings({ disguiseEnabled: v })} />
         </Row>
         <Row label="实时热榜">
-          <Switch checked={settings.showHotEvents} onChange={(v) => updateSettings({ showHotEvents: v })} />
+          <Toggle checked={settings.showHotEvents} onChange={(v) => updateSettings({ showHotEvents: v })} />
         </Row>
         <Row label="实时汇率">
-          <Switch checked={settings.showExchangeRate} onChange={(v) => updateSettings({ showExchangeRate: v })} />
+          <Toggle checked={settings.showExchangeRate} onChange={(v) => updateSettings({ showExchangeRate: v })} />
         </Row>
         <Row label="每日一言（页脚）">
-          <Switch checked={settings.showYiyan} onChange={(v) => updateSettings({ showYiyan: v })} />
+          <Toggle checked={settings.showYiyan} onChange={(v) => updateSettings({ showYiyan: v })} />
         </Row>
       </Group>
       <Section title="浏览器标签页">

@@ -1,9 +1,9 @@
 // 个性分享：开关 + 分享链接（初始状态取 userInfo，服务端为准）
 import { useState } from 'react';
-import { Button, Input, Switch, message } from 'antd';
+import { Input, message } from 'antd';
 import { useAuth } from '../../../store/auth';
 import { post } from '../../../api/request';
-import { Pane, Group, Row, Hint } from './ui';
+import { Pane, Group, Row, Hint, Toggle, GlassBtn } from './ui';
 
 export function SharePanel() {
   const { token, userInfo, setUserInfo } = useAuth();
@@ -30,22 +30,21 @@ export function SharePanel() {
     <Pane>
       <Group>
         <Row label="开启主页分享">
-          <Switch checked={enabled} loading={loading} onChange={toggle} />
+          <Toggle checked={enabled} disabled={loading} onChange={toggle} />
         </Row>
       </Group>
       <Hint>开启后，他人可通过分享链接（/s/分享ID 或 /s/你的用户名）查看你的卡片主页（只读）。</Hint>
       {enabled && shareUrl && (
         <div className="flex items-center gap-2">
           <Input readOnly value={shareUrl} />
-          <Button
-            size="small"
+          <GlassBtn
             onClick={() => {
               navigator.clipboard.writeText(shareUrl);
               message.success('链接已复制');
             }}
           >
             复制
-          </Button>
+          </GlassBtn>
         </div>
       )}
     </Pane>

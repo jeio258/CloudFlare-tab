@@ -144,19 +144,21 @@ export default function SearchBar() {
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
   }, [engOpen]);
-  // 外观设置（高度/圆角/宽度/透明度）仍由设置面板驱动：圆角与透明度只能内联下发，
-  // 透明度写进 --glass-bg，玻璃面其余（模糊/描边/阴影）保持 token 口径
+  // 玻璃面浓度：0–1 映射到 4%–24% 白色 alpha（0.6 → 0.16，与设计稿一致）。
+  // 只下发浓度，实际颜色由 .glass-search 按 <html data-lum> 决定深底白面 / 浅底白面。
+  // 旧数据里的 0.7 是"白底 alpha"语义，经此映射后同样是玻璃面而非白块。
+  const glassAlpha = (v: number) => 0.04 + Math.min(1, Math.max(0, v)) * 0.2;
   const surfaceStyle = {
     maxWidth: settings.searchMaxWidth,
     height: h,
     borderRadius: settings.searchRadius,
-    '--glass-bg': `rgba(255,255,255,${alpha})`,
+    '--search-a': glassAlpha(alpha).toFixed(3),
   } as CSSProperties;
   return (
-    <div className="pointer-events-none relative z-30 flex h-min items-center *:pointer-events-auto">
+    <div className="pointer-events-none relative z-30 flex h-min w-full items-center justify-center px-4 *:pointer-events-auto">
       {/* z-30 上提到不含 backdrop-filter 的外层：玻璃面自身形成层叠上下文后，内部下拉仍整体压在卡片之上 */}
       <div
-        className="glass relative flex w-[73vw] items-stretch overflow-visible rounded-2xl transition-colors focus-within:border-[color:var(--accent)]"
+        className="glass glass-search relative flex w-full items-stretch overflow-visible rounded-2xl transition-colors focus-within:border-[color:var(--accent)]"
         style={surfaceStyle}
       >
         {/* 引擎选择（self-stretch 统一内外高度，移动端不溢出裁切） */}
