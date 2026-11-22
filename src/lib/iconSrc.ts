@@ -3,9 +3,11 @@
 // icon 为空时用 url 提取域名兜底，仍无则 /favicon.ico。
 const PROXY = '/api/icon?host=';
 
-function hostToProxy(host: string): string {
+// 单点构造代理地址：CardEditModal 的"自动获取"与 siteInfo 落库都复用它，避免各处拼字符串
+export function iconProxyUrl(host: string): string {
   return PROXY + encodeURIComponent(host);
 }
+const hostToProxy = iconProxyUrl;
 
 export function iconSrc(icon?: string, url?: string): string {
   const raw = (icon || '').trim();

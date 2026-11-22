@@ -1,4 +1,4 @@
-// 首页：对齐参考的顶部锚定节奏（时钟 y62 / 搜索 y174 / 卡行 y262，gap 32·40）
+// 首页：顶部锚定节奏（时钟 y62 / 搜索 y182 / 卡行 y260），间距口径 26 / 28·30 与玻璃设计稿一致
 // 沉浸状态（immersive）：隐藏卡片网格与挂件，仅保留时间/日期/搜索框与右上菜单按钮；四方块按钮或时间/日期点击切换
 import { lazy, Suspense, useState } from 'react';
 import WallpaperLayer from '../components/home/WallpaperLayer';

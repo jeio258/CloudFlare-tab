@@ -4,7 +4,7 @@ import { Input, InputNumber, Select, message } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useSite } from '../../../store/site';
 import { allEngines } from '../../home/SearchBar';
-import { newCardId } from '../../../lib/id';
+import { newId } from '../../../lib/id';
 import { Pane, Section, Group, Row, Label, Hint, itemCard, Toggle, GlassBtn } from './ui';
 
 export function SearchPanel() {
@@ -20,7 +20,7 @@ export function SearchPanel() {
     if (!n) return message.warning('请输入引擎名称');
     if (!t || !t.includes('%s')) return message.warning('URL 需包含 %s 占位符（如 https://x.com/search?q=%s）');
     if (engines.length >= 12) return message.warning('引擎数量已达上限');
-    updateSettings({ customEngines: [...settings.customEngines, { id: newCardId(), name: n, template: t, icon: iconUrl.trim() || undefined }] });
+    updateSettings({ customEngines: [...settings.customEngines, { id: newId('eng'), name: n, template: t, icon: iconUrl.trim() || undefined }] });
     setName('');
     setTemplate('');
     setIconUrl('');
@@ -85,9 +85,15 @@ export function SearchPanel() {
           />
         </div>
         {settings.searchBtnStyle === 'text' && (
-          <Input value={settings.searchBtnText} onChange={(e) => updateSettings({ searchBtnText: e.target.value })} placeholder="搜索按钮文字/文案" />
+          <div>
+            <Label>搜索按钮文字</Label>
+            <Input value={settings.searchBtnText} onChange={(e) => updateSettings({ searchBtnText: e.target.value })} placeholder="搜索按钮文字/文案" />
+          </div>
         )}
-        <Input value={settings.searchPlaceholder} onChange={(e) => updateSettings({ searchPlaceholder: e.target.value })} placeholder="搜索栏提示词文案" />
+        <div>
+          <Label>搜索栏提示词</Label>
+          <Input value={settings.searchPlaceholder} onChange={(e) => updateSettings({ searchPlaceholder: e.target.value })} placeholder="搜索栏提示词文案" />
+        </div>
       </Section>
       <Section title="自定义引擎">
         <div className="space-y-2">

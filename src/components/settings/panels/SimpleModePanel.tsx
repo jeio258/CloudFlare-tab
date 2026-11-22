@@ -48,9 +48,12 @@ export function SimpleModePanel() {
             </Row>
           </Group>
           {s.simpleChangeColor && (
-            <div className="flex items-center gap-2">
-              <input type="color" value={s.simpleTextColor} onChange={(e) => updateSettings({ simpleTextColor: e.target.value })} className={swatch} />
-              <span className="text-xs fg-faint">{s.simpleTextColor}</span>
+            <div>
+              <Label>简约模式文字颜色</Label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={s.simpleTextColor} onChange={(e) => updateSettings({ simpleTextColor: e.target.value })} className={swatch} />
+                <span className="text-xs fg-faint">{s.simpleTextColor}</span>
+              </div>
             </div>
           )}
         </Section>

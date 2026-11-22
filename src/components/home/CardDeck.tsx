@@ -1,7 +1,8 @@
 // 卡片区：统一方格网格布局（融合原 standard/squares 两形态，默认方格模式）
-// 64px 格 + 列 gap 32/行 gap 40（对齐参考站实测）；size 六选项 → 网格占格；拖拽换位/hover 编辑删除/右键/分组 tabs 全保留
+// 56px 格 + 列 gap 30 / 行 gap 28（对齐参考站实测）；size 六选项 → 网格占格（CARD_SIZE_SPAN）；拖拽换位/hover 编辑删除/右键/分组 tabs 全保留
 import { cloneElement, useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactElement } from 'react';
+import { CARD_SIZE_SPAN, type CardSize } from '../../../shared/cardFields';
 import { setWidgetCtx } from './WidgetCards';
 import type { HomeCard } from '../../api/types';
 import { useSite } from '../../store/site';
@@ -25,6 +26,20 @@ const AddIcon = () => (
     <path d="M12 5v14M5 12h14" strokeLinecap="round" />
   </svg>
 );
+
+// Tailwind JIT 只扫描源码里完整的字面量类名，运行时拼 `[grid-column:span_${n}]` 不会生成样式，
+// 故占格类写死为静态映射；key 由 CardSize 约束，CARD_SIZE_SPAN 增减 size 时此处会类型报错
+const SPAN_CLASS: Record<CardSize, string> = {
+  '1x1': '',
+  '2x1': '[grid-column:span_2]',
+  '4x1': '[grid-column:span_4]',
+  '1x2': '[grid-row:span_2]',
+  '2x2': '[grid-column:span_2] [grid-row:span_2]',
+  '4x2': '[grid-column:span_4] [grid-row:span_2]',
+};
+
+// 历史数据可能带库外 size：未知值统一按 1x1（占格与类名走同一判定，避免两处回退不一致）
+const sizeOf = (c: HomeCard): CardSize => (c.size && c.size in CARD_SIZE_SPAN ? c.size : '1x1');
 
 // 移动端长按 500ms 触发 contextmenu（触屏无右键，长按唤出卡片菜单）
 // 定时器登记表置于模块级：若放在组件体内，每次渲染都会重建 WeakMap，
@@ -82,15 +97,9 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
   const cardShell =
     'card-hover-hitbox relative flex overflow-hidden rounded-2xl glass-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]';
 
-  // 统一方格网格布局（融合 standard/squares；64px 格，列 gap 32/行 gap 40 → 对齐参考站实测 160/168）
-  // 卡片大小 → 网格占格（列,行）；size 显式按六选项，缺省默认一行一列（1×1）
-  const gridSpan = (c: HomeCard): [number, number] => {
-    if (c.size) {
-      const m = c.size.match(/^(\d)x(\d)$/);
-      if (m) return [Number(m[1]), Number(m[2])];
-    }
-    return [1, 1];
-  };
+  // 统一方格网格布局（融合 standard/squares；56px 格，列距 30 / 行距 28 → 对齐参考站实测）
+  // 卡片大小 → 网格占格（列,行）：直接查 shared/cardFields.ts 的 CARD_SIZE_SPAN，不在此重复解析
+  const gridSpan = (c: HomeCard): [number, number] => CARD_SIZE_SPAN[sizeOf(c)];
 
   // 右键/长按菜单（批量编辑/编辑/复制链接/换位/删除）：自绘菜单（不用 antd Dropdown），固定定位+视口内钳位
   interface CtxMenuState { x: number; y: number; card: HomeCard; idxShown: number }
@@ -147,28 +156,24 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
     });
   };
 
-  // 单网格卡渲染：移动 4 列（一行四个，窄格纯图标）/ 桌面 64px auto-fill（窄格纯图标、宽格横版）
+  // 单网格卡渲染：56px auto-fill（窄格纯图标、宽格横版）
   // 同一 DOM 单实例（挂件只挂载一次、fetch 只发一次）
-  // size 跨格全端生效（SPAN_CLASS 静态映射，供 Tailwind JIT 扫描）：移动 4 列下 span4=整行、span2=半行，与桌面同构
-  const SPAN_CLASS: Record<string, string> = {
-    '2x1': '[grid-column:span_2]',
-    '4x1': '[grid-column:span_4]',
-    '1x2': '[grid-row:span_2]',
-    '2x2': '[grid-column:span_2] [grid-row:span_2]',
-    '4x2': '[grid-column:span_4] [grid-row:span_2]',
-  };
-
+  // size 跨格全端生效（SPAN_CLASS 静态映射，供 Tailwind JIT 扫描）：span4=整行、span2=半行
   const gridCard = (c: HomeCard) => {
-    const [colSpan] = gridSpan(c);
+    const [colSpan, rowSpan] = gridSpan(c);
     const wide = colSpan >= 2;
-    // 单格固定 56×56 图标块；跨格填满占位（宽格内容自带标题）
-    const shellBox = wide ? 'h-full w-full items-center justify-center' : 'h-14 w-14 items-center justify-center';
+    // 单格 56×56；跨格填满占位（宽格内容自带标题）；1x2 只跨行，宽度仍是单列 56，须撑满高度才居中
+    const shellBox = wide
+      ? 'h-full w-full items-center justify-center'
+      : rowSpan >= 2
+        ? 'h-full w-14 items-center justify-center'
+        : 'h-14 w-14 items-center justify-center';
     const title = `${c.title}${c.subTitle ? ' · ' + c.subTitle : ''}`;
     return ctxWrap(c, (
       <div
         key={c.id}
         data-card-id={c.id}
-        className={`group relative ${SPAN_CLASS[c.size ?? '1x1'] ?? ''}`}
+        className={`group relative ${SPAN_CLASS[sizeOf(c)]}`}
         draggable
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDropOn(c.id)}
@@ -193,9 +198,9 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
         <HoverActions card={c} onEditCard={onEditCard} onDelete={(id) => setCards(cards.filter((x) => x.id !== id))} />
         {!wide && c.displayStyle !== 'image' && (
           <>
-            {/* 卡下名称：单格卡片专属（宽格标题在卡内），7px 间距对齐设计稿 */}
+            {/* 卡下名称：绝对定位在格子下方 7px（top-full + mt-[7px]），不参与网格行高计算（否则跨行卡片会被名称撑高、行跨失效） */}
             <span
-              className="fg mt-[7px] block w-full truncate text-center text-[11px] font-medium leading-[14px]"
+              className="fg absolute left-0 right-0 top-full mt-[7px] block truncate text-center text-[11px] font-medium leading-[14px]"
               style={{ fontFamily: 'Roboto, arial, sans-serif', color: (settings.simpleMode && settings.simpleFont) || c.fontColor || undefined, fontSize: c.fontSize ? `${c.fontSize}px` : undefined }}
             >
               {c.title}
@@ -226,9 +231,9 @@ export default function CardDeck({ cards, groups = [], onAddCard, onOpenCards, o
           ))}
         </div>
       )}
-      {/* 统一方格网格（全端一致）：64px auto-fill，列 gap 32/行 gap 40；justify-center 使末行前空隙均分两侧（修复窄屏偏左） */}
+      {/* 统一方格网格（全端一致）：56px auto-fill，列距 30 / 行距 28；justify-center 使末行前空隙均分两侧（修复窄屏偏左） */}
       <div
-        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:auto] [grid-template-columns:repeat(auto-fill,56px)] gap-x-[30px] gap-y-[28px]"
+        className="mx-auto grid max-w-[1248px] justify-center [grid-auto-rows:56px] [grid-template-columns:repeat(auto-fill,56px)] gap-x-[30px] gap-y-[28px]"
       >
         {shown.map((c) => gridCard(c))}
         {onAddCard && (

@@ -1,5 +1,5 @@
-// 时钟 + 日期：对齐 8801 参考默认态（Roboto 700；时钟 56px；日期 3 段：公历/星期/农历，gap 8px）
-// 高级项对齐参考 clockAndDate 注册表：秒钟/时间高度/日期分段/阴影/透明度/对齐/替换为文本·图片·HTML
+// 时钟 + 日期：设计稿口径（Roboto；时钟桌面 64px / 移动 40px；日期 3 段：公历/星期/农历）
+// 高级项对齐 clockAndDate 注册表：秒钟/时间高度/日期分段/阴影/透明度/对齐/替换为文本·图片·HTML
 import { useEffect, useState } from 'react';
 import DOMPurify from 'dompurify';
 import { lunar } from '../../lib/lunar';

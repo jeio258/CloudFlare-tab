@@ -1,5 +1,5 @@
 // 书签导入解析：浏览器书签导出文件（Netscape HTML / Chrome·Firefox JSON / 通用 JSON 数组）→ 卡片
-import { newCardId } from './id';
+import { newId } from './id';
 
 export interface ImportedCard {
   title: string;
@@ -75,7 +75,7 @@ export function parseBookmarkFile(_name: string, text: string, existingUrls: Set
 }
 
 export const bookmarkToCard = (c: ImportedCard) => ({
-  id: newCardId(),
+  id: newId(),
   title: c.title,
   subTitle: '',
   url: c.url,

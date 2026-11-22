@@ -9,7 +9,28 @@ const WIDGET_CARD_TYPES = [
 export type WidgetCardType = (typeof WIDGET_CARD_TYPES)[number];
 
 const CARD_TYPES = ['link', ...WIDGET_CARD_TYPES] as const;
-const CARD_SIZES = ['1x1', '2x1', '4x1', '1x2', '2x2', '4x2'] as const;
+
+// 卡片大小与展示样式：网格占格、编辑弹窗选项、标签文案的唯一来源（禁止各处以字面量重写）
+export const CARD_SIZES = ['1x1', '2x1', '4x1', '1x2', '2x2', '4x2'] as const;
+export type CardSize = (typeof CARD_SIZES)[number];
+export const CARD_SIZE_LABELS: Record<CardSize, string> = {
+  '1x1': '一行一列',
+  '2x1': '一行两列',
+  '4x1': '一行四列',
+  '1x2': '两行一列',
+  '2x2': '两行两列',
+  '4x2': '两行四列',
+};
+/** 占格 [列, 行]：由 size 字面量派生，网格跨格与新卡片默认值共用 */
+export const CARD_SIZE_SPAN: Record<CardSize, [number, number]> = {
+  '1x1': [1, 1],
+  '2x1': [2, 1],
+  '4x1': [4, 1],
+  '1x2': [1, 2],
+  '2x2': [2, 2],
+  '4x2': [4, 2],
+};
+
 const CARD_DISPLAY_STYLES = ['default', 'horizontal', 'vertical', 'image', 'text'] as const;
 
 type CardRule =
@@ -35,11 +56,12 @@ interface CardFieldDef {
   dbFallback?: string;
 }
 
-const newCardId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+// 仅用于读库/导入时缺失 id 的兜底；前端新增卡片统一走 src/lib/id 的 newId
+const fallbackCardId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 // 顺序即 D1 列序（card_id 必须在首位：replaceUserCards 在其后插入 ord），读回键序亦按此排列
 export const CARD_FIELDS = [
-  { key: 'id', column: 'card_id', rule: { kind: 'text' }, fallback: newCardId, required: true, db: 'always' },
+  { key: 'id', column: 'card_id', rule: { kind: 'text' }, fallback: fallbackCardId, required: true, db: 'always' },
   { key: 'title', column: 'title', rule: { kind: 'text' }, fallback: '', required: true, db: 'always' },
   { key: 'subTitle', column: 'sub_title', rule: { kind: 'text' }, fallback: '', required: true, db: 'always' },
   { key: 'url', column: 'url', rule: { kind: 'url' }, fallback: '', required: true, db: 'always' },

@@ -1,5 +1,5 @@
 // 卡片内容渲染：展示样式三种内容体（默认/纯图/纯文本）与挂件卡分派
-// 展示样式对齐参考 addorEditCardForm；主图标 55px/水印 40px 对齐 tab.kfkf.asia 实测
+// 展示样式对齐参考 addorEditCardForm；宽格主图标 55px / 窄格图标 52px / 水印 40px 对齐 tab.kfkf.asia 实测
 import { renderWidget, type WidgetType } from '../WidgetCards';
 import type { SyntheticEvent } from 'react';
 import type { HomeCard } from '../../../api/types';
@@ -80,7 +80,7 @@ function cardInner(c: HomeCard, settings: SiteSettings) {
   );
 }
 
-// 窄卡体（竖版/纯图/纯文本：64×64 图标或文字居中，名称走 underName/流内）
+// 窄卡体（单列 56px 格内：52px 图标或文字居中；名称由 CardDeck 绝对定位在格子下方）
 function narrowInner(c: HomeCard, settings: SiteSettings) {
   return c.displayStyle === 'text' ? (
     <span

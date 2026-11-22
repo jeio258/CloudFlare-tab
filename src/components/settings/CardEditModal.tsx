@@ -6,7 +6,8 @@ import { CloudDownloadOutlined } from '@ant-design/icons';
 import { useSite } from '../../store/site';
 import { fetchSiteInfoWithFavicon } from '../../lib/siteInfo';
 import type { HomeCard } from '../../api/types';
-import { newCardId } from '../../lib/id';
+import { newId } from '../../lib/id';
+import { CARD_SIZES, CARD_SIZE_LABELS } from '../../../shared/cardFields';
 import { WIDGET_TYPES } from '../home/WidgetCards';
 import { glassTheme, GlassBtn } from './panels/ui';
 
@@ -85,7 +86,7 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
     // icon 输入框默认隐藏（未注册字段不进 validateFields）——显式从 form store 读取自动获取值
     v.icon = v.icon || form.getFieldValue('icon') || '';
     if (cardId === 'new') {
-      setCards([...cards, { id: newCardId(), title: v.title, subTitle: v.subTitle || '', url: v.url || '', icon: v.icon, group: v.group || '', displayStyle: v.displayStyle || 'default', size: v.size, fontSize: v.fontSize, type: (v.type as HomeCard['type']) || 'link', config: v.config || '' }]);
+      setCards([...cards, { id: newId(), title: v.title, subTitle: v.subTitle || '', url: v.url || '', icon: v.icon, group: v.group || '', displayStyle: v.displayStyle || 'default', size: v.size, fontSize: v.fontSize, type: (v.type as HomeCard['type']) || 'link', config: v.config || '' }]);
       message.success('卡片已添加');
     } else if (cardId) {
       // 编辑保留原卡未在表单中的字段（如历史 bgColor/fontColor，字段已从表单移除）
@@ -175,7 +176,7 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
             ]}
           />
         </Form.Item>
-        {/* 对齐参考站编辑弹窗：文本字号 / 卡片大小（六选项，默认一行两列） */}
+        {/* 对齐参考站编辑弹窗：文本字号 / 卡片大小（选项由 CARD_SIZES 生成，留空即默认一行一列） */}
         <Form.Item name="fontSize" label="文本字号">
           <InputNumber min={9} max={32} placeholder="默认" className="w-full" />
         </Form.Item>
@@ -183,14 +184,7 @@ export default function CardEditModal({ open, cardId, onClose }: Props) {
           <Select
             allowClear
             placeholder="一行一列（默认）"
-            options={[
-              { value: '1x1', label: '一行一列' },
-              { value: '2x1', label: '一行两列' },
-              { value: '4x1', label: '一行四列' },
-              { value: '1x2', label: '两行一列' },
-              { value: '2x2', label: '两行两列' },
-              { value: '4x2', label: '两行四列' },
-            ]}
+            options={CARD_SIZES.map((s) => ({ value: s, label: CARD_SIZE_LABELS[s] }))}
           />
         </Form.Item>
         <Form.Item name="group" label="所属分组">

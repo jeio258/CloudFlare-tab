@@ -6,7 +6,7 @@ import { useAuth } from '../../../store/auth';
 import { post } from '../../../api/request';
 import type { ApiResp } from '../../../api/request';
 import type { UserInfo } from '../../../api/types';
-import { Pane, GlassBtn } from './ui';
+import { Pane, Section, GlassBtn } from './ui';
 
 export function ProfilePanel() {
   const { token, userInfo, setUserInfo, logout } = useAuth();
@@ -50,8 +50,7 @@ export function ProfilePanel() {
 
   return (
     <Pane>
-      <div className="glass-soft rounded-2xl p-4">
-        <div className="mb-3 text-[13px] font-semibold fg">基础资料</div>
+      <Section title="基础资料">
         <Form form={infoForm} layout="vertical" requiredMark={false}>
           <Form.Item name="username" label="用户名" rules={[{ required: true }]}>
             <Input prefix={<UserOutlined />} />
@@ -76,10 +75,9 @@ export function ProfilePanel() {
             保存资料
           </GlassBtn>
         </Form>
-      </div>
+      </Section>
 
-      <div className="glass-soft rounded-2xl p-4">
-        <div className="mb-3 text-[13px] font-semibold fg">修改密码</div>
+      <Section title="修改密码">
         <Form form={pwdForm} layout="vertical" requiredMark={false}>
           <Form.Item name="oldPassword" label="原密码" rules={[{ required: true }]}>
             <Input.Password prefix={<LockOutlined />} />
@@ -104,7 +102,7 @@ export function ProfilePanel() {
             修改密码
           </GlassBtn>
         </Form>
-      </div>
+      </Section>
 
       <GlassBtn variant="danger" onClick={logout} className="w-full">
         退出登录

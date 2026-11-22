@@ -97,12 +97,15 @@ export function HomePanel() {
           </Group>
           {settings.wallpaperSlideshow && (
             <>
-              <Input.TextArea
-                rows={3}
-                value={settings.wallpaperUrls}
-                placeholder={'轮播壁纸地址，每行一个\nhttps://example.com/1.jpg\nhttps://example.com/2.jpg'}
-                onChange={(e) => updateSettings({ wallpaperUrls: e.target.value })}
-              />
+              <div>
+                <Label>轮播壁纸地址（每行一个）</Label>
+                <Input.TextArea
+                  rows={3}
+                  value={settings.wallpaperUrls}
+                  placeholder={'https://example.com/1.jpg\nhttps://example.com/2.jpg'}
+                  onChange={(e) => updateSettings({ wallpaperUrls: e.target.value })}
+                />
+              </div>
               <div>
                 <Label>轮播间隔（{settings.wallpaperInterval} 秒）</Label>
                 <InputNumber min={5} max={3600} value={settings.wallpaperInterval} onChange={(v) => updateSettings({ wallpaperInterval: Number(v ?? 60) })} className="w-full" />
@@ -146,7 +149,7 @@ export function HomePanel() {
         </Row>
         {settings.showBottomLinks && (
           <div className="space-y-2 px-4 py-3">
-            <div className="text-xs font-semibold fg">底部链接管理</div>
+            <Label>底部链接管理</Label>
             {(settings.bottomLinks || []).map((l, i) => (
               <div key={i} className={`${itemCard} space-y-2`}>
                 <div className="flex items-center gap-2">
@@ -246,7 +249,7 @@ export function HomePanel() {
   );
 }
 
-// ===== 天气城市选择（A17：数据源 /api/getCityList）=====
+// 天气城市列表来自 /api/getCityList（A17），不在前端内置城市表
 function WeatherCitySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
   useEffect(() => {
