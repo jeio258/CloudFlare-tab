@@ -56,8 +56,8 @@ body {
 /* 浅色背景：同一套玻璃语义切到「深字浅面」，避免白字压浅底色不可读 */
 :root[data-lum='light'] {
   --fg: #10151d;
-  --fg-muted: rgba(16, 21, 29, 0.68);
-  --fg-faint: rgba(16, 21, 29, 0.46);
+  --fg-muted: rgba(16, 21, 29, 0.72);
+  --fg-faint: rgba(16, 21, 29, 0.6);
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-hover: rgba(255, 255, 255, 0.84);
   --glass-bg-strong: rgba(255, 255, 255, 0.94);
@@ -78,11 +78,11 @@ body {
 /* ===== 玻璃设计系统（p6 基准）：所有组件统一消费以下令牌与语义类，禁止再写一次性颜色 ===== */
 :root {
   --fg: #eef1f6;
-  --fg-muted: rgba(238, 241, 246, 0.62);
-  --fg-faint: rgba(238, 241, 246, 0.38);
+  --fg-muted: rgba(238, 241, 246, 0.72);
+  --fg-faint: rgba(238, 241, 246, 0.55);
   --glass-bg: rgba(255, 255, 255, 0.10);
   --glass-bg-hover: rgba(255, 255, 255, 0.16);
-  --glass-bg-strong: rgba(22, 26, 33, 0.72);
+  --glass-bg-strong: rgba(18, 22, 28, 0.9);
   --glass-border: rgba(255, 255, 255, 0.18);
   --glass-border-soft: rgba(255, 255, 255, 0.10);
   --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.65);
@@ -109,8 +109,8 @@ body {
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(28px) saturate(150%);
-    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
     box-shadow: var(--glass-shadow);
   }
   .glass-hover { transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease; }

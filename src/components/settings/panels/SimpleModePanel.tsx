@@ -3,6 +3,9 @@ import { Input, InputNumber } from 'antd';
 import { useSite } from '../../../store/site';
 import { Pane, Section, Group, Row, Label, Hint, swatch, Toggle } from './ui';
 
+// 简约文本默认色：仅作为开启开关时的初始值，之后由用户自选
+const DEFAULT_SIMPLE_TEXT_COLOR = '#333333';
+
 export function SimpleModePanel() {
   const { settings, updateSettings } = useSite();
   const s = settings;
@@ -20,8 +23,8 @@ export function SimpleModePanel() {
             <Toggle checked={rm} onChange={(v) => updateSettings({ simpleRemoveHeader: v })} />
           </Row>
           <Row label="更新字体颜色">
-            <input type="color" value={s.simpleFont || '#333333'} disabled={!s.simpleFont} onChange={(e) => updateSettings({ simpleFont: e.target.value })} className={swatch} />
-            <Toggle checked={!!s.simpleFont} onChange={(v) => updateSettings({ simpleFont: v ? '#333333' : '' })} />
+            <input type="color" value={s.simpleFont || DEFAULT_SIMPLE_TEXT_COLOR} disabled={!s.simpleFont} onChange={(e) => updateSettings({ simpleFont: e.target.value })} className={swatch} />
+            <Toggle checked={!!s.simpleFont} onChange={(v) => updateSettings({ simpleFont: v ? DEFAULT_SIMPLE_TEXT_COLOR : '' })} />
           </Row>
         </Group>
       </Section>

@@ -221,7 +221,7 @@ export default function SearchBar() {
             }}
             autoFocus={settings.searchAutoFocus}
             placeholder={settings.searchPlaceholder}
-            className="h-full w-full min-w-0 bg-transparent px-2 font-medium fg outline-none placeholder:text-[color:var(--fg-faint)]"
+            className="h-full w-full min-w-0 bg-transparent px-2 font-medium fg outline-none placeholder:text-[color:var(--fg-muted)]"
           />
           {focus && q.trim() && sugs.length > 0 && (
             <div
@@ -289,8 +289,8 @@ export default function SearchBar() {
             type="button"
             aria-label="搜索"
             onClick={() => go()}
-            className={`btn-primary mx-2 self-center rounded-full transition hover:brightness-110 active:scale-95 ${FOCUS_RING} ${
-              settings.searchBtnStyle === 'text' ? 'h-8 px-3.5' : 'h-8 w-8 px-0'
+            className={`mx-2 flex h-8 items-center justify-center self-center rounded-full fg-muted transition hover:bg-[var(--glass-bg-hover)] hover:text-[color:var(--fg)] active:scale-95 ${FOCUS_RING} ${
+              settings.searchBtnStyle === 'text' ? 'px-3.5' : 'w-8 px-0'
             }`}
           >
             {settings.searchBtnStyle === 'text' ? (
