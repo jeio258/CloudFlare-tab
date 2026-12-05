@@ -24,9 +24,6 @@ CREATE TABLE IF NOT EXISTS shares(
   keywords TEXT DEFAULT '', say TEXT DEFAULT '', enabled INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS site_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS engines(
-  id TEXT PRIMARY KEY, user_id TEXT, name TEXT NOT NULL, url TEXT NOT NULL, icon TEXT DEFAULT '', sort INTEGER DEFAULT 0
-);
 CREATE INDEX IF NOT EXISTS idx_shares_code ON shares(code);
 
 -- 控制台通用业务表（每页一张，字段按现网列名）

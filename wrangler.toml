@@ -11,7 +11,7 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "cloudflare-tab-db"
-database_id = "3ebcab90-a744-474c-b5cf-e3340c4b80f1"
+database_name = "cloudflare-tab"
+database_id = "b0de8088-b3e2-4dd0-92be-ff430c6249d2"
 
 # JWT_SECRET 不写在这里：部署用 `wrangler secret put JWT_SECRET`，本地用 .dev.vars（已被 .gitignore 忽略）
