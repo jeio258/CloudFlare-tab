@@ -6,7 +6,7 @@ import { readJson, readRaw, writeJson, writeRaw } from '../lib/storage';
 import type { Engine, Group, Settings } from '../model/types';
 
 /** 快照结构版本：结构变化时递增，pull 侧按版本做兼容 */
-export const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 2;
 
 /** 小组件本地内容（便签/倒计时/内嵌页）随快照一起备份 */
 export interface WidgetSnapshot {
@@ -44,7 +44,7 @@ const applyWidgets = (widgets: WidgetSnapshot | undefined) => {
 };
 
 /** 当前本地状态 → 云端快照（卡片/分组/当前分组/全部设置/搜索引擎/小组件内容） */
-export function currentSnapshot(): CloudSnapshot {
+function currentSnapshot(): CloudSnapshot {
   const st = useApp.getState();
   return {
     schemaVersion: SNAPSHOT_VERSION,

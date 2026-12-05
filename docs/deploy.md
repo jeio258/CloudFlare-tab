@@ -7,7 +7,7 @@
    ```
 2. 创建 D1 数据库并把返回的 id 填进 `wrangler.toml` 的 `database_id`：
    ```bash
-   npx wrangler d1 create cloudflare-tab-db
+   npx wrangler d1 create cloudflare-tab
    ```
 3. 建表（远程）：
    ```bash
@@ -71,7 +71,7 @@ curl -s -o /dev/null -w "%{http_code}" https://<你的域名>/   # 200
 
 ## 结构变更（最近一次）
 
-只保留壁纸库；以下内容已从项目移除（用户称号、应用推荐、网站收录、收录分类、附件管理）。
+历史迁移（已完成，可忽略）：以下内容已从项目移除（用户称号、应用推荐、网站收录、收录分类、附件管理）。
 已有环境执行：
 
 ```sql

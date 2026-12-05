@@ -1,5 +1,5 @@
 /** 图标兜底链：站点自带 → faviconsnap 备用源 → 本地字母 SVG（data URI） */
-export function letterIcon(label: string): string {
+function letterIcon(label: string): string {
   const name = (label || '?').trim() || '?';
   const ch = name[0].toUpperCase();
   let hash = 0;
@@ -12,7 +12,7 @@ export function letterIcon(label: string): string {
 }
 
 /** 备用图标源（与 worker/lib/site.ts 保持一致） */
-export const iconFallback = (link: string) => `https://faviconsnap.com/api/favicon?url=${encodeURIComponent(link)}`;
+const iconFallback = (link: string) => `https://faviconsnap.com/api/favicon?url=${encodeURIComponent(link)}`;
 
 /**
  * img.onError 的统一处理：

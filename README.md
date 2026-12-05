@@ -37,7 +37,7 @@ npm run dev                      # 前端 5300，/api 代理到 8787
 
 ```bash
 npx wrangler login
-npx wrangler d1 create cloudflare-tab-db     # 把 database_id 填进 wrangler.toml
+npx wrangler d1 create cloudflare-tab     # 把 database_id 填进 wrangler.toml
 npm run db:init:remote
 npx wrangler secret put JWT_SECRET     # ≥32 位随机串
 npm run deploy
