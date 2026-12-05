@@ -140,3 +140,30 @@ Workers 部署路径不受影响（`worker/index.ts` 仅委托 `apiFetch`，行�
 3. `wrangler dev` 不支持 `--binding` → 本地 Workers 用 `--var JWT_SECRET:...`（Pages dev 才用 `--binding`）。
 4. `pages dev` 的本地 D1 必须用 `database_id` 绑定（用库名会 `no such table`）。
 5. 本机 8080 被无关进程占用 → Docker 验收改用 8082（环境问题，与项目无关）。
+
+## 11. 部署产物校验（补运行时测试的盲区）
+
+**教训**：运行时验收（`wrangler dev` / `pages dev` / Docker）**不会校验部署管线**。`_redirects` 里的 `/* /index.html 200` 在 Workers 上传资产时才被判定为“无限循环”（code 100324），本地全绿、生产部署却失败。
+
+因此新增产物级检查，可独立运行：
+
+```bash
+node scripts/verify-artifacts.mjs
+```
+
+覆盖：
+1. Workers 构建产物**不得包含** `_redirects` / `_routes.json`（否则 `wrangler deploy` 报错）；
+2. `wrangler deploy --dry-run` 能通过（提前暴露资产/配置问题）；
+3. Pages 构建产物**必须包含** `_routes.json`（`include: /api/*`）与 `_redirects`（`/* /index.html 200`）。
+
+当前结果：7 项全部通过。
+
+生产对齐抽查（`https://vab.994613.xyz` vs 本地 Workers，11 个端点）：
+
+| 端点 | 生产 | 本地 | code/结构 |
+|---|---|---|---|
+| `/`、`/console`、`/p/x`、`/s/x` | 200 | 200 | 一致 |
+| `getSiteConfig` / `getNotice` / `getDefaultData` / `getWallpapers` | 200/200 | 200/200 | 一致 |
+| `auth/me`（未登录） | 401 | 401 | 一致 |
+| `console/stats`（未登录） | 403 | 403 | 一致 |
+| 未知接口 | 404 | 404 | 一致 |
