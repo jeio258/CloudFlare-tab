@@ -107,3 +107,36 @@ git checkout -- worker/index.ts
 ```
 
 Workers 部署路径不受影响（`worker/index.ts` 仅委托 `apiFetch`，行为等价）。
+
+## 9. 三端一致性验收（6 轮 × 3 服务 = 18 轮，实测）
+
+脚本：`node scripts/verify-runtimes.mjs <baseUrl>`（第 1–5 轮 API，第 6 轮边界；每轮独立检查项）
+
+| 轮次 | 覆盖内容 | Workers | Pages | Docker |
+|---|---|---|---|---|
+| 1 | 首页/SPA 回落（`/console`、`/p/*`、`/s/*`）、入口 JS、未知接口 404 | 6/6 | 6/6 | 6/6 |
+| 2 | 公开接口：getSiteConfig / getNotice / getDefaultData / getWallpapers / getShareData / getPage / getWebsiteInfo | 8/8 | 8/8 | 8/8 |
+| 3 | 账号：注册（首个管理员）、登录、me、重复名、非法 token、登出、参数校验 | 7/7 | 7/7 | 7/7 |
+| 4 | 云快照：push/pull 结构、分享开启/关闭、分享页字段脱敏 | 7/7 | 7/7 | 7/7 |
+| 5 | 控制台：stats、用户、公告增发、站点配置读写、壁纸源 CRUD、备份导出、邮件参数校验 | 13/13 | 13/13 | 13/13 |
+| 6 | 边界与错误：超大快照、错误密码、未登录（401/403）、错误方法、注册开关 | 8/8 | 8/8 | 8/8 |
+| UI | 首页卡片/时钟/引擎菜单/右键菜单、设置 17 节逐节展开、壁纸面板、控制台 12 页、分享页、自定义页 SPA | 10/10 | 10/10 | 10/10 |
+
+合计：API 49 项 × 3 = 147 项、UI 10 项 × 3 = 30 项，**全部通过，0 失败**。
+
+一致性对比（10 个代表端点 + 种子数据）：
+
+| 比较项 | 结果 |
+|---|---|
+| HTTP 状态 / 业务 code / msg | 三端一致 |
+| 响应 JSON 结构（递归键结构） | 三端一致 |
+| 种子数据（公告标题、壁纸标题、站点标题） | 三端完全一致 |
+| 不一致项 | **0** |
+
+## 10. 本轮验证中发现并修掉的问题
+
+1. Docker 运行期用 `npx wrangler@4` 现装会卡住 → 改为**镜像内预装 wrangler**。
+2. `node:22-slim` 缺 CA 证书，workerd 报 `No CA certificates were loaded` → Dockerfile 安装 `ca-certificates`。
+3. `wrangler dev` 不支持 `--binding` → 本地 Workers 用 `--var JWT_SECRET:...`（Pages dev 才用 `--binding`）。
+4. `pages dev` 的本地 D1 必须用 `database_id` 绑定（用库名会 `no such table`）。
+5. 本机 8080 被无关进程占用 → Docker 验收改用 8082（环境问题，与项目无关）。
