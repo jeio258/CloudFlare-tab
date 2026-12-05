@@ -158,7 +158,7 @@ export function ConsolePage() {
             const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `gotab-backup-${new Date().toISOString().slice(0, 19)}.json`;
+            a.download = `cloudflare-tab-backup-${new Date().toISOString().slice(0, 19)}.json`;
             a.click();
             URL.revokeObjectURL(a.href);
             toast.success('已导出');

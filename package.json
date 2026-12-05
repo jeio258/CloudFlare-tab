@@ -1,17 +1,15 @@
 {
-  "name": "gotab-v2",
+  "name": "cloudflare-tab",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5300",
+    "dev:worker": "wrangler dev --port 8788 --ip 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 5301",
     "deploy": "npm run build && wrangler deploy",
-    "db:init:remote": "wrangler d1 execute gotab-v2-db --remote --file schema.sql",
-    "db:init:local": "wrangler d1 execute gotab-v2-db --local --config wrangler.local.toml --file schema.sql",
-    "dev:api": "wrangler dev --config wrangler.dev.toml --port 8787 --local",
-    "dev:local": "wrangler dev --config wrangler.local.toml --port 8788 --ip 0.0.0.0 --local"
+    "db:init:local": "wrangler d1 execute cloudflare-tab-db --local --file schema.sql",
+    "db:init:remote": "wrangler d1 execute cloudflare-tab-db --remote --file schema.sql"
   },
   "dependencies": {
     "antd": "^5.26.0",

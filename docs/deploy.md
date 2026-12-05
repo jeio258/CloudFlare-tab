@@ -7,7 +7,7 @@
    ```
 2. 创建 D1 数据库并把返回的 id 填进 `wrangler.toml` 的 `database_id`：
    ```bash
-   npx wrangler d1 create gotab-v2-db
+   npx wrangler d1 create cloudflare-tab-db
    ```
 3. 建表（远程）：
    ```bash
@@ -31,7 +31,7 @@ npm run deploy      # tsc 校验 + vite build + wrangler deploy
 
 ```bash
 # A. 生产形态（Worker + 静态资产 + 本地 D1，单端口，推荐验收用）
-npm run db:init:local     # 本地 D1 建表（wrangler.local.toml）
+npm run db:init:local     # 本地 D1 建表（wrangler.toml）
 npm run dev:local         # http://127.0.0.1:8788，局域网可访问
 npm run build             # 改了前端后重新构建，Worker 才会服务新产物
 

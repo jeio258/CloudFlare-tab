@@ -476,7 +476,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                   ? (c.showType === 'icon' ? 'var(--card-h)' : `calc((var(--card-h) * ${Math.max(1, c.h)}) + (var(--card-gap) * ${Math.max(0, c.h - 1)}))`)
                   : (c.showType === 'icon' ? undefined : `calc((var(--card-h) * ${Math.max(1, c.h)}) + (var(--grid-row-gap) * ${Math.max(0, c.h - 1)}))`),
                 outline: selected.has(c.id) ? '2px solid #1677ff' : undefined,
-                animation: layout.batchShake && selected.has(c.id) ? 'gotab-shake .3s infinite' : undefined,
+                animation: layout.batchShake && selected.has(c.id) ? 'tab-shake .3s infinite' : undefined,
                 ['--icon-size' as string]: `calc(${iconSize}px * var(--ui-scale, 1))`,
                 ['--icon-padding' as string]: String(c.iconPadding ?? layout.iconPadding),
               }}

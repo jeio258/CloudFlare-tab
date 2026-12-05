@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 
 export default defineConfig({
   plugins: [react()],
-  server: { host: '0.0.0.0', port: 5300, allowedHosts: true, proxy: { '/api': 'http://127.0.0.1:8787' } },
+  server: { host: '0.0.0.0', port: 5300, allowedHosts: true, proxy: { '/api': 'http://127.0.0.1:8788' } },
   build: {
     outDir: 'dist',
     sourcemap: false,
