@@ -1,5 +1,4 @@
 import { enc, fail, type Ctx, type Env } from './http';
-import { emailError, passwordError, usernameError } from './validate';
 
 export interface UserRow {
   id: string; username: string; nickname: string; email: string; phone: string; avatar: string;
@@ -31,7 +30,7 @@ const iterationsOf = (env?: { PBKDF2_ITERATIONS?: string }) => {
 
 const derive = async (pw: string, salt: Uint8Array, iterations: number) => {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return crypto.subtle.deriveBits({ name: 'PBKDF2', iterations, hash: 'SHA-256', salt }, key, 256);
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', iterations, hash: 'SHA-256', salt: salt as unknown as BufferSource }, key, 256);
 };
 
 /** 存储格式：pbkdf2$<iterations>$<saltHex>:<hashHex>（旧数据为纯 salt:hash） */

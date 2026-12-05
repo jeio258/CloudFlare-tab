@@ -12,11 +12,14 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "@cloudflare/workers-types"
     ],
     "noUnusedLocals": true
   },
   "include": [
-    "src"
+    "src",
+    "functions",
+    "worker"
   ]
 }

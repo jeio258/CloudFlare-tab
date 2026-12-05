@@ -1,5 +1,5 @@
 import { enc, fail, ok, parseJson, type Ctx } from '../lib/http';
-import { toUserInfo, withUser } from '../lib/auth';
+import { withUser } from '../lib/auth';
 
 const MAX_SNAPSHOT = 262144;
 

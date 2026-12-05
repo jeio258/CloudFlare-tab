@@ -1,0 +1,10 @@
+node_modules
+dist
+.wrangler
+.git
+.gitignore
+*.log
+.dev.vars
+docs
+README.md
+docker-compose.yml

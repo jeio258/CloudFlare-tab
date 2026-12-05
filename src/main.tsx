@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Home } from './pages/Home';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import './styles/app.css';
+import { CONSOLE_PATH, PAGE_PREFIX, SHARE_PREFIX } from './shared/paths';
 
 // antd 只在需要它的页面（控制台 / 分享页 / 设置面板）加载；
 // 首屏（首页）用原生 UI 原语，不引入 antd，避免 290KB(gzip) 阻塞首屏。
@@ -10,9 +11,9 @@ const ConsolePage = lazy(() => import('./console/ConsolePage').then((m) => ({ de
 const SharePage = lazy(() => import('./share/SharePage').then((m) => ({ default: m.SharePage })));
 const CustomPage = lazy(() => import('./pages/CustomPage').then((m) => ({ default: m.CustomPage })));
 
-const isConsole = location.pathname.startsWith('/console');
-const isShare = location.pathname.startsWith('/s/');
-const customSlug = location.pathname.startsWith('/p/') ? decodeURIComponent(location.pathname.slice(3)) : '';
+const isConsole = location.pathname.startsWith(CONSOLE_PATH);
+const isShare = location.pathname.startsWith(SHARE_PREFIX);
+const customSlug = location.pathname.startsWith(PAGE_PREFIX) ? decodeURIComponent(location.pathname.slice(PAGE_PREFIX.length)) : '';
 
 /** 控制台/分享页才需要 antd 的 ConfigProvider（中文语言包） */
 const WithAntd = lazy(async () => {

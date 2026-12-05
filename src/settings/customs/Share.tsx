@@ -4,12 +4,13 @@ import { useApp } from '../../model/store';
 import { newId } from '../../model/constants';
 import { post as apiPost } from '../../api/client';
 import { toast } from '../../ui/toast';
+import { shareUrl } from '../../shared/paths';
 
 export function Share() {
   const share = useApp((s) => s.settings.share);
   const patch = useApp((s) => s.patchSettings);
   const user = useApp((s) => s.user);
-  const url = share.code ? `${location.origin}/s/${share.code}` : '';
+  const url = share.code ? `${location.origin}${shareUrl(share.code)}` : '';
 
   // 标题/描述/关键词/有话改动后自动同步（800ms 防抖）；开关关闭或未登录时不动
   const syncRef = useRef<number>(0);

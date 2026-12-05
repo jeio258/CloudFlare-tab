@@ -19,6 +19,7 @@ import { wallpaperLuminance } from '../lib/wallpaperLum';
 import { get } from '../api/client';
 import { pullCloud } from '../api/cloud';
 import { applySiteMeta, loadSiteConfig, type SiteLink } from '../api/site';
+import { pageUrl } from '../shared/paths';
 
 const HITOKOTO_FALLBACK = '须知少年凌云志，曾许人间第一流。';
 const SPLIT_CAROUSEL = (value: string) => value.split(/[\n,，]+/).map((s) => s.trim()).filter(Boolean);
@@ -255,7 +256,7 @@ export function Home() {
                   </a>
                 ))}
                 {sitePages.map((p) => (
-                  <a key={p.slug} href={`/p/${p.slug}`}>
+                  <a key={p.slug} href={pageUrl(p.slug)}>
                     <span>{p.title}</span>
                   </a>
                 ))}

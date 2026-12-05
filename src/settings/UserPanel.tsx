@@ -5,6 +5,7 @@ import { post as apiPost } from '../api/client';
 import { toast } from '../ui/toast';
 import { pullCloud, pushCloud } from '../api/cloud';
 import { loadSiteConfig } from '../api/site';
+import { CONSOLE_PATH } from '../shared/paths';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -170,7 +171,7 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <Button onClick={() => sync('push')}>推送云端</Button>
         <Button onClick={() => sync('pull')}>拉取云端</Button>
-        {user.userType === 1 && <Button type="primary" onClick={() => (location.href = '/console')}>管理后台</Button>}
+        {user.userType === 1 && <Button type="primary" onClick={() => (location.href = CONSOLE_PATH)}>管理后台</Button>}
         <Button danger onClick={() => { logout(); toast.success('已退出'); }}>退出登录</Button>
       </div>
       <div style={{ fontSize: 12, color: 'rgba(0,0,0,.45)', marginTop: 8 }}>

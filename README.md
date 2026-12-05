@@ -33,7 +33,17 @@ npm run dev:api                  # Worker 8787
 npm run dev                      # 前端 5300，/api 代理到 8787
 ```
 
-## 部署到 Cloudflare
+## 部署（三种方式）
+
+| 方式 | 命令 / 入口 | 说明 |
+|---|---|---|
+| Workers（当前生产） | `npm run deploy` | Worker + 静态资产 + D1，含 Git 自动部署 |
+| Pages（CF 自动部署） | Git 推送即构建 | 构建命令 `npm run build`，输出 `dist`，D1 绑定 `DB` |
+| Docker（本地） | `docker compose up -d --build` | 单容器，数据卷 `/data` |
+
+详见 `docs/deploy-multiplatform.md`。
+
+## 部署到 Cloudflare（Workers）
 
 ```bash
 npx wrangler login

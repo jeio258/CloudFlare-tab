@@ -1,5 +1,5 @@
 import { fail, ok, parseJson, type Ctx } from '../lib/http';
-import { signToken, toUserInfo, verifyPassword, withUser } from '../lib/auth';
+import { signToken, toUserInfo, verifyPassword, withUser, type UserRow } from '../lib/auth';
 import { createUser } from '../lib/users';
 
 export async function register(ctx: Ctx) {
@@ -19,7 +19,7 @@ export async function login(ctx: Ctx) {
   const username = String(ctx.body.username ?? '').trim();
   const password = String(ctx.body.password ?? '');
   if (!username || !password) return fail(400, '用户名和密码不能为空');
-  const u = await ctx.env.DB.prepare('select * from users where username = ? or email = ?').bind(username, username).first<UserRow>();
+  const u = await ctx.env.DB.prepare('select * from users where username = ? or email = ?').bind(username, username).first<UserRow & { password: string }>();
   if (!u || !(await verifyPassword(password, u.password, ctx.env))) return fail(400, '用户名或密码错误');
   if (Number(u.status) === 0) return fail(403, '账号已被禁用', 403);
   return ok({ token: await signToken(ctx.env, u.id), userInfo: toUserInfo(u) });

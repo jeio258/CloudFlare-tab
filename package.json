@@ -9,7 +9,11 @@
     "build": "tsc --noEmit && vite build",
     "deploy": "npm run build && wrangler deploy",
     "db:init:local": "wrangler d1 execute cloudflare-tab --local --file schema.sql",
-    "db:init:remote": "wrangler d1 execute cloudflare-tab --remote --file schema.sql"
+    "db:init:remote": "wrangler d1 execute cloudflare-tab --remote --file schema.sql",
+    "pages:dev": "wrangler pages dev dist --port 8790 --d1 DB=b0de8088-b3e2-4dd0-92be-ff430c6249d2 --binding JWT_SECRET=dev-secret-change-me-please-32-chars-min",
+    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name cloudflare-tab",
+    "docker:build": "docker build -t cloudflare-tab:local .",
+    "docker:run": "docker run --rm -p 8080:8080 -e JWT_SECRET=dev-secret-change-me-please-32-chars-min -v tab-data:/data cloudflare-tab:local"
   },
   "dependencies": {
     "antd": "^5.26.0",
@@ -19,11 +23,12 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/sortablejs": "^1.15.8",
+    "@vitejs/plugin-react": "^5.0.0",
     "typescript": "^5.9.0",
-    "vite": "^7.1.0",
-    "@vitejs/plugin-react": "^5.0.0"
+    "vite": "^7.1.0"
   }
 }

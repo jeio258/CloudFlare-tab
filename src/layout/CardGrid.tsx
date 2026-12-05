@@ -15,6 +15,7 @@ const BatchEditModal = lazy(() => import('./cards/BatchEditModal').then((m) => (
 import { hrefOf, iconOf, isPopup, targetOf, titleOf } from './cards/cardLink';
 import './cards/cards.css';
 import { fallbackIconSrc } from './cards/letterIcon';
+import { SHARE_PREFIX } from '../shared/paths';
 
 interface Props {
   onEdit: (card: CardItem) => void;
@@ -275,7 +276,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const needsDesc = (c: CardItem) => {
     if (!openSet.showDesc || !c.description.trim()) return false;
     if (openSet.descScope === 'all') return true;
-    return hrefOf(c, openSet.network).includes('/s/');
+    return hrefOf(c, openSet.network).includes(SHARE_PREFIX);
   };
 
   const onCardClick = (c: CardItem, e: MouseEvent<HTMLAnchorElement>) => {

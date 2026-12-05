@@ -1,0 +1,17 @@
+services:
+  tab:
+    build: .
+    image: cloudflare-tab:local
+    ports:
+      - "8080:8080"
+    environment:
+      # 必须固定，否则重启后登录态失效
+      JWT_SECRET: ${JWT_SECRET:-}
+      MAIL_API_KEY: ${MAIL_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes:
+      - tab-data:/data
+    restart: unless-stopped
+
+volumes:
+  tab-data:
