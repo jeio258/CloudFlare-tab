@@ -1,4 +1,9 @@
-export interface Env { DB: D1Database; JWT_SECRET: string }
+export interface Env {
+  DB: D1Database;
+  JWT_SECRET: string;
+  /** 可选：PBKDF2 迭代次数（免费版默认 20000，付费版可调高） */
+  PBKDF2_ITERATIONS?: string;
+}
 
 export const enc = new TextEncoder();
 export const uid = () => crypto.randomUUID();

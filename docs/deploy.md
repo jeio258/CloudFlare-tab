@@ -83,3 +83,16 @@ DROP TABLE IF EXISTS uploads;
 ```
 
 壁纸库（`wallpaper_sources`）保留，并在设置 → 壁纸主题里提供「从壁纸库选择」（公开接口 `GET /api/getWallpapers`，只返回启用的，图片为第三方 URL）。
+
+## 密码哈希迭代次数（重要）
+
+默认 `PBKDF2_ITERATIONS = 20000`（约 3.4ms CPU），因为 **Workers 免费版 CPU 上限 10ms**；150000 次约 32ms 会直接超限返回 500。
+
+付费版可在 `wrangler.toml` 的 `[vars]` 里设：
+
+```toml
+[vars]
+PBKDF2_ITERATIONS = "100000"
+```
+
+哈希存储格式为 `pbkdf2$<iterations>$<salt>:<hash>`，旧格式（纯 `salt:hash`，150k）仍可校验。

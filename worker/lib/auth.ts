@@ -15,21 +15,44 @@ const b64u = (buf: ArrayBuffer | Uint8Array) => {
 const b64uDecode = (s: string) =>
   Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-const PBKDF2 = { name: 'PBKDF2', iterations: 150_000, hash: 'SHA-256' } as const;
-const derive = async (pw: string, salt: Uint8Array) => {
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return crypto.subtle.deriveBits({ ...PBKDF2, salt }, key, 256);
+/**
+ * 迭代次数按运行环境可调：免费版 Worker CPU 上限 10ms，
+ * PBKDF2 150k 实测约 32ms 会超限；默认 20k（约 3.4ms）。
+ * 付费版可用 wrangler secret/vars 设 PBKDF2_ITERATIONS 调高。
+ */
+const DEFAULT_ITERATIONS = 20_000;
+const LEGACY_ITERATIONS = 150_000;
+const LEGACY_ITERATIONS_MID = 50_000;
+
+const iterationsOf = (env?: { PBKDF2_ITERATIONS?: string }) => {
+  const raw = Number(env?.PBKDF2_ITERATIONS);
+  return Number.isFinite(raw) && raw >= 10_000 && raw <= 1_000_000 ? Math.floor(raw) : DEFAULT_ITERATIONS;
 };
 
-export async function hashPassword(pw: string) {
+const derive = async (pw: string, salt: Uint8Array, iterations: number) => {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', iterations, hash: 'SHA-256', salt }, key, 256);
+};
+
+/** 存储格式：pbkdf2$<iterations>$<saltHex>:<hashHex>（旧数据为纯 salt:hash） */
+export async function hashPassword(pw: string, env?: { PBKDF2_ITERATIONS?: string }) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  return `${hex(salt.buffer)}:${hex(await derive(pw, salt))}`;
+  const iterations = iterationsOf(env);
+  return `pbkdf2$${iterations}$${hex(salt.buffer)}:${hex(await derive(pw, salt, iterations))}`;
 }
 
-export async function verifyPassword(pw: string, stored: string) {
-  const [saltHex, expect] = stored.split(':');
-  if (!saltHex || !expect) return false;
-  return hex(await derive(pw, unhex(saltHex))) === expect;
+export async function verifyPassword(pw: string, stored: string, env?: { PBKDF2_ITERATIONS?: string }) {
+  const parts = stored.split('$');
+  const versioned = parts.length === 3 && parts[0] === 'pbkdf2';
+  const iterations = versioned ? Number(parts[1]) : LEGACY_ITERATIONS;
+  const payload = versioned ? parts[2] : stored;
+  const [saltHex, expect] = payload.split(':');
+  if (!saltHex || !expect || !Number.isFinite(iterations)) return false;
+  const got = hex(await derive(pw, unhex(saltHex), iterations));
+  if (got === expect) return true;
+  // 旧格式兜底：曾被 50k 生成过的数据也能登录
+  if (!versioned) return hex(await derive(pw, unhex(saltHex), LEGACY_ITERATIONS_MID)) === expect;
+  return false;
 }
 
 const hmacKey = (env: Env) =>

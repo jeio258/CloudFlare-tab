@@ -44,7 +44,7 @@ export const userAction = (ctx: Ctx) =>
           email: String(ctx.body.email ?? ''), nickname: String(ctx.body.nickname ?? ''),
           phone: String(ctx.body.phone ?? ''), sex: Number(ctx.body.sex ?? 0),
           role: ctx.body.role === 'admin' ? 'admin' : ctx.body.role === 'user' ? 'user' : undefined,
-        });
+        }, ctx.env);
         if (!r.ok) return fail(400, r.msg);
         break;
       }

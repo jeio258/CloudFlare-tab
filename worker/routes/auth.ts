@@ -10,7 +10,7 @@ export async function register(ctx: Ctx) {
   const b = ctx.body;
   const r = await createUser(ctx.env.DB, {
     username: String(b.username ?? ''), password: String(b.password ?? ''), email: String(b.email ?? ''),
-  });
+  }, ctx.env);
   if (!r.ok) return fail(400, r.msg);
   return ok({ userId: r.id }, '注册成功');
 }
@@ -20,7 +20,7 @@ export async function login(ctx: Ctx) {
   const password = String(ctx.body.password ?? '');
   if (!username || !password) return fail(400, '用户名和密码不能为空');
   const u = await ctx.env.DB.prepare('select * from users where username = ? or email = ?').bind(username, username).first<UserRow>();
-  if (!u || !(await verifyPassword(password, u.password))) return fail(400, '用户名或密码错误');
+  if (!u || !(await verifyPassword(password, u.password, ctx.env))) return fail(400, '用户名或密码错误');
   if (Number(u.status) === 0) return fail(403, '账号已被禁用', 403);
   return ok({ token: await signToken(ctx.env, u.id), userInfo: toUserInfo(u) });
 }

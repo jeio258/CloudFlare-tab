@@ -27,7 +27,7 @@ export interface NewUser {
 }
 
 /** 建号唯一入口：校验、首用户提权、重名兜底都只写一遍 */
-export async function createUser(db: D1Database, u: NewUser): Promise<{ ok: true; id: string } | { ok: false; msg: string }> {
+export async function createUser(db: D1Database, u: NewUser, env?: { PBKDF2_ITERATIONS?: string }): Promise<{ ok: true; id: string } | { ok: false; msg: string }> {
   const username = String(u.username ?? '').trim();
   const password = String(u.password ?? '');
   const email = String(u.email ?? '').trim();
@@ -48,7 +48,7 @@ export async function createUser(db: D1Database, u: NewUser): Promise<{ ok: true
     await db.prepare(
       'insert into users (id,username,password,nickname,email,phone,sex,role,status,created_at) values (?,?,?,?,?,?,?,?,1,?)'
     ).bind(
-      id, username, await hashPassword(password), String(u.nickname ?? username), email,
+      id, username, await hashPassword(password, env), String(u.nickname ?? username), email,
       String(u.phone ?? ''), Number(u.sex ?? 0), role, new Date().toISOString()
     ).run();
   } catch (e) {

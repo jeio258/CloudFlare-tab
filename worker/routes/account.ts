@@ -81,7 +81,7 @@ export async function resetPassword(ctx: Ctx) {
   if (!user) return fail(400, '该邮箱未注册');
 
   await ctx.env.DB.prepare('update users set password = ? where id = ?')
-    .bind(await hashPassword(newPassword), user.id).run();
+    .bind(await hashPassword(newPassword, ctx.env), user.id).run();
   await clearCodes(ctx, email, 'reset');
   return ok(null);
 }
@@ -94,10 +94,10 @@ export const changePassword = (ctx: Ctx) =>
     if (!oldPassword) return fail(400, '请输入原密码');
     const pwErr = passwordError(newPassword);
     if (pwErr) return fail(400, pwErr);
-    if (!(await verifyPassword(oldPassword, (u as UserRowWithPassword).password))) return fail(400, '原密码错误');
+    if (!(await verifyPassword(oldPassword, (u as UserRowWithPassword).password, ctx.env))) return fail(400, '原密码错误');
 
     await ctx.env.DB.prepare('update users set password = ? where id = ?')
-      .bind(await hashPassword(newPassword), u.id).run();
+      .bind(await hashPassword(newPassword, ctx.env), u.id).run();
     return ok(null);
   });
 
