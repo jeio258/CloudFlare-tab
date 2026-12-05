@@ -1,0 +1,31 @@
+{
+  "name": "gotab-v2",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5300",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5301",
+    "deploy": "npm run build && wrangler deploy",
+    "db:init:remote": "wrangler d1 execute gotab-v2-db --remote --file schema.sql",
+    "db:init:local": "wrangler d1 execute gotab-v2-db --local --config wrangler.local.toml --file schema.sql",
+    "dev:api": "wrangler dev --config wrangler.dev.toml --port 8787 --local",
+    "dev:local": "wrangler dev --config wrangler.local.toml --port 8788 --ip 0.0.0.0 --local"
+  },
+  "dependencies": {
+    "antd": "^5.26.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sortablejs": "^1.15.6",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/sortablejs": "^1.15.8",
+    "@vitejs/plugin-react-swc": "^3.11.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0"
+  }
+}

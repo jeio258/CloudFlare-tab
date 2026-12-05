@@ -1,0 +1,4 @@
+JWT_SECRET=dev-secret-change-me-please-32-chars-min
+# 邮件（可选，用于注册验证码 / 找回密码）
+MAIL_API_KEY=
+MAIL_FROM=

@@ -1,0 +1,18 @@
+# 本地“生产形态”验证：Worker + 静态资产 + 本地 D1（等价线上结构，仅 database_id 为本地值）
+name = "gotab-v2-local"
+main = "worker/index.ts"
+compatibility_date = "2025-08-16"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gotab-v2-db"
+database_id = "local-gotab-v2"
+
+[vars]
+JWT_SECRET = "local-verify-secret-32-chars-minimum"

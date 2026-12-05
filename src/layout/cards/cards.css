@@ -1,0 +1,37 @@
+/* 卡片扩展样式：文件夹面板、数量角标、取色器、文件夹子卡编辑器 */
+
+.card.folder-card{cursor:pointer}
+
+.folder-badge{position:absolute;right:6px;bottom:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:rgb(0 0 0 / 55%);color:#fff;font-size:11px;line-height:16px;font-weight:600;text-align:center;
+  pointer-events:none}
+
+.folder-panel{position:fixed;z-index:60;width:340px;max-width:calc(100vw - 16px);max-height:min(60vh,420px);
+  overflow:auto;background:#fff;color:#1f2329;border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0 / 18%);
+  padding:12px;text-align:left}
+.folder-panel.with-anim{animation:gotab-folder-in .2s ease}
+@keyframes gotab-folder-in{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.folder-panel-actions{display:flex;align-items:center;gap:6px}
+.folder-panel-open-all{height:22px;border:0;border-radius:6px;background:rgb(0 0 0 / 5%);padding:0 8px;
+  font-size:12px;color:rgb(0 0 0 / 58%);cursor:pointer}
+.folder-panel-open-all:hover{background:rgb(0 0 0 / 9%)}
+.folder-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:8px;font-size:14px;font-weight:600;line-height:20px}
+.folder-panel-close{width:22px;height:22px;flex:none;border:0;border-radius:6px;background:transparent;
+  color:rgb(0 0 0 / 45%);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.folder-panel-close:hover{background:rgb(0 0 0 / 6%);color:rgb(0 0 0 / 78%)}
+.folder-panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.folder-item{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border-radius:10px;
+  color:#1f2329;text-decoration:none;background:rgb(0 0 0 / 3%);transition:background .15s ease}
+.folder-item:hover{background:rgb(0 0 0 / 7%)}
+.folder-item img{width:28px;height:28px;flex:none;border-radius:6px;object-fit:contain;background:rgb(0 0 0 / 4%)}
+.folder-item span{min-width:0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-empty{grid-column:1 / -1;padding:16px 8px;text-align:center;font-size:13px;color:rgb(0 0 0 / 40%)}
+
+
+.folder-children{display:flex;flex-direction:column;gap:8px}
+.folder-child-row{display:flex;align-items:center;gap:8px}
+.folder-child-row .ant-input{flex:1;min-width:0}
+
+/* 自由拖拽：关闭 showName 时隐藏卡片名称 */
+.cards.free-no-name .card .title,.cards.free-no-name .card .card-label,.cards.free-no-name .card .desc{display:none}

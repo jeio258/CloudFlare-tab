@@ -1,0 +1,20 @@
+# Cloudflare Workers + 静态资产（替代 Pages Functions 的一体化部署）
+name = "gotab-v2"
+main = "worker/index.ts"
+compatibility_date = "2025-08-16"
+compatibility_flags = ["nodejs_compat"]
+
+# 前端产物作为静态资产，SPA 路由回落到 index.html
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gotab-v2-db"
+database_id = "REPLACE_WITH_REAL_D1_ID"
+
+[vars]
+# 生产请用 `wrangler secret put JWT_SECRET` 覆盖，不要提交真实值
+JWT_SECRET = "change-me-in-production-32-chars-min"
