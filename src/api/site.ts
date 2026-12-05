@@ -32,9 +32,22 @@ export async function loadSiteConfig(force = false): Promise<SiteConfig> {
   return inflight;
 }
 
-/** 把站点标题/描述/关键词写进文档（品牌保持“临渊羡鱼”优先级） */
+const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
+  if (!value) return;
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+  el.setAttribute('content', value);
+};
+
+/** 站点标题/描述/关键词写进文档：浏览器标题保持品牌，其余（og/SEO）取自控制台 */
 export function applySiteMeta(cfg: SiteConfig) {
+  if (cfg.title) {
+    setMeta('property', 'og:title', cfg.title);
+    setMeta('property', 'og:site_name', cfg.title);
+    setMeta('name', 'apple-mobile-web-app-title', cfg.title);
+  }
   if (cfg.description) {
+    setMeta('property', 'og:description', cfg.description);
     let el = document.querySelector('meta[name="description"]');
     if (!el) { el = document.createElement('meta'); el.setAttribute('name', 'description'); document.head.appendChild(el); }
     el.setAttribute('content', cfg.description);

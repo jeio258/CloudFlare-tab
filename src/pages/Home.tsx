@@ -152,7 +152,6 @@ export function Home() {
       setSiteLinks(cfg.links);
       setSitePages(cfg.pages);
       applySiteMeta(cfg);
-      if (cfg.title) document.title = '临渊羡鱼';
     });
   }, []);
 

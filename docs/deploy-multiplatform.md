@@ -30,7 +30,7 @@ docker/entrypoint.sh     Docker：workerd 本地 + 本地 D1（/data 卷）
 | 平台 | D1 | 静态 | 密钥 | 部署方式 |
 |---|---|---|---|---|
 | Workers | `wrangler.toml` `[[d1_databases]]` → `DB` | `[assets] directory=./dist` | `wrangler secret put JWT_SECRET` | `npm run deploy`（或 Git 自动部署） |
-| Pages | 项目 Settings → Functions → D1 绑定 `DB` → `cloudflare-tab` | Pages 直接发布 `dist` | `wrangler pages secret put JWT_SECRET --project-name cloudflare-tab`（或面板 Variables） | **CF Git 自动部署**（构建命令 `npm run build`，输出目录 `dist`） |
+| Pages | 项目 Settings → Functions → D1 绑定 `DB` → `cloudflare-tab` | Pages 直接发布 `dist` | `wrangler pages secret put JWT_SECRET --project-name cloudflare-tab`（或面板 Variables） | **CF Git 自动部署**（构建命令 `npm run build:pages`，输出目录 `dist`） |
 | Docker | 本地 SQLite，卷 `/data` | 镜像内 `dist` | 环境变量 `JWT_SECRET`（必须固定） | `docker compose up -d --build` |
 
 ## 4. Pages（CF 自动部署）接入步骤

@@ -16,7 +16,8 @@ RUN npm i -g wrangler@4 --no-audit --no-fund
 COPY --from=build /app/package.json /app/wrangler.toml /app/schema.sql ./
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/worker ./worker
-COPY --from=build /app/src ./src
+COPY --from=build /app/src/model ./src/model
+COPY --from=build /app/src/shared ./src/shared
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 EXPOSE 8080

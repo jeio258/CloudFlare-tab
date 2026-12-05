@@ -6,6 +6,7 @@ import * as pub from './routes/public';
 import * as consoleRoutes from './routes/console';
 import * as crud from './routes/crud';
 import * as account from './routes/account';
+import { API_PREFIX } from '../src/shared/paths';
 
 type Handler = (ctx: Ctx) => Promise<Response> | Response;
 
@@ -67,7 +68,7 @@ async function run(handler: Handler, req: Request, env: Env, url: URL, path: str
 export async function apiFetch(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
-  if (!path.startsWith('/api')) return fail(404, '接口不存在');
+  if (!path.startsWith(API_PREFIX)) return fail(404, '接口不存在');
   const handler = ROUTES[`${req.method} ${path}`];
   if (!handler) return fail(404, '接口不存在');
   return run(handler, req, env, url, path, req.method);
