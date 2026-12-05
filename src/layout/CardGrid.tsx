@@ -14,6 +14,7 @@ import { WidgetCard } from '../widgets/WidgetCard';
 const BatchEditModal = lazy(() => import('./cards/BatchEditModal').then((m) => ({ default: m.BatchEditModal })));
 import { hrefOf, iconOf, isPopup, targetOf, titleOf } from './cards/cardLink';
 import './cards/cards.css';
+import { fallbackIconSrc } from './cards/letterIcon';
 
 interface Props {
   onEdit: (card: CardItem) => void;
@@ -492,7 +493,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                   loading="lazy"
                   onError={(e) => {
                     const img = e.currentTarget;
-                    if (!img.src.endsWith('/logo.svg')) img.src = '/logo.svg';
+                    if (!img.src.startsWith('data:')) img.src = fallbackIconSrc(img.src, hrefOf(c, openSet.network), titleOf(c));
                   }}
                 />
               )}

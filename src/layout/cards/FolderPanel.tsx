@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { CardItem, OpenSettings } from '../../model/types';
 import { hrefOf, iconOf, isPopup, targetOf, titleOf } from './cardLink';
 import './cards.css';
+import { fallbackIconSrc } from './letterIcon';
 
 interface Props {
   card: CardItem;
@@ -75,7 +76,7 @@ export function FolderPanel({ card, position, global, onClose, onOpenPopup, open
               loading="lazy"
               onError={(e) => {
                 const img = e.currentTarget;
-                if (!img.src.endsWith('/logo.svg')) img.src = '/logo.svg';
+                if (!img.src.startsWith('data:')) img.src = fallbackIconSrc(img.src, hrefOf(child, global.network), titleOf(child));
               }}
             />
             <span>{titleOf(child)}</span>

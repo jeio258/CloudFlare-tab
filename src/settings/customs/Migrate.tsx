@@ -70,7 +70,7 @@ export function Migrate() {
     label: c.label,
     description: c.description,
     link: c.link,
-    icon: c.icon,
+    icon: c.icon || (c.link ? `${new URL(c.link.startsWith('http') ? c.link : `https://${c.link}`).origin}/favicon.ico` : ''),
     // 形态由「导入后的卡片形态」决定：图片卡片=1 列方形（名称在下方），图文卡片=2 列
     w: importShowType === 'icon' ? 1 : 2,
     h: 1,
@@ -137,20 +137,14 @@ export function Migrate() {
   const applySiteInfo = (cardId: string, info: SiteInfo): void => {
     const card = useApp.getState().groups.flatMap((g) => g.cards).find((c) => c.id === cardId);
     if (!card) return;
+    // 补全即覆盖：站点返回了什么就用什么，旧内容不再拦截更新
     const patch: Partial<CardItem> = {};
-    if (!card.label.trim()) {
-      const title = (info.title ?? '').trim();
-      if (title) patch.label = title;
-    }
-    if (!card.description.trim()) {
-      const description = (info.description ?? '').trim();
-      if (description) patch.description = description;
-    }
-    const icon = (card.icon ?? '').trim();
-    if (!icon || icon === '/logo.svg') {
-      const nextIcon = (info.icon ?? '').trim();
-      if (nextIcon) patch.icon = nextIcon;
-    }
+    const title = (info.title ?? '').trim();
+    if (title) patch.label = title;
+    const description = (info.description ?? '').trim();
+    if (description) patch.description = description;
+    const nextIcon = (info.icon ?? '').trim();
+    if (nextIcon) patch.icon = nextIcon;
     if (Object.keys(patch).length) useApp.getState().updateCards([cardId], patch);
   };
 

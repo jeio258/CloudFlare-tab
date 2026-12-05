@@ -91,12 +91,16 @@ export function CardModal({ open, card, onClose }: Props) {
         toast.error(r.msg ?? '获取失败');
         return;
       }
-      form.setFieldsValue({
-        label: r.data.title || form.getFieldValue('label'),
-        description: r.data.description || form.getFieldValue('description'),
-        icon: r.data.icon || form.getFieldValue('icon'),
-      });
-      toast.success('已获取网站信息');
+      // 取到什么就覆盖什么：旧值只在本次没取到对应字段时保留
+      const patch: Record<string, string> = {};
+      const title = (r.data.title ?? '').trim();
+      const desc = (r.data.description ?? '').trim();
+      const icon = (r.data.icon || '').trim();
+      if (title) patch.label = title;
+      if (desc) patch.description = desc;
+      if (icon) patch.icon = icon;
+      form.setFieldsValue(patch);
+      toast[title ? 'success' : 'warning'](title ? '已更新网站信息' : '只取到图标/描述，标题被站点拦截');
       return;
     }
     const host = hostOf(String(url));
@@ -116,7 +120,7 @@ export function CardModal({ open, card, onClose }: Props) {
     form.setFieldsValue({
       label: form.getFieldValue('label') || '',
       description: form.getFieldValue('description') || `网络获取：${host}`,
-      icon: `https://www.google.com/s2/favicons?domain=${host}&sz=64`,
+      icon: `https://${host}/favicon.ico`,
     });
     toast.success('已用网络图标填充');
   };
