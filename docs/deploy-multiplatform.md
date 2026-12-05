@@ -37,13 +37,13 @@ docker/entrypoint.sh     Docker：workerd 本地 + 本地 D1（/data 卷）
 
 1. Cloudflare → Workers & Pages → Create → Pages → 连接 Git 仓库 `jeio258/CloudFlare-tab`，分支 `master`
 2. Framework preset：`None`
-3. Build command：`npm run build`；Build output directory：`dist`；Root：`/`
+3. Build command：`npm run build:pages`（构建后会生成 Pages 专用的 `_routes.json`/`_redirects`）；Build output directory：`dist`；Root：`/`
 4. Settings → Functions → D1 database bindings：`DB` → `cloudflare-tab`
 5. Settings → Environment variables：`JWT_SECRET`（Production 环境，加密）
 6. 首次部署后访问 `https://<project>.pages.dev`，注册的第一个账号即管理员
 
 说明：
-- 仓库内已包含 `functions/api/[[path]].ts`，Pages 构建会自动打包 Functions；`dist/_routes.json`、`dist/_redirects` 由 `public/` 复制而来。
+- 仓库内已包含 `functions/api/[[path]].ts`，Pages 构建会自动打包 Functions；`dist/_routes.json`、`dist/_redirects` 由 `npm run build:pages` 生成（**不要放进 public/**，Workers 部署会因 `_redirects` 报无限循环）。
 - Pages 没有 `ASSETS` 绑定，适配层只处理 `/api`，其余交给 Pages 静态服务。
 - 同一个仓库的 `wrangler.toml` 仍用于 Workers 部署；Pages 构建不会使用它。
 
