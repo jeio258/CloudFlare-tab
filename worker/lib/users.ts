@@ -1,5 +1,12 @@
 import { toUserInfo, hashPassword, type UserRow } from './auth';
 import { emailError, passwordError, usernameError } from './validate';
+import { normalizeEmail } from '../../src/shared/rules';
+
+export async function emailTaken(db: D1Database, email: string, exceptUserId = '') {
+  if (!email) return false;
+  const row = await db.prepare('select id from users where lower(email) = ? and id <> ?').bind(email, exceptUserId).first();
+  return Boolean(row);
+}
 
 /** 用户资料局部更新：coalesce 更新 + 回读，profile 与 account 共用 */
 export async function updateUserFields(
@@ -30,7 +37,7 @@ export interface NewUser {
 export async function createUser(db: D1Database, u: NewUser, env?: { PBKDF2_ITERATIONS?: string }): Promise<{ ok: true; id: string } | { ok: false; msg: string }> {
   const username = String(u.username ?? '').trim();
   const password = String(u.password ?? '');
-  const email = String(u.email ?? '').trim();
+  const email = normalizeEmail(u.email);
   const uErr = usernameError(username);
   if (uErr) return { ok: false, msg: uErr };
   const pErr = passwordError(password);
@@ -41,6 +48,7 @@ export async function createUser(db: D1Database, u: NewUser, env?: { PBKDF2_ITER
   if (await db.prepare('select id from users where username = ?').bind(username).first()) {
     return { ok: false, msg: '用户名已存在' };
   }
+  if (email && (await emailTaken(db, email))) return { ok: false, msg: '该邮箱已被使用' };
   const isFirst = !(await db.prepare('select id from users limit 1').first());
   const role = u.role ?? (isFirst ? 'admin' : 'user');
   const id = crypto.randomUUID();

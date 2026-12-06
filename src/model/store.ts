@@ -223,7 +223,16 @@ export const useApp = create<AppState & Actions>()(
     {
       name: 'gotab2:data',
       version: 3,
-      migrate: (persisted) => persisted as AppState,
+      // 撤销历史只存在于内存：避免每次指针移动都把 30 份完整快照序列化进 localStorage
+      partialize: (s) => ({
+        groups: s.groups,
+        activeGroup: s.activeGroup,
+        settings: s.settings,
+        engines: s.engines,
+        token: s.token,
+        user: s.user,
+        cloudSyncedAt: s.cloudSyncedAt,
+      }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;
         // 深合并：新增设置分区用默认值补齐，避免旧数据缺字段导致 undefined

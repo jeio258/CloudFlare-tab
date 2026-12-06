@@ -12,6 +12,12 @@ const readHistory = (): string[] => {
 
 const writeHistory = (list: string[]) => writeJson(HISTORY_KEY, list);
 
+/** 引擎 URL 支持 %s 占位符（可多处）；无占位符时按旧规拼在末尾 */
+const engineUrl = (url: string, q: string) => {
+  const enc = encodeURIComponent(q);
+  return url.includes('%s') ? url.replace(/%s/g, enc) : url + enc;
+};
+
 interface Props {
   /** 时钟悬浮时传入的提示内容，显示在搜索栏内 */
   hint?: string | null;
@@ -68,7 +74,7 @@ export function SearchBar({ hint }: Props) {
       return;
     }
     const isUrl = /^(https?:\/\/)/i.test(q) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(q);
-    const url = isUrl ? (q.startsWith('http') ? q : `https://${q}`) : engine.url + encodeURIComponent(q);
+    const url = isUrl ? (q.startsWith('http') ? q : `https://${q}`) : engineUrl(engine.url, q);
     window.open(url, search.openInNewTab ? '_blank' : '_self');
   };
 
@@ -77,7 +83,7 @@ export function SearchBar({ hint }: Props) {
     const q = value.trim();
     if (!q) return;
     pushHistory(q);
-    engines.forEach((e) => window.open(e.url + encodeURIComponent(q), '_blank', 'noopener,noreferrer'));
+    engines.forEach((e) => window.open(engineUrl(e.url, q), '_blank', 'noopener,noreferrer'));
   };
 
   if (!search.show) return null;

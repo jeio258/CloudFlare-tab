@@ -1,13 +1,11 @@
 import { fail, listOf, ok, type Ctx } from '../lib/http';
-import { requireAdmin } from '../lib/auth';
+import { withAdmin } from '../lib/auth';
 
 import { TABLES, type TableSpec } from '../../src/shared/tables';
 
 const CRUD: Record<string, TableSpec> = TABLES;
 
-export async function crudList(ctx: Ctx) {
-  const admin = await requireAdmin(ctx);
-  if (!admin) return fail(403, '无权限');
+export const crudList = (ctx: Ctx) => withAdmin(ctx, async () => {
   const table = String(ctx.url.searchParams.get('table') ?? '');
   const spec = CRUD[table];
   if (!spec) return fail(400, '未知表');
@@ -26,11 +24,9 @@ export async function crudList(ctx: Ctx) {
   const clause = where.length ? ` where ${where.join(' and ')}` : '';
   const rows = await ctx.env.DB.prepare(`select * from ${table}${clause} order by ${spec.order} limit 200`).bind(...binds).all();
   return listOf(rows.results);
-}
+});
 
-export async function crudAction(ctx: Ctx) {
-  const admin = await requireAdmin(ctx);
-  if (!admin) return fail(403, '无权限');
+export const crudAction = (ctx: Ctx) => withAdmin(ctx, async () => {
   const b = ctx.body;
   const table = String(b.table ?? '');
   const spec = CRUD[table];
@@ -113,4 +109,4 @@ export async function crudAction(ctx: Ctx) {
     return ok(null);
   }
   return fail(400, '未知操作');
-}
+});

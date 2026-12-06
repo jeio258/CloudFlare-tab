@@ -2,16 +2,16 @@
 // 处理函数只导出，路由表由 worker/index.ts 统一接入。
 import { fail, ok, type Ctx } from '../lib/http';
 import { currentUser, hashPassword, toUserInfo, verifyPassword, withUser, type UserRow } from '../lib/auth';
-import { updateUserFields } from '../lib/users';
+import { updateUserFields, emailTaken } from '../lib/users';
 import { codeError, isEmail, passwordError } from '../lib/validate';
 import { sendMail } from '../lib/mail';
+import { normalizeEmail } from '../../src/shared/rules';
 
 const CODE_TTL = 10 * 60 * 1000; // 验证码 10 分钟有效
+const COOLDOWN = 60_000;
 
 // UserRow 结构不含 password，但 currentUser 用 select * 读取，运行时存在该字段
 type UserRowWithPassword = UserRow & { password: string };
-
-const normalizeEmail = (v: unknown) => String(v ?? '').trim().toLowerCase();
 
 function sixDigitCode() {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
@@ -36,6 +36,12 @@ export async function sendEmailCode(ctx: Ctx) {
   if (!isEmail(email)) return fail(400, '邮箱格式不正确');
   if (!purpose) return fail(400, '缺少验证用途');
 
+  const recent = await ctx.env.DB.prepare(
+    'select expires_at from email_verifications where email = ? and purpose = ? order by expires_at desc limit 1'
+  ).bind(email, purpose).first<{ expires_at: number }>();
+  if (recent && Number(recent.expires_at) - CODE_TTL > Date.now() - COOLDOWN) {
+    return fail(429, '发送过于频繁，请稍后再试');
+  }
 
   // 已登录（绑定邮箱）或邮箱已注册时关联 user_id；未注册也照常发码，避免泄露
   const me = await currentUser(ctx);
@@ -76,12 +82,10 @@ export async function resetPassword(ctx: Ctx) {
 
   const row = await findValidCode(ctx, email, 'reset', code);
   if (!row) return fail(400, '验证码错误或已过期');
-
-  const user = await ctx.env.DB.prepare('select id from users where lower(email) = ?').bind(email).first<{ id: string }>();
-  if (!user) return fail(400, '该邮箱未注册');
+  if (!row.user_id) return fail(400, '该邮箱未注册');
 
   await ctx.env.DB.prepare('update users set password = ? where id = ?')
-    .bind(await hashPassword(newPassword, ctx.env), user.id).run();
+    .bind(await hashPassword(newPassword, ctx.env), row.user_id).run();
   await clearCodes(ctx, email, 'reset');
   return ok(null);
 }
@@ -127,8 +131,7 @@ export const bindEmail = (ctx: Ctx) =>
       const row = await findValidCode(ctx, email, 'bind', code);
     if (!row) return fail(400, '验证码错误或已过期');
 
-    const taken = await ctx.env.DB.prepare('select id from users where lower(email) = ? and id <> ?')
-      .bind(email, u.id).first();
+    const taken = await emailTaken(ctx.env.DB, email, u.id);
     if (taken) return fail(400, '该邮箱已被其他账号绑定');
 
     await ctx.env.DB.prepare('update users set email = ? where id = ?').bind(email, u.id).run();

@@ -19,18 +19,18 @@
 ```bash
 bun install                      # 或 npm install
 npm run db:init:local            # 建本地 D1 表（wrangler.toml）
-npm run build                    # tsc + vite build
-npm run dev:local                # http://127.0.0.1:8788（Worker + 静态资产 + 本地 D1）
+npm run build                    # tsc + vite build，产出 dist
+npm run dev:worker               # http://127.0.0.1:8788（Worker + 静态资产 + 本地 D1）
 ```
 
-首次访问注册的第一个账号自动成为管理员。
+首次访问注册的第一个账号自动成为管理员。生产形态下前端改动需重新 `npm run build`，Worker 才会服务新产物。
 
 前后端分离开发（热更新）：
 
 ```bash
 npm run db:init:local
-npm run dev:api                  # Worker 8787
-npm run dev                      # 前端 5300，/api 代理到 8787
+npm run dev:worker               # Worker 8788（不带静态资产）
+npm run dev                      # 前端 5300，/api 代理到 8788
 ```
 
 ## 部署（三种方式）
@@ -73,4 +73,4 @@ scripts/        对比度巡检脚本
 - `docs/performance.md` — 首屏预算与实测口径
 - `docs/contrast.md` — 配色规则与对比度巡检
 - `docs/refactor.md` — 唯一真源、已删除清单、分享脱敏规则
-- `docs/需求理解与全量清单.md`、`docs/理解确认-全四轮需求.md` — 需求基线
+- `docs/deploy-multiplatform.md` — Workers / Pages / Docker 三端部署与验收口径

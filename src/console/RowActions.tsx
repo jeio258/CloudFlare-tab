@@ -25,6 +25,7 @@ export function RowActions({ page, row, reload }: { page: ConsolePage; row: Row;
   if (page.mode === 'users') {
     const userId = String(row.userId ?? '');
     const isAdmin = Number(row.userType) === 1;
+    const enabled = statusOf(row) === 1;
     const fields: ModalField[] = [
       { name: 'nickname', label: '昵称', type: 'text' },
       { name: 'sex', label: '性别', type: 'select', options: [{ label: '保密', value: 0 }, { label: '男', value: 1 }, { label: '女', value: 2 }] },
@@ -38,8 +39,8 @@ export function RowActions({ page, row, reload }: { page: ConsolePage; row: Row;
         <Button size="small" loading={pending === 'role'} disabled={busy} onClick={() => void run('role', () => post(API.user, { userId, action: 'setRole', type: isAdmin ? 0 : 1 }).then((r) => done(r, '已更新角色')))}>
           {isAdmin ? '取消管理员' : '设为管理员'}
         </Button>
-        <Button size="small" loading={pending === 'status'} disabled={busy} onClick={() => void run('status', () => post(API.user, { userId, action: isAdmin ? 'disable' : 'enable' }).then((r) => done(r, isAdmin ? '已禁用' : '已启用')))}>
-          {isAdmin ? '禁用' : '启用'}
+        <Button size="small" loading={pending === 'status'} disabled={busy} onClick={() => void run('status', () => post(API.user, { userId, action: enabled ? 'disable' : 'enable' }).then((r) => done(r, enabled ? '已禁用' : '已启用')))}>
+          {enabled ? '禁用' : '启用'}
         </Button>
         <ConfirmButton title="删除该用户及其云数据？" onConfirm={() => post(API.user, { userId, action: 'delete' }).then((r) => done(r, '已删除'))}>删除</ConfirmButton>
         <FieldModal open={editing} title="编辑资料" fields={fields}

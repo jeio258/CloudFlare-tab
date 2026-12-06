@@ -228,7 +228,7 @@ export function BackupView({ onExport }: { onExport: () => void }) {
 }
 
 /** 这些列按时间格式化展示 */
-const DATE_COLUMNS = new Set(['注册时间', '创建时间', '更新时间', '提交时间', '上传时间']);
+const DATE_COLUMNS = new Set(['注册时间', '创建时间', '更新时间', '提交时间']);
 
 export function DataTable({ page, rows, loading, renderActions }: {
   page: ConsolePage;

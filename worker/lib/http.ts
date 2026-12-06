@@ -3,6 +3,8 @@ export interface Env {
   JWT_SECRET: string;
   /** 可选：PBKDF2 迭代次数（免费版默认 20000，付费版可调高） */
   PBKDF2_ITERATIONS?: string;
+  MAIL_API_KEY?: string;
+  MAIL_FROM?: string;
 }
 
 export const enc = new TextEncoder();
@@ -43,6 +45,5 @@ export interface Ctx {
   env: Env;
   url: URL;
   path: string;
-  method: string;
   body: Record<string, unknown>;
 }

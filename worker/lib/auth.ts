@@ -85,12 +85,7 @@ export async function currentUser(ctx: Ctx): Promise<UserRow | null> {
   if (!token) return null;
   const id = await verifyToken(ctx.env, token);
   if (!id) return null;
-  return ctx.env.DB.prepare('select * from users where id = ?').bind(id).first<UserRow>();
-}
-
-export async function requireAdmin(ctx: Ctx): Promise<UserRow | null> {
-  const u = await currentUser(ctx);
-  return u && u.role === 'admin' ? u : null;
+  return ctx.env.DB.prepare('select * from users where id = ? and status = 1').bind(id).first<UserRow>();
 }
 
 export const toUserInfo = (u: UserRow) => ({
@@ -104,6 +99,7 @@ export const toUserInfo = (u: UserRow) => ({
   avatar: u.avatar || '',
   userType: u.role === 'admin' ? 1 : 0,
   registerTime: u.created_at,
+  status: Number(u.status) || 0,
 });
 
 /** 需要登录：返回用户或 401 响应 */
@@ -112,4 +108,8 @@ export async function withUser(ctx: Ctx, fn: (u: UserRow) => Promise<Response>) 
   return u ? fn(u) : fail(401, '登录已失效');
 }
 
-/** 需要管理员：返回管理员或 403 响应 */
+/** 需要管理员：执行 fn，否则返回 403 */
+export async function withAdmin(ctx: Ctx, fn: (u: UserRow) => Promise<Response>) {
+  const u = await currentUser(ctx);
+  return u && u.role === 'admin' ? fn(u) : fail(403, '无权限');
+}

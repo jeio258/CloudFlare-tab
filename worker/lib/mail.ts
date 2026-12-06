@@ -1,8 +1,7 @@
 // 发信统一入口：优先读控制台保存的邮件配置（site_settings: mail），再回退到环境变量。
 // 只走 HTTP 邮件 API（Resend / MailChannels），CF 上不可用 SMTP。
-import { parseJson } from './http';
+import { parseJson, type Env } from './http';
 
-type MailEnv = { DB: D1Database; MAIL_API_KEY?: string; MAIL_FROM?: string };
 export type MailResult = { ok: true } | { ok: false; reason: string };
 
 interface MailConfig {
@@ -11,7 +10,7 @@ interface MailConfig {
   sender: string;
 }
 
-async function readConfig(env: MailEnv): Promise<MailConfig> {
+async function readConfig(env: Env): Promise<MailConfig> {
   const row = await env.DB.prepare("select value from site_settings where key = 'mail'").first<{ value: string }>();
   const cfg = parseJson<Record<string, unknown>>(row?.value, {});
   return {
@@ -22,7 +21,7 @@ async function readConfig(env: MailEnv): Promise<MailConfig> {
 }
 
 export async function sendMail(
-  env: MailEnv,
+  env: Env,
   msg: { to: string; subject: string; text: string }
 ): Promise<MailResult> {
   const { provider, apiKey, sender } = await readConfig(env);

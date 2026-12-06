@@ -40,7 +40,7 @@ export const CONSOLE_PAGES: ConsolePage[] = [
     columns: ['创建人', '状态', '标题', '内容', '创建时间', '操作'], addLabel: '新增公告', form: ['标题', '内容'] },
 
   { key: 'info', mode: 'settings', label: '基础信息', group: '配置',
-    form: ['网站标题', '网站描述', '网站关键词', '后台服务地址'] },
+    form: ['网站标题', '网站描述', '网站关键词'] },
   { key: 'features', mode: 'settings', label: '功能配置', group: '配置' },
   { key: 'pages', mode: 'settings', label: '自定义页面', group: '配置' },
   { key: 'links', mode: 'settings', label: '底部链接', group: '配置', form: ['链接名称', '链接地址', '图标', '排序'] },

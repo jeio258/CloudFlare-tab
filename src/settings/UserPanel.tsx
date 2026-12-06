@@ -6,8 +6,7 @@ import { toast } from '../ui/toast';
 import { pullCloud, pushCloud } from '../api/cloud';
 import { loadSiteConfig } from '../api/site';
 import { CONSOLE_PATH } from '../shared/paths';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { CODE_RE, EMAIL_RE, MSG, PASSWORD_MAX, PASSWORD_MIN, USERNAME_RE } from '../shared/rules';
 
 type ProfileValues = { nickname: string; sex: number; phone?: string; birthday?: string };
 type PasswordValues = { oldPassword: string; newPassword: string };
@@ -113,7 +112,7 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
 
   const sendBindCode = async () => {
     const email = String(bindForm.getFieldValue('email') ?? '').trim();
-    if (!EMAIL.test(email)) { toast.error('请输入正确的邮箱'); return; }
+    if (!EMAIL_RE.test(email)) { toast.error('请输入正确的邮箱'); return; }
     setSendingBind(true);
     const r = await apiPost('/api/account/send-email-code', { email, purpose: 'bind' });
     setSendingBind(false);
@@ -133,7 +132,7 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
 
   const sendResetCode = async () => {
     const email = String(forgotForm.getFieldValue('email') ?? '').trim();
-    if (!EMAIL.test(email)) { toast.error('请输入正确的邮箱'); return; }
+    if (!EMAIL_RE.test(email)) { toast.error('请输入正确的邮箱'); return; }
     setSendingReset(true);
     const r = await apiPost('/api/account/send-email-code', { email, purpose: 'reset' });
     setSendingReset(false);
@@ -211,7 +210,7 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
                     <Form.Item name="oldPassword" label="原密码" rules={[{ required: true }]}>
                       <Input.Password autoComplete="current-password" />
                     </Form.Item>
-                    <Form.Item name="newPassword" label="新密码" rules={[{ required: true, min: 6, max: 32 }]}>
+                    <Form.Item name="newPassword" label="新密码" rules={[{ required: true, min: PASSWORD_MIN, max: PASSWORD_MAX }]}>
                       <Input.Password autoComplete="new-password" />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" loading={savingPassword} block>修改密码</Button>
@@ -220,13 +219,13 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
                   <Form form={bindForm} layout="vertical" onFinish={doBindEmail}>
                     <Form.Item label="邮箱" required style={{ marginBottom: 0 }}>
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <Form.Item name="email" noStyle rules={[{ required: true, pattern: EMAIL, message: '邮箱格式不正确' }]}>
+                        <Form.Item name="email" noStyle rules={[{ required: true, pattern: EMAIL_RE, message: MSG.email }]}>
                           <Input placeholder={user.email || '邮箱地址'} />
                         </Form.Item>
                         <Button onClick={sendBindCode} loading={sendingBind}>发送验证码</Button>
                       </div>
                     </Form.Item>
-                    <Form.Item name="code" label="验证码" rules={[{ required: true, pattern: /^\d{6}$/, message: '请输入 6 位验证码' }]}>
+                    <Form.Item name="code" label="验证码" rules={[{ required: true, pattern: CODE_RE, message: '请输入 6 位验证码' }]}>
                       <Input maxLength={6} />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" loading={savingBind} block>绑定邮箱</Button>
@@ -255,8 +254,8 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
               key: 'register', label: '注册',
               children: (
                 <Form layout="vertical" onFinish={doRegister}>
-                  <Form.Item name="username" label="用户名" rules={[{ required: true, pattern: /^[a-zA-Z][a-zA-Z0-9_-]{2,19}$/, message: '字母开头，3-20 位' }]}><Input /></Form.Item>
-                  <Form.Item name="password" label="密码" rules={[{ required: true, min: 6, max: 32 }]}><Input.Password /></Form.Item>
+                  <Form.Item name="username" label="用户名" rules={[{ required: true, pattern: USERNAME_RE, message: '字母开头，3-20 位' }]}><Input /></Form.Item>
+                  <Form.Item name="password" label="密码" rules={[{ required: true, min: PASSWORD_MIN, max: PASSWORD_MAX }]}><Input.Password /></Form.Item>
                   <Form.Item name="email" label="邮箱（可选）"><Input /></Form.Item>
                   <Button type="primary" htmlType="submit" loading={loading} block>注册并登录</Button>
                 </Form>
@@ -268,16 +267,16 @@ export function UserPanel({ open, onClose }: { open: boolean; onClose: () => voi
                 <Form form={forgotForm} layout="vertical" onFinish={doResetPassword}>
                   <Form.Item label="邮箱" required style={{ marginBottom: 0 }}>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <Form.Item name="email" noStyle rules={[{ required: true, pattern: EMAIL, message: '邮箱格式不正确' }]}>
+                      <Form.Item name="email" noStyle rules={[{ required: true, pattern: EMAIL_RE, message: MSG.email }]}>
                         <Input placeholder="注册邮箱" />
                       </Form.Item>
                       <Button onClick={sendResetCode} loading={sendingReset}>发送验证码</Button>
                     </div>
                   </Form.Item>
-                  <Form.Item name="code" label="验证码" rules={[{ required: true, pattern: /^\d{6}$/, message: '请输入 6 位验证码' }]}>
+                  <Form.Item name="code" label="验证码" rules={[{ required: true, pattern: CODE_RE, message: '请输入 6 位验证码' }]}>
                     <Input maxLength={6} />
                   </Form.Item>
-                  <Form.Item name="newPassword" label="新密码" rules={[{ required: true, min: 6, max: 32 }]}>
+                  <Form.Item name="newPassword" label="新密码" rules={[{ required: true, min: PASSWORD_MIN, max: PASSWORD_MAX }]}>
                     <Input.Password autoComplete="new-password" />
                   </Form.Item>
                   <Button type="primary" htmlType="submit" loading={resetting} block>重置密码</Button>

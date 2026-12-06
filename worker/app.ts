@@ -55,7 +55,7 @@ const ROUTES: Record<string, Handler> = {
 };
 
 async function run(handler: Handler, req: Request, env: Env, url: URL, path: string, method: string) {
-  const ctx: Ctx = { req, env, url, path, method, body: method === 'GET' ? {} : await readBody(req) };
+  const ctx: Ctx = { req, env, url, path, body: method === 'GET' ? {} : await readBody(req) };
   try {
     return await handler(ctx);
   } catch (e) {

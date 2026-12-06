@@ -1,15 +1,12 @@
-import { fail, listOf, ok, uid, type Ctx } from '../lib/http';
-import { requireAdmin, toUserInfo, type UserRow } from '../lib/auth';
-import { createUser, updateUserFields } from '../lib/users';
+import { fail, listOf, ok, parseJson, uid, type Ctx } from '../lib/http';
+import { withAdmin, toUserInfo, type UserRow } from '../lib/auth';
+import { createUser, updateUserFields, emailTaken } from '../lib/users';
 import { sendMail } from '../lib/mail';
 import { isEmail } from '../lib/validate';
-
-/** 统一的管理员校验包装 */
-const admin = (ctx: Ctx, fn: (u: UserRow) => Promise<Response>) =>
-  requireAdmin(ctx).then((u) => (u ? fn(u) : fail(403, '无权限')));
+import { normalizeEmail } from '../../src/shared/rules';
 
 export const stats = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const [u, t, s] = await ctx.env.DB.batch<{ n: number }>([
       ctx.env.DB.prepare('select count(*) as n from users'),
       ctx.env.DB.prepare("select count(*) as n from users where date(created_at) = date('now')"),
@@ -20,7 +17,7 @@ export const stats = (ctx: Ctx) =>
   });
 
 export const users = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const kw = (ctx.url.searchParams.get('keyword') ?? '').trim();
     const where = kw ? ' where username like ? or email like ? or phone like ?' : '';
     const stmt = kw
@@ -31,7 +28,7 @@ export const users = (ctx: Ctx) =>
   });
 
 export const userAction = (ctx: Ctx) =>
-  admin(ctx, async (adminUser) => {
+  withAdmin(ctx, async (adminUser) => {
     const id = String(ctx.body.userId ?? '');
     const act = String(ctx.body.action ?? '');
     if (!id && act !== 'add') return fail(400, '参数错误');
@@ -51,8 +48,10 @@ export const userAction = (ctx: Ctx) =>
       case 'update': {
         const role = ctx.body.role === 'admin' ? 'admin' : ctx.body.role === 'user' ? 'user' : null;
         if (id === adminUser.id && role && role !== adminUser.role) return fail(400, '不能修改自己的角色');
+        const email = normalizeEmail(ctx.body.email);
+        if (email && (await emailTaken(db, email, id))) return fail(400, '该邮箱已被其他账号使用');
         await updateUserFields(db, id, {
-          nickname: ctx.body.nickname, sex: ctx.body.sex, email: ctx.body.email, phone: ctx.body.phone, role,
+          nickname: ctx.body.nickname, sex: ctx.body.sex, email, phone: ctx.body.phone, role,
         });
         break;
       }
@@ -62,6 +61,7 @@ export const userAction = (ctx: Ctx) =>
         await db.batch([
           db.prepare('delete from user_data where user_id = ?').bind(id),
           db.prepare('delete from shares where user_id = ?').bind(id),
+          db.prepare('delete from email_verifications where user_id = ?').bind(id),
           db.prepare('delete from users where id = ?').bind(id),
         ]);
         break;
@@ -74,14 +74,14 @@ export const userAction = (ctx: Ctx) =>
   });
 
 export const notices = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const rows = await ctx.env.DB.prepare('select * from notices order by created_at desc limit 100').all();
     const list = rows.results ?? [];
     return listOf(list);
   });
 
 export const noticeAction = (ctx: Ctx) =>
-  admin(ctx, async (adminUser) => {
+  withAdmin(ctx, async (adminUser) => {
     const b = ctx.body;
     const act = String(b.action ?? '');
     const db = ctx.env.DB;
@@ -107,7 +107,7 @@ export const noticeAction = (ctx: Ctx) =>
   });
 
 export const defaultDataList = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const rows = await ctx.env.DB.prepare(
       'select id, enabled, created_by, created_at from default_data_history order by created_at desc limit 50'
     ).all();
@@ -116,7 +116,7 @@ export const defaultDataList = (ctx: Ctx) =>
   });
 
 export const defaultDataAction = (ctx: Ctx) =>
-  admin(ctx, async (adminUser) => {
+  withAdmin(ctx, async (adminUser) => {
     const b = ctx.body;
     const act = String(b.action ?? 'save');
     const id = String(b.id ?? '');
@@ -152,16 +152,14 @@ export const defaultDataAction = (ctx: Ctx) =>
   });
 
 export const getSettings = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const key = String(ctx.url.searchParams.get('key') ?? '');
     const row = await ctx.env.DB.prepare('select value from site_settings where key = ?').bind(key).first<{ value: string }>();
-    let value: unknown = {};
-    try { value = row ? JSON.parse(row.value) : {}; } catch { value = {}; }
-    return ok(value);
+    return ok(parseJson<unknown>(row?.value, {}));
   });
 
 export const saveSettings = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const key = String(ctx.body.key ?? '');
     if (!key) return fail(400, '参数错误');
     await ctx.env.DB.prepare('insert into site_settings (key,value) values (?,?) on conflict(key) do update set value=excluded.value')
@@ -176,7 +174,7 @@ const BACKUP_TABLES = [
 ] as const;
 
 export const backupExport = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const dump: Record<string, unknown[]> = {};
     for (const t of BACKUP_TABLES) {
       const r = await ctx.env.DB.prepare(`select * from ${t}`).all();
@@ -186,7 +184,7 @@ export const backupExport = (ctx: Ctx) =>
   });
 
 export const backupRestore = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const tables = (ctx.body.tables ?? {}) as Record<string, Array<Record<string, unknown>>>;
     let restored = 0;
     for (const [table, rows] of Object.entries(tables)) {
@@ -208,7 +206,7 @@ export const backupRestore = (ctx: Ctx) =>
 
 /** 邮件测试：按已保存配置选择 Resend / MailChannels 发送一封测试信 */
 export const mailTest = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const recipient = String(ctx.body.recipient ?? '').trim();
     if (!isEmail(recipient)) return fail(400, '收件邮箱格式不正确');
     const r = await sendMail(ctx.env, { to: recipient, subject: '临渊羡鱼 tab 测试邮件', text: '这是一封来自控制台的测试邮件。' });
@@ -217,7 +215,7 @@ export const mailTest = (ctx: Ctx) =>
 
 /** 壁纸源拉取测试：服务端代理 GET，8s 超时 */
 export const wallpaperTest = (ctx: Ctx) =>
-  admin(ctx, async () => {
+  withAdmin(ctx, async () => {
     const target = String(ctx.url.searchParams.get('url') ?? '').trim();
     if (!target) return fail(400, '请提供壁纸地址');
     const ctrl = new AbortController();

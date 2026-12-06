@@ -32,13 +32,13 @@ npm run deploy      # tsc 校验 + vite build + wrangler deploy
 ```bash
 # A. 生产形态（Worker + 静态资产 + 本地 D1，单端口，推荐验收用）
 npm run db:init:local     # 本地 D1 建表（wrangler.toml）
-npm run dev:local         # http://127.0.0.1:8788，局域网可访问
-npm run build             # 改了前端后重新构建，Worker 才会服务新产物
+npm run build             # 改了前端后先构建，Worker 才会服务新产物
+npm run dev:worker        # http://127.0.0.1:8788，局域网可访问
 
 # B. 前后端分离（热更新快，用于日常写代码）
 npm run db:init:local
-npm run dev:api           # Worker（8787，wrangler.dev.toml，不带静态资产）
-npm run dev               # 前端（5300，/api 代理到 8787）
+npm run dev:worker        # Worker（8788，共用 wrangler.toml 的 D1 绑定，前端由 vite 提供）
+npm run dev               # 前端（5300，/api 代理到 8788）
 ```
 
 ## 运行期需要的东西（完整清单）
@@ -58,8 +58,7 @@ npm run dev               # 前端（5300，/api 代理到 8787）
 不依赖：KV、R2、Queues、Durable Objects、Cron、Analytics。
 
 ## 结构说明
-- `wrangler.toml`：生产用，含 `[assets] directory=./dist`（SPA 回落到 index.html）与 D1 绑定
-- `wrangler.dev.toml`：本地用，只有 D1（前端由 vite 提供）
+- `wrangler.toml`：唯一部署配置，含 `[assets] directory=./dist`（SPA 回落到 index.html）与 D1 绑定；本地与生产共用
 - `worker/index.ts`：非 `/api` 请求交给 `ASSETS`，`/api` 走路由表
 - 首次注册的账号自动成为管理员
 

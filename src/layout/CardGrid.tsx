@@ -62,6 +62,8 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const dragRef = useRef<{ id: string; startX: number; startY: number; ox: number; oy: number } | null>(null);
+  // 拖拽中的坐标只存本地，松手时一次性落库（每帧写 store 会触发 persist + 压快照）
+  const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
   const movedRef = useRef(false);
   const longPressRef = useRef(0);
   const openedRef = useRef<Record<string, Window | null>>({});
@@ -211,6 +213,15 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
       else n.add(id);
       return n;
     });
+
+  /** 拖拽收尾：一次性落库 → 清理本地拖拽态 → 延后复位 movedRef（保证这次 click 仍被抑制） */
+  const endDrag = () => {
+    if (dragPos) updateCards([dragPos.id], { x: dragPos.x, y: dragPos.y });
+    setDragPos(null);
+    dragRef.current = null;
+    if (longPressRef.current) { window.clearTimeout(longPressRef.current); longPressRef.current = 0; }
+    if (movedRef.current) window.setTimeout(() => { movedRef.current = false; }, 0);
+  };
 
   const groupMenu = (onPick: (gid: string) => void): MenuItem[] =>
     groups.filter((g) => g.id !== group.id).map((g) => ({ key: g.id, label: g.name, onClick: () => onPick(g.id) }));
@@ -405,13 +416,10 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
           }
           const nx = dragSet.free ? d.ox + dx : Math.round((d.ox + dx) / Math.max(1, dragSet.stepX)) * Math.max(1, dragSet.stepX);
           const ny = dragSet.free ? d.oy + dy : Math.round((d.oy + dy) / Math.max(1, dragSet.stepY)) * Math.max(1, dragSet.stepY);
-          updateCards([d.id], { x: Math.max(0, nx), y: Math.max(0, ny) });
+          setDragPos({ id: d.id, x: Math.max(0, nx), y: Math.max(0, ny) });
         }}
-        onPointerUp={() => {
-          dragRef.current = null;
-          if (longPressRef.current) { window.clearTimeout(longPressRef.current); longPressRef.current = 0; }
-          if (movedRef.current) window.setTimeout(() => { movedRef.current = false; }, 0);
-        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
         onTouchStart={(e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; }}
         onTouchEnd={(e) => {
           if (!touch.current || !layout.touchPaging) return;
@@ -423,7 +431,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
         }}
       >
         {group.cards.map((c) => {
-          const p = positions.get(c.id) ?? { x: 0, y: 0 };
+          const p = dragPos?.id === c.id ? dragPos : (positions.get(c.id) ?? { x: 0, y: 0 });
           const isFolder = c.type === 'folder';
           const bgColor = c.backgroundColor;
           const cardBg = isFolder
@@ -458,6 +466,8 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                 if (!freeMode) return;
                 movedRef.current = false;
                 dragRef.current = { id: c.id, startX: e.clientX, startY: e.clientY, ox: p.x, oy: p.y };
+                // 捕获指针：松手在卡片/容器外时 pointerup 仍回到此元素
+                e.currentTarget.setPointerCapture?.(e.pointerId);
               }}
               onPointerUp={() => {
                 if (longPressRef.current) { window.clearTimeout(longPressRef.current); longPressRef.current = 0; }

@@ -12,13 +12,12 @@ export const isReviewPage = (key: string) => pageOf(key)?.group === '审核中�
 
 /** 中文列名 → 数据字段；未列出的列在表格里按同名字段直取 */
 const FIELD: Record<string, string> = {
-  用户名: 'username', 昵称: 'nickname', 性别: 'sex', 邮箱: 'email', 手机号: 'phone', 申请称号: 'requested',
+  用户名: 'username', 昵称: 'nickname', 性别: 'sex', 邮箱: 'email', 手机号: 'phone',
   用户类型: 'userType', 头像: 'avatar', 注册时间: 'registerTime',
   名称: 'title', 壁纸地址: 'url', 类型: 'type', 壁纸描述: 'description',
   分享码: 'code', 分享页标题: 'title', 分享页描述: 'description', 页面关键词: 'keywords', 分享有话: 'say',
-  资源类型: 'kind', 文件类型: 'mime', 文件大小: 'size', 文件地址: 'url',
   创建人: 'created_by', 标题: 'title', 内容: 'content', 提交时间: 'created_at', 创建时间: 'created_at',
-  更新时间: 'updated_at', 上传时间: 'created_at', 预览: 'icon', 状态: 'status',
+  更新时间: 'updated_at', 状态: 'status',
 };
 
 const FIELD_LABEL: Record<string, string> = Object.fromEntries(
