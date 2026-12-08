@@ -3,7 +3,8 @@ import { Button, Switch } from 'antd';
 import type { ConsolePage } from './menus';
 import { ConfirmButton } from './views';
 import { FieldModal, type ModalField } from './forms';
-import { formFieldsOf, isReviewPage, labelOf, rowId, statusOf, tableOf } from './meta';
+import { formFieldsOf, isReviewPage, rowId, statusOf, tableOf } from './meta';
+import { columnLabel } from '../shared/tables';
 import { get, post } from '../api/client';
 import { toast } from '../ui/toast';
 import { API } from './api';
@@ -97,7 +98,7 @@ export function RowActions({ page, row, reload }: { page: ConsolePage; row: Row;
   const table = page.table;
   const id = rowId(table, row);
   const fields: ModalField[] = formFieldsOf(table).map((f) => ({
-    name: f, label: labelOf(f), type: f === 'sort' ? 'number' : f === 'description' ? 'textarea' : 'text',
+    name: f, label: columnLabel(table, f), type: f === 'sort' ? 'number' : f === 'description' ? 'textarea' : 'text',
   }));
   const act = (key: string, body: Values, ok: string) =>
     run(key, () => post(API.crud, { table, id, ...body }).then((r) => done(r, ok)));

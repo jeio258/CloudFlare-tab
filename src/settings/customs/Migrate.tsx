@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { Button, Modal, Popconfirm } from 'antd';
 import { useApp } from '../../model/store';
 import { newId } from '../../model/constants';
+import { createCard } from '../../model/defaults';
 import type { CardItem } from '../../model/types';
 import { toast } from '../../ui/toast';
 import { pullCloud, pushCloud } from '../../api/cloud';
@@ -64,18 +65,15 @@ export function Migrate() {
   const [enrich, setEnrich] = useState<EnrichStatus | null>(null);
   const [pendingBackup, setPendingBackup] = useState<{ data: BackupData; fileName: string } | null>(null);
 
-  const toCardItem = (c: ImportCard): CardItem => ({
-    id: newId(),
-    type: 'link',
+  // 卡片工厂（model/defaults）是唯一默认值来源；导入只覆盖形态与图标来源
+  const toCardItem = (c: ImportCard): CardItem => createCard({
     label: c.label,
-    description: c.description,
     link: c.link,
+    description: c.description,
     icon: c.icon || (c.link ? `${new URL(c.link.startsWith('http') ? c.link : `https://${c.link}`).origin}/favicon.ico` : ''),
     // 形态由「导入后的卡片形态」决定：图片卡片=1 列方形（名称在下方），图文卡片=2 列
     w: importShowType === 'icon' ? 1 : 2,
-    h: 1,
     showType: importShowType,
-    openTarget: 'global',
   });
 
   /** 按分组名合并、按链接去重；append 模式保留重复链接（书签导入） */

@@ -1,4 +1,6 @@
 /** 图标兜底链：站点自带 → faviconsnap 备用源 → 本地字母 SVG（data URI） */
+import { FAVICON_FALLBACK_HOST, faviconFallbackUrl } from '../../shared/icons';
+
 function letterIcon(label: string): string {
   const name = (label || '?').trim() || '?';
   const ch = name[0].toUpperCase();
@@ -11,14 +13,11 @@ function letterIcon(label: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-/** 备用图标源（与 worker/lib/site.ts 保持一致） */
-const iconFallback = (link: string) => `https://faviconsnap.com/api/favicon?url=${encodeURIComponent(link)}`;
-
 /**
  * img.onError 的统一处理：
  * 第一次失败 → 换备用图标源；再失败 → 本地字母图。
  */
 export function fallbackIconSrc(current: string, link: string, label: string): string {
-  if (!current.startsWith('https://faviconsnap.com/')) return iconFallback(link || label);
+  if (!current.startsWith(FAVICON_FALLBACK_HOST)) return faviconFallbackUrl(link || label);
   return letterIcon(label);
 }

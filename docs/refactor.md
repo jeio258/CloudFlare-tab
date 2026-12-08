@@ -15,8 +15,10 @@
 | 弹窗 / 右键菜单 | `src/ui/Modal.tsx`、`src/ui/ContextMenu.tsx` | 首页路径（antd 只在懒加载块中使用） |
 | 本地存储 | `src/lib/storage.ts`（统一 `gotab2:` 前缀与 try/catch） | 汇率缓存、便签、倒计时、内嵌页、搜索历史 |
 | 云端快照 | `src/api/cloud.ts`（pushCloud / pullCloud / clearCloud） | 用户中心、迁移备份、重置 |
-| 控制台页面声明 | `src/console/menus.ts` 的 `CONSOLE_PAGES` | 菜单、分发、表格列 |
+| 控制台页面声明（含表格列 key/label） | `src/console/menus.ts` 的 `CONSOLE_PAGES` | 菜单、分发、表格列 |
 | 控制台页面能力推导 | `src/console/meta.ts`（从 menus + tables 推导，不再单独声明集合） | RowActions、views |
+| 卡片/分享页的标题与图标取值 | `src/layout/cards/cardLink.ts` 的 `titleOf`、`iconOf`（只要求最小结构） | CardGrid、FolderPanel、SharePage |
+| 图标兜底源 URL | `src/shared/icons.ts` | `worker/lib/site.ts`、`layout/cards/letterIcon.ts` |
 | 控制台接口路径 | `src/console/api.ts` | useConsoleData、ConsolePage、RowActions、views |
 | 账号校验规则与文案（用户名/密码/邮箱/验证码） | `src/shared/rules.ts` | `worker/lib/validate.ts`、`settings/UserPanel.tsx` 表单 |
 
@@ -24,14 +26,14 @@
 
 | 事实 | 唯一来源 |
 |---|---|
-| CRUD 表规格（列/排序/状态/主键） | `src/shared/tables.ts`（前端与 Worker 共用） |
+| CRUD 表规格（列/列名/排序/状态/主键） | `src/shared/tables.ts`（前端与 Worker 共用，列名不再有反查表） |
 | 用户名/密码/邮箱/验证码校验 | `worker/lib/validate.ts` |
 | 需登录 / 需管理员 | `worker/lib/auth.ts` 的 `withUser`、`withAdmin` |
 | 邮箱占用检查 | `worker/lib/users.ts` 的 `emailTaken` |
 | 建号 | `worker/lib/users.ts` 的 `createUser`（注册与后台建号共用） |
 | 用户资料更新 | `worker/lib/users.ts` 的 `updateUserFields` |
 | 邮件发送（Resend / MailChannels，读控制台配置并回退环境变量） | `worker/lib/mail.ts` |
-| JSON 解析兜底、列表信封 | `worker/lib/http.ts` 的 `parseJson`、`list` |
+| JSON 解析兜底、列表信封 | `worker/lib/http.ts` 的 `parseJson`、`listOf` |
 
 ## 已删除（不要再加回来）
 
@@ -41,6 +43,8 @@
 - 死配置：控制台「基础信息」的「后台服务地址」（无任何读取点）、`src/console/meta.ts` 中属于已删除模块的列映射（申请称号、资源类型、文件类型、文件大小、文件地址、上传时间、预览）。
 - 死字段：`Ctx.method`（仅构造不使用）；持久化里的 `history`（rehydrate 本来就会重置为空数组，写进去只是放大每次写入的序列化量）。
 - 控制台不可达分支：recommendManage / websiteManage / shareManage；`meta.ts` 里与 menus 重复的 6 个集合。
+- `console/meta.ts` 的中文列名 → 字段反查表：列名与字段 key 现在直接声明在 `menus.ts` 的 `columns` 与 `shared/tables.ts` 的 `labels`。
+- `menus.ts` 的 `PAGES` 别名（与 `CONSOLE_PAGES` 同一数组）；`worker/lib/http.ts` 对外的裸 `json` 导出（只保留 `ok`/`fail` 两个出口）。
 
 ## 判定口径
 

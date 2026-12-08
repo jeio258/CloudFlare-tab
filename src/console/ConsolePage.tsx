@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Input, Layout, Menu, Segmented, Typography } from 'antd';
 import { useApp } from '../model/store';
-import { CONSOLE_GROUPS, PAGES } from './menus';
+import { CONSOLE_GROUPS, CONSOLE_PAGES } from './menus';
 import { isReviewPage, isSettingsPage } from './meta';
 import { useConsoleData } from './useConsoleData';
 import { RowActions } from './RowActions';
@@ -31,7 +31,7 @@ export function ConsolePage() {
   const [reviewStatus, setReviewStatus] = useState('');
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [creatingUser, setCreatingUser] = useState(false);
-  const page = useMemo(() => PAGES.find((p) => p.key === active) ?? PAGES[0], [active]);
+  const page = useMemo(() => CONSOLE_PAGES.find((p) => p.key === active) ?? CONSOLE_PAGES[0], [active]);
   const { stats, rows, cfg, loading, setCfg, reload } = useConsoleData(page, keyword, reviewStatus);
   const { pending, busy, run } = usePending();
 
@@ -56,7 +56,7 @@ export function ConsolePage() {
     key: g,
     label: g,
     type: 'group' as const,
-    children: PAGES.filter((p) => p.group === g).map((p) => ({ key: p.key, label: p.label })),
+    children: CONSOLE_PAGES.filter((p) => p.group === g).map((p) => ({ key: p.key, label: p.label })),
   }));
 
   /** 保存配置并回读：成功后 reload 从服务端取回最新值 */
@@ -171,7 +171,7 @@ export function ConsolePage() {
         page={page}
         rows={rows}
         loading={loading}
-        renderActions={(page.columns ?? []).includes('操作') || page.mode === 'users' ? (row) => <RowActions page={page} row={row} reload={reload} /> : undefined}
+        renderActions={(page.columns ?? []).some((c) => c.key === 'actions') ? (row) => <RowActions page={page} row={row} reload={reload} /> : undefined}
       />
     );
   };

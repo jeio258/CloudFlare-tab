@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { get as apiGet } from '../api/client';
 import type { CSSProperties } from 'react';
 import type { WallpaperSettings } from '../model/types';
+import { iconOf, titleOf } from '../layout/cards/cardLink';
 
 /* 分享页只读渲染：不读写主应用 store，避免影响其它页面状态。 */
 
@@ -70,14 +71,6 @@ function readShareCode(): string {
   } catch {
     return last;
   }
-}
-
-function titleOf(card: ShareCard): string {
-  return (card.label ?? '').trim();
-}
-
-function iconOf(card: ShareCard): string {
-  return (card.icon ?? '').trim() || '/logo.svg';
 }
 
 function wallpaperOf(wallpaper?: Partial<WallpaperSettings>): { background: string; brightness: number } {

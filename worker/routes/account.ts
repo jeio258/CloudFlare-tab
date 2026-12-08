@@ -10,8 +10,7 @@ import { normalizeEmail } from '../../src/shared/rules';
 const CODE_TTL = 10 * 60 * 1000; // 验证码 10 分钟有效
 const COOLDOWN = 60_000;
 
-// UserRow 结构不含 password，但 currentUser 用 select * 读取，运行时存在该字段
-type UserRowWithPassword = UserRow & { password: string };
+// UserRow 结构不含 password；需要密码哈希的接口单独按主键读取（不在登录态里 populate）
 
 function sixDigitCode() {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
@@ -98,7 +97,9 @@ export const changePassword = (ctx: Ctx) =>
     if (!oldPassword) return fail(400, '请输入原密码');
     const pwErr = passwordError(newPassword);
     if (pwErr) return fail(400, pwErr);
-    if (!(await verifyPassword(oldPassword, (u as UserRowWithPassword).password, ctx.env))) return fail(400, '原密码错误');
+    // 密码哈希不随登录态返回：需要时单独按主键读取
+    const row = await ctx.env.DB.prepare('select password from users where id = ?').bind(u.id).first<{ password: string }>();
+    if (!row || !(await verifyPassword(oldPassword, row.password, ctx.env))) return fail(400, '原密码错误');
 
     await ctx.env.DB.prepare('update users set password = ? where id = ?')
       .bind(await hashPassword(newPassword, ctx.env), u.id).run();

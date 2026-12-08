@@ -1,4 +1,6 @@
 /** 抓取站点标题/描述（服务端）：多 UA 重试 + 反爬页识别，取不到标题就留空 */
+import { faviconFallbackUrl } from '../../src/shared/icons';
+
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const TIMEOUT_MS = 4000;
@@ -22,9 +24,6 @@ const metaContent = (html: string, patterns: RegExp[]) => {
 };
 
 interface Info { title: string; description: string; icon: string; blocked: boolean }
-
-/** 备用图标源：站点自带图标不可用时使用 */
-export const iconFallback = (site: string) => `https://faviconsnap.com/api/favicon?url=${encodeURIComponent(site)}`;
 
 /** 校验图标地址真的是一张图（部分站点对 /favicon.ico 返回 404 页或 HTML） */
 async function usableIcon(url: string): Promise<boolean> {
@@ -94,7 +93,7 @@ export async function websiteInfo(raw: string) {
   try { own = info?.icon ? new URL(info.icon, u).toString() : ''; } catch { own = ''; }
   if (!own) own = `${u.origin}/favicon.ico`;
   // 并行校验：站点自带图标优先，同时请求备用源；自带不可用则用备用源
-  const snap = iconFallback(u.origin);
+  const snap = faviconFallbackUrl(u.origin);
   const [ownOk, snapOk] = await Promise.all([usableIcon(own), usableIcon(snap)]);
   const icon = ownOk ? own : snapOk ? snap : own;
 

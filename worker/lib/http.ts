@@ -10,7 +10,8 @@ export interface Env {
 export const enc = new TextEncoder();
 export const uid = () => crypto.randomUUID();
 
-export const json = (status: number, body: unknown) =>
+/** 响应封装：只有 ok/fail 两个出口，不向外暴露裸 json */
+const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store' },

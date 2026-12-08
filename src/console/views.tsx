@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button, Input, InputNumber, Modal, Popconfirm, Select, Table, Tag } from 'antd';
 import type { ConsolePage } from './menus';
-import { fieldOf, formFieldsOf, isReviewPage, labelOf, statusOf } from './meta';
+import { formFieldsOf, isReviewPage, statusOf } from './meta';
+import { columnLabel } from '../shared/tables';
 import { post } from '../api/client';
 import { toast } from '../ui/toast';
 import { API } from './api';
@@ -185,7 +186,7 @@ export function CrudToolbar({ page, draft, onDraft, onAdd }: {
       {fields.map((f) => (
         <Input
           key={f}
-          placeholder={labelOf(f)}
+          placeholder={columnLabel(page.table, f)}
           style={{ width: 180 }}
           value={String(draft[f] ?? '')}
           onChange={(e) => onDraft({ ...draft, [f]: e.target.value })}
@@ -227,8 +228,8 @@ export function BackupView({ onExport }: { onExport: () => void }) {
   );
 }
 
-/** 这些列按时间格式化展示 */
-const DATE_COLUMNS = new Set(['注册时间', '创建时间', '更新时间', '提交时间']);
+/** 时间列：key 即行字段名（registerTime 来自 userInfo，其余为表内 ISO 字符串） */
+const DATE_KEYS = new Set(['registerTime', 'created_at', 'updated_at', 'submitted_at']);
 
 export function DataTable({ page, rows, loading, renderActions }: {
   page: ConsolePage;
@@ -237,36 +238,32 @@ export function DataTable({ page, rows, loading, renderActions }: {
   renderActions?: (row: Row) => React.ReactNode;
 }) {
   const review = isReviewPage(page.key);
-  // 用户管理的原始列名未包含“操作”，但编辑资料/角色/禁用/删除需要单独一列承载
-  const base = page.columns ?? [];
-  const titles = page.mode === 'users' && !base.includes('操作') ? [...base, '操作'] : base;
-  const columns = titles.map((c) => ({
-    title: c,
-    key: c,
+  const columns = (page.columns ?? []).map((col) => ({
+    title: col.label,
+    key: col.key,
     render: (_: unknown, r: Row) => {
-      if (c === '操作') return renderActions?.(r) ?? null;
-      if (c === '用户类型') return <Tag color={Number(r.userType) === 1 ? 'gold' : 'default'}>{Number(r.userType) === 1 ? '管理员' : '普通'}</Tag>;
-      if (c === '状态') {
+      if (col.key === 'actions') return renderActions?.(r) ?? null;
+      if (col.key === 'userType') return <Tag color={Number(r.userType) === 1 ? 'gold' : 'default'}>{Number(r.userType) === 1 ? '管理员' : '普通'}</Tag>;
+      if (col.key === 'status' || col.key === 'enabled') {
         const v = statusOf(r);
         const text = v === 1 ? (review ? '已通过' : '启用') : v === 2 ? '已驳回' : (review ? '待审核' : '停用');
         const color = v === 1 ? 'green' : v === 2 ? 'red' : 'default';
         return <Tag color={color}>{text}</Tag>;
       }
-      if (c === '预览') {
+      if (col.key === 'preview') {
         const u = String(r.url ?? '');
         return u.startsWith('http')
           ? <img src={u} alt="" style={{ height: 32, width: 48, objectFit: 'cover', borderRadius: 4 }} />
           : '—';
       }
-      if (c === '性别') {
+      if (col.key === 'sex') {
         const sex = Number(r.sex ?? 0);
         return ['保密', '男', '女'][sex] ?? '保密';
       }
-      const f = fieldOf(c);
-      const v = f ? r[f] : undefined;
+      const v = r[col.key];
       if (v === undefined || v === null || v === '') return '—';
       // 时间列统一显示成本地时间，避免直接暴露 ISO 字符串
-      if (DATE_COLUMNS.has(c)) {
+      if (DATE_KEYS.has(col.key)) {
         const at = new Date(String(v));
         return Number.isNaN(at.getTime()) ? String(v) : at.toLocaleString('zh-CN', { hour12: false });
       }

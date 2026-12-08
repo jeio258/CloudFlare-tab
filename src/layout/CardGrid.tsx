@@ -64,6 +64,12 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const dragRef = useRef<{ id: string; startX: number; startY: number; ox: number; oy: number } | null>(null);
   // 拖拽中的坐标只存本地，松手时一次性落库（每帧写 store 会触发 persist + 压快照）
   const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
+  /** 与 dragPos 同步的最新坐标：pointercancel / 丢 pointerup 时也能落库，不依赖渲染时机 */
+  const dragPosRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const setDrag = (v: { id: string; x: number; y: number } | null) => {
+    dragPosRef.current = v;
+    setDragPos(v);
+  };
   const movedRef = useRef(false);
   const longPressRef = useRef(0);
   const openedRef = useRef<Record<string, Window | null>>({});
@@ -107,7 +113,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   useEffect(() => {
     if (!gridRef.current || layout.dragInView === false || freeMode) return;
     const inst = Sortable.create(gridRef.current, {
-      animation: 160, draggable: '.card:not(.add)', ghostClass: 'dragging',
+      animation: 160, draggable: '.card:not(.add):not(.placeholder)', ghostClass: 'dragging',
       onEnd: (evt) => {
         if (evt.oldIndex == null || evt.newIndex == null) return;
         moveCard(evt.oldIndex, evt.newIndex);
@@ -216,8 +222,9 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
 
   /** 拖拽收尾：一次性落库 → 清理本地拖拽态 → 延后复位 movedRef（保证这次 click 仍被抑制） */
   const endDrag = () => {
-    if (dragPos) updateCards([dragPos.id], { x: dragPos.x, y: dragPos.y });
-    setDragPos(null);
+    const pos = dragPosRef.current;
+    if (pos) updateCards([pos.id], { x: pos.x, y: pos.y });
+    setDrag(null);
     dragRef.current = null;
     if (longPressRef.current) { window.clearTimeout(longPressRef.current); longPressRef.current = 0; }
     if (movedRef.current) window.setTimeout(() => { movedRef.current = false; }, 0);
@@ -416,7 +423,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
           }
           const nx = dragSet.free ? d.ox + dx : Math.round((d.ox + dx) / Math.max(1, dragSet.stepX)) * Math.max(1, dragSet.stepX);
           const ny = dragSet.free ? d.oy + dy : Math.round((d.oy + dy) / Math.max(1, dragSet.stepY)) * Math.max(1, dragSet.stepY);
-          setDragPos({ id: d.id, x: Math.max(0, nx), y: Math.max(0, ny) });
+          setDrag({ id: d.id, x: Math.max(0, nx), y: Math.max(0, ny) });
         }}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -451,12 +458,23 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
             layout.linkFullBg && !isFolder ? 'full-bg' : '',
           ].filter(Boolean).join(' ');
 
-          const cardNode = (
+          return (
             <a
+              key={c.id}
               className={cardClass}
+              // 卡片必须是 .cards 的直接子节点：Sortable 只按容器子节点匹配 draggable
+              title={more.tooltip ? tipOf(c) : undefined}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setCtxMenu({ x: e.clientX, y: e.clientY, items: menu(c) });
+              }}
               href={isFolder ? undefined : hrefOf(c, openSet.network) || undefined}
               target={isFolder ? undefined : targetOf(c, openSet.target)}
               rel="noopener noreferrer"
+              // 网格模式：Sortable 走浏览器原生拖放，卡片必须可拖；
+              // 自由拖拽：原生拖放会抢走指针并触发 pointercancel，必须禁用
+              draggable={!freeMode}
+              onDragStart={(e) => { if (freeMode) e.preventDefault(); }}
               onClick={(e) => onCardClick(c, e)}
               onPointerDown={(e) => {
                 // 长按进多选仅用于触屏：鼠标左键/右键都不应触发（右键要保持菜单常开）
@@ -477,6 +495,8 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
               }}
               style={{
                 gridColumn: freeMode ? undefined : (c.showType === 'icon' ? 'span 1' : `span ${Math.max(1, c.w)}`),
+                // 自由拖拽时阻止浏览器把拖动当滚动（触屏上会直接 pointercancel）
+                touchAction: freeMode ? 'none' : undefined,
                 position: freeMode ? 'absolute' : undefined,
                 left: freeMode ? `${p.x}px` : undefined,
                 top: freeMode ? `${p.y}px` : undefined,
@@ -517,20 +537,6 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
               )}
               {isFolder && <span className="folder-badge">{c.children?.length ?? 0}</span>}
             </a>
-          );
-
-          return (
-            <div
-              key={c.id}
-              style={{ display: 'contents' }}
-              title={more.tooltip ? tipOf(c) : undefined}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setCtxMenu({ x: e.clientX, y: e.clientY, items: menu(c) });
-              }}
-            >
-              {cardNode}
-            </div>
           );
         })}
         {layout.showAddButton && (
