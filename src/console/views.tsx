@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Button, Input, InputNumber, Modal, Popconfirm, Select, Table, Tag } from 'antd';
 import type { ConsolePage } from './menus';
 import { formFieldsOf, isReviewPage, statusOf } from './meta';
@@ -10,17 +10,22 @@ import { API } from './api';
 type Row = Record<string, unknown>;
 type Cfg = Record<string, unknown>;
 
+/** 控制台统一面板/工具栏样式：避免各页面各写一份内联样式 */
+export const panelStyle: CSSProperties = { background: '#fff', border: '1px solid #e7eaf1', borderRadius: 12, padding: 14 };
+export const toolbarStyle: CSSProperties = { background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8 };
+const statCardStyle: CSSProperties = { ...panelStyle, padding: '12px 14px' };
+
 export function DashboardView({ stats }: { stats: Record<string, number> | null }) {
   const cells: Array<[string, string]> = [
     ['用户总数', 'total_users'], ['今日新增', 'new_users_today'],
     ['分享数', 'total_user_shares'],
   ];
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
       {cells.map(([label, key]) => (
-        <div key={key} style={{ background: '#fff', borderRadius: 8, padding: 20 }}>
-          <div style={{ color: 'rgba(0,0,0,.45)', fontSize: 13 }}>{label}</div>
-          <div style={{ fontSize: 28, fontWeight: 600, marginTop: 8 }}>{stats ? Number(stats[key] ?? 0) : '—'}</div>
+        <div key={key} style={statCardStyle}>
+          <div style={{ color: 'rgba(28,36,52,.55)', fontSize: 11.5 }}>{label}</div>
+          <div style={{ fontSize: 23, fontWeight: 700, letterSpacing: '-.02em', marginTop: 5 }}>{stats ? Number(stats[key] ?? 0) : '—'}</div>
         </div>
       ))}
     </div>
@@ -34,7 +39,7 @@ export function SettingsForm({ page, cfg, onChange, onSave }: {
   onSave: () => void;
 }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       {(page.form ?? []).map((f) => (
         <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '10px 0', borderBottom: '1px solid #fafafa' }}>
           <span style={{ width: 220, color: 'rgba(0,0,0,.72)', fontSize: 13, lineHeight: '32px' }}>{f}</span>
@@ -59,7 +64,7 @@ export function PagesView({ cfg, onChange, onSave }: { cfg: Cfg; onChange: (next
   const remove = (index: number) => onChange({ ...cfg, pages: pages.filter((_, i) => i !== index) });
 
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       <div style={{ color: 'rgba(0,0,0,.45)', fontSize: 13, marginBottom: 12 }}>
         保存后可通过 <code>/p/页面路径</code> 访问；路径只允许字母、数字、下划线和短横线
       </div>
@@ -86,7 +91,7 @@ export function PagesView({ cfg, onChange, onSave }: { cfg: Cfg; onChange: (next
 export function FeaturesView({ cfg, onChange, onSave }: { cfg: Cfg; onChange: (next: Cfg) => void; onSave: () => void }) {
   const register = String(cfg['用户注册服务'] ?? '开启') === '关闭' ? '关闭' : '开启';
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
         <span style={{ width: 220, fontSize: 13, color: 'rgba(0,0,0,.72)' }}>用户注册服务</span>
         <Select style={{ width: 160 }} value={register} onChange={(v) => onChange({ ...cfg, 用户注册服务: v })}
@@ -108,7 +113,7 @@ export function LinksView({ cfg, onChange, onSave }: { cfg: Cfg; onChange: (next
   const remove = (index: number) => onChange({ ...cfg, links: links.filter((_, i) => i !== index) });
 
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       <div style={{ color: 'rgba(0,0,0,.45)', fontSize: 13, marginBottom: 12 }}>保存后前台页脚展示，按排序值从小到大排列</div>
       {links.map((l, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -145,7 +150,7 @@ export function MailView({ cfg, onChange, onSave, onDelete }: {
   };
 
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       <div style={{ color: 'rgba(0,0,0,.45)', fontSize: 13, marginBottom: 12 }}>支持 Resend / MailChannels，保存后注册验证码与找回密码将使用该配置</div>
       {['供应商', 'API Key', '发件人'].map((f) => (
         <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid #fafafa' }}>
@@ -182,7 +187,7 @@ export function CrudToolbar({ page, draft, onDraft, onAdd }: {
   const canAdd = fields.length > 0 && Boolean(page.addLabel);
   if (!canAdd) return null;
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div style={{ ...panelStyle, marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {fields.map((f) => (
         <Input
           key={f}
@@ -199,7 +204,7 @@ export function CrudToolbar({ page, draft, onDraft, onAdd }: {
 
 export function BackupView({ onExport }: { onExport: () => void }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16 }}>
+    <div style={panelStyle}>
       <Button type="primary" onClick={onExport}>导出全站备份</Button>
       <div style={{ marginTop: 16 }}>
         <input
@@ -271,9 +276,9 @@ export function DataTable({ page, rows, loading, renderActions }: {
     },
   }));
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 8 }}>
+    <div style={{ ...panelStyle, padding: 6 }}>
       <Table
-        size="middle"
+        size="small"
         rowKey={(r) => String(r.id ?? r.user_id ?? r.userId ?? Math.random())}
         loading={loading}
         dataSource={rows}

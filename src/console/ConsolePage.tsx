@@ -7,7 +7,7 @@ import { useConsoleData } from './useConsoleData';
 import { RowActions } from './RowActions';
 import { FieldModal, type ModalField } from './forms';
 import {
-  BackupView, CrudToolbar, DashboardView, DataTable, FeaturesView, LinksView, MailView, PagesView, SettingsForm,
+  BackupView, CrudToolbar, DashboardView, DataTable, FeaturesView, LinksView, MailView, PagesView, SettingsForm, toolbarStyle,
 } from './views';
 import { get as apiGet, post } from '../api/client';
 import { toast } from '../ui/toast';
@@ -70,13 +70,13 @@ export function ConsolePage() {
       return (
         <>
           {isReviewPage(page.key) ? (
-            <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ ...toolbarStyle, alignItems: 'center', gap: 12 }}>
               <span style={{ color: 'rgba(0,0,0,.65)', fontSize: 13 }}>审核状态</span>
               <Segmented options={REVIEW_STATUS_OPTIONS} value={reviewStatus} onChange={(v) => setReviewStatus(String(v))} />
             </div>
           ) : null}
           {page.filters?.length ? (
-            <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8 }}>
+            <div style={toolbarStyle}>
               <Input placeholder={page.filters.join(' / ')} value={keyword} onChange={(e) => setKeyword(e.target.value)} allowClear style={{ width: 280 }} />
               <Button type="primary" onClick={reload}>查询</Button>
               <Button onClick={() => setKeyword('')}>重置</Button>
@@ -96,7 +96,7 @@ export function ConsolePage() {
     }
     if (page.mode === 'users') {
       return (
-        <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8 }}>
+        <div style={toolbarStyle}>
           <Input placeholder="用户名 / 邮箱 / 手机号" value={keyword} onChange={(e) => setKeyword(e.target.value)} allowClear style={{ width: 260 }} />
           <Button type="primary" onClick={reload}>查询</Button>
           <Button onClick={() => setKeyword('')}>重置</Button>
@@ -110,7 +110,7 @@ export function ConsolePage() {
     }
     if (page.mode === 'defaultData') {
       return (
-        <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8 }}>
+        <div style={toolbarStyle}>
           <Button loading={pending === 'save-default'} disabled={busy}
             onClick={() => void run('save-default', () => post(API.defaultData, { action: 'save', data: { groups: useApp.getState().groups, settings: useApp.getState().settings } }).then((r) => { toast[r.code === 200 ? 'success' : 'error'](r.code === 200 ? '已保存为默认主页' : r.msg ?? '失败'); reload(); }))}>
             把当前主页保存为默认
@@ -177,22 +177,22 @@ export function ConsolePage() {
   };
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f5f5f5' }}>
-      <Sider width={216} theme="light" style={{ borderRight: '1px solid #f0f0f0' }}>
-        <div style={{ height: 56, display: 'flex', alignItems: 'center', padding: '0 16px', fontWeight: 600 }}>管理后台</div>
+    <Layout style={{ minHeight: '100vh', background: '#f4f6fb' }}>
+      <Sider width={188} theme="light" style={{ borderRight: '1px solid #e7eaf1' }}>
+        <div style={{ height: 46, display: 'flex', alignItems: 'center', padding: '0 14px', fontWeight: 700, fontSize: 13 }}>管理后台</div>
         <Menu mode="inline" selectedKeys={[active]} items={menuItems}
           onClick={(e) => { setActive(e.key); setKeyword(''); setReviewStatus(''); setDraft({}); }}
           style={{ borderInlineEnd: 0 }} />
       </Sider>
       <Layout>
-        <Header style={{ background: '#fff', padding: '0 20px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
+        <Header style={{ background: '#fff', padding: '0 16px', height: 46, lineHeight: '46px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #e7eaf1' }}>
           <Typography.Text strong>{page.label}</Typography.Text>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
             <Button size="small" onClick={reload}>刷新</Button>
             <Button size="small" onClick={() => (location.href = '/')}>返回主页</Button>
           </div>
         </Header>
-        <Content style={{ padding: 20 }}>
+        <Content style={{ padding: '14px 18px', maxWidth: 1040, width: '100%', margin: '0 auto' }}>
           {renderToolbar()}
           {renderBody()}
         </Content>
@@ -205,7 +205,7 @@ function NoticeCreate({ onCreated }: { onCreated: () => void }) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   return (
-    <div style={{ background: '#fff', borderRadius: 8, padding: 16, marginBottom: 16, display: 'flex', gap: 8 }}>
+    <div style={toolbarStyle}>
       <Input placeholder="公告标题" value={title} onChange={(e) => setTitle(e.target.value)} style={{ width: 220 }} />
       <Input placeholder="公告内容" value={content} onChange={(e) => setContent(e.target.value)} style={{ width: 320 }} />
       <Button type="primary" onClick={() => post(API.notice, { action: 'add', title, content }).then((r) => {

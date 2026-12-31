@@ -36,22 +36,19 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
     };
   }, [onClose]);
 
-  const style: React.CSSProperties = {
-    position: 'fixed',
-    left: Math.min(x, window.innerWidth - 200),
-    top: Math.min(y, window.innerHeight - 40),
-    zIndex: 1000,
-  };
+  const left = Math.min(x, window.innerWidth - 200);
+  const top = Math.min(y, window.innerHeight - 40);
 
   return (
-    <div ref={ref} style={style}>
-      <div style={{ background: 'var(--panel-bg)', color: 'var(--panel-fg)', borderRadius: 8, boxShadow: '0 6px 24px rgb(0 0 0 / 16%)', padding: 4, minWidth: 160 }}>
+    <div ref={ref} style={{ position: 'fixed', left, top, zIndex: 1000 }}>
+      <div className="ui-menu">
         {items.map((it) =>
           it.type === 'divider' ? (
-            <div key={it.key} style={{ height: 1, background: 'rgba(0,0,0,.06)', margin: '4px 2px' }} />
+            <div key={it.key} className="ui-menu-sep" />
           ) : (
             <div
               key={it.key}
+              className={`ui-menu-item${it.danger ? ' danger' : ''}`}
               onClick={() => {
                 if (it.children?.length) return;
                 it.onClick?.();
@@ -63,28 +60,21 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
                   setSub({ items: it.children, top: r.top });
                 } else setSub(null);
               }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 6,
-                fontSize: 13, cursor: 'pointer', color: it.danger ? '#ff4d4f' : 'rgba(0,0,0,.8)', whiteSpace: 'nowrap',
-              }}
-              onMouseOver={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(0,0,0,.04)'; }}
-              onMouseOut={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
             >
               <span>{it.label}</span>
-              {it.children?.length ? <span style={{ marginLeft: 'auto', opacity: 0.4 }}>›</span> : null}
+              {it.children?.length ? <span className="ui-menu-arrow">›</span> : null}
             </div>
           )
         )}
       </div>
       {sub && (
-        <div style={{ position: 'fixed', left: style.left as number + 160, top: Math.min(sub.top, window.innerHeight - 40), zIndex: 1001 }}>
-          <div style={{ background: 'var(--panel-bg)', color: 'var(--panel-fg)', borderRadius: 8, boxShadow: '0 6px 24px rgb(0 0 0 / 16%)', padding: 4, minWidth: 130 }}>
+        <div className="ui-submenu" style={{ left: left + 168, top: Math.min(sub.top, window.innerHeight - 40) }}>
+          <div className="ui-menu">
             {sub.items.map((it) => (
-              <div key={it.key}
+              <div
+                key={it.key}
+                className="ui-menu-item"
                 onClick={() => { it.onClick?.(); onClose(); }}
-                style={{ padding: '7px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', color: 'rgba(0,0,0,.8)', whiteSpace: 'nowrap' }}
-                onMouseOver={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(0,0,0,.04)'; }}
-                onMouseOut={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >{it.label}</div>
             ))}
           </div>

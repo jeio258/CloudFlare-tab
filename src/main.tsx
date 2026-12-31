@@ -15,34 +15,15 @@ const isConsole = location.pathname.startsWith(CONSOLE_PATH);
 const isShare = location.pathname.startsWith(SHARE_PREFIX);
 const customSlug = location.pathname.startsWith(PAGE_PREFIX) ? decodeURIComponent(location.pathname.slice(PAGE_PREFIX.length)) : '';
 
-/** 控制台/分享页才需要 antd 的 ConfigProvider（中文语言包） */
-const WithAntd = lazy(async () => {
-  const [{ ConfigProvider }, zhCN] = await Promise.all([import('antd'), import('antd/locale/zh_CN')]);
-  return {
-    default: ({ children }: { children: React.ReactNode }) => (
-      <ConfigProvider
-        locale={zhCN.default}
-        theme={{
-          token: {
-            colorPrimary: '#0958d9',
-            colorWarning: '#ad6800',
-            colorSuccess: '#237804',
-            colorError: '#cf1322',
-          },
-        }}
-      >
-        {children}
-      </ConfigProvider>
-    ),
-  };
-});
+// antd 主题提供者按需加载（仅控制台/设置等 antd 面板会引入 antd 包）
+const AntdTheme = lazy(() => import('./ui/antdTheme').then((m) => ({ default: m.AntdTheme })));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
     <Suspense fallback={null}>
       {isConsole ? (
-        <WithAntd><ConsolePage /></WithAntd>
+        <AntdTheme><ConsolePage /></AntdTheme>
       ) : isShare ? (
         <SharePage />
       ) : customSlug ? (
