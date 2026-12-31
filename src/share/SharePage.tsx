@@ -12,11 +12,6 @@ interface ShareCard {
   description?: string;
   link?: string;
   icon?: string;
-  showType?: 'icon-h' | 'icon' | 'text';
-  w?: number;
-  h?: number;
-  backgroundColor?: string;
-  fontColor?: string;
 }
 
 interface ShareGroup {
@@ -48,17 +43,17 @@ type ShareState =
 
 const SHARE_CSS = `
 .share-page{position:relative;height:100%;overflow-y:auto;overflow-x:hidden}
-.share-page .share-stage{min-height:100%;height:auto;padding:72px 16px 96px}
-.share-home{position:fixed;left:22px;top:22px;z-index:30;display:inline-flex;align-items:center;gap:6px;
-  padding:6px 14px;border-radius:999px;font-size:13px;color:rgb(255 255 255 / 92%);text-decoration:none;
+.share-page .share-stage{min-height:100%;height:auto;padding:38px 16px 74px}
+.share-home{position:fixed;left:16px;top:16px;z-index:30;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;font-size:12px;color:rgb(255 255 255 / 92%);text-decoration:none;
   background:rgb(255 255 255 / 14%);backdrop-filter:blur(6px);transition:background .16s ease}
 .share-home:hover{background:rgb(255 255 255 / 26%)}
-.share-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
-  max-width:820px;text-shadow:0 2px 4px rgb(0 0 0 / 28%)}
-.share-head .share-title{font-size:28px;line-height:1.3;font-weight:700;word-break:break-word}
-.share-head .share-say{font-size:14px;line-height:20px;opacity:.9;white-space:pre-wrap;word-break:break-word}
-.share-head .share-desc{font-size:13px;line-height:20px;opacity:.7;white-space:pre-wrap;word-break:break-word}
-.share-status{margin-top:120px;font-size:15px;line-height:22px;color:rgb(255 255 255 / 88%);
+.share-head{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;margin-bottom:14px;
+  max-width:600px;text-shadow:0 2px 4px rgb(0 0 0 / 28%)}
+.share-head .share-title{font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.02em;word-break:break-word}
+.share-head .share-say{font-size:12.5px;line-height:19px;opacity:.9;white-space:pre-wrap;word-break:break-word}
+.share-head .share-desc{font-size:12px;line-height:18px;opacity:.7;white-space:pre-wrap;word-break:break-word}
+.share-status{margin-top:56px;font-size:13px;line-height:20px;color:rgb(255 255 255 / 88%);
   text-shadow:0 2px 4px rgb(0 0 0 / 28%);text-align:center}
 `;
 
@@ -125,9 +120,6 @@ function useShareData(): ShareState {
 
 function ShareCardItem({ card }: { card: ShareCard }) {
   const title = titleOf(card);
-  const showType = card.showType ?? 'icon-h';
-  const w = Math.max(1, card.w ?? 1);
-  const h = Math.max(1, card.h ?? 1);
   const open = () => {
     if (!card.link) return;
     window.open(card.link, '_blank', 'noopener,noreferrer');
@@ -143,31 +135,21 @@ function ShareCardItem({ card }: { card: ShareCard }) {
         e.preventDefault();
         open();
       }}
-      style={{
-        gridColumn: `span ${w}`,
-        height: `calc(var(--card-h) * ${h} + (var(--card-gap) * ${h - 1}))`,
-        background: card.backgroundColor || '#fff',
-        color: card.fontColor || '#000',
-      }}
     >
-      {showType !== 'text' && (
-        <img
-          className="icon"
-          src={iconOf(card)}
-          alt={title}
-          loading="lazy"
-          onError={(e) => {
-            const img = e.currentTarget;
-            if (!img.src.endsWith('/logo.svg')) img.src = '/logo.svg';
-          }}
-        />
-      )}
-      {showType !== 'icon' && (
-        <div className="meta">
-          <div className="title">{title}</div>
-          {card.description && <div className="desc">{card.description}</div>}
-        </div>
-      )}
+      <img
+        className="icon"
+        src={iconOf(card)}
+        alt={title}
+        loading="lazy"
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (!img.src.endsWith('/logo.svg')) img.src = '/logo.svg';
+        }}
+      />
+      <div className="meta">
+        <div className="title">{title}</div>
+        {card.description && <div className="desc">{card.description}</div>}
+      </div>
     </a>
   );
 }

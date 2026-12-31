@@ -1,6 +1,7 @@
 export type CardType = 'link' | 'folder' | 'widget';
-export type ShowType = 'icon-h' | 'icon' | 'text';
 export type OpenTarget = 'global' | 'newTab' | 'self' | 'popup';
+/** 链接卡片风格预设（布局/图标/链接行由预设统一决定） */
+export type CardStyle = 'style1' | 'style2' | 'style3';
 
 export interface CardItem {
   id: string;
@@ -9,15 +10,10 @@ export interface CardItem {
   description: string;
   link: string;
   icon: string;
-  /** 网格占位：w=横向跨列数（1 列 = 64px）, h=纵向跨行数 */
+  /** 旧网格占位字段：当前卡片尺寸由卡片风格决定（图文/竖排跨 2 列=180px，方标 1 列=84px，网格列宽 84px） */
   w: number;
   h: number;
-  showType: ShowType;
-  backgroundColor?: string;
-  fontColor?: string;
   openTarget: OpenTarget;
-  /** 图标内边距 0-4 */
-  iconPadding?: number;
   /** 自由拖拽模式下的坐标（px） */
   x?: number;
   y?: number;
@@ -27,7 +23,7 @@ export interface CardItem {
   network?: 'public' | 'private';
   /** 文件夹卡片的子卡片 */
   children?: CardItem[];
-  /** 小组件类型（type==='widget' 时使用），见 src/widgets/index.ts 的 WIDGET_META */
+  /** 小组件类型（type==='widget' 时使用），见 src/widgets/index.ts 的 WIDGETS */
   widget?: string;
 }
 
@@ -66,13 +62,10 @@ export interface SearchSettings {
   show: boolean;
   engine: string;
   placeholder: string;
-  alpha: number;
   radius: number;
   btnHeight: number;
   localSearch: boolean;
-  suggest: boolean;
   history: boolean;
-  openInNewTab: boolean;
   /** 附加搜索：一次向所有已配置引擎提交当前关键词 */
   multi: boolean;
 }
@@ -91,7 +84,6 @@ export interface WallpaperSettings {
 }
 
 export interface LayoutSettings {
-  cardHeight: number;
   cardRadius: number;
   cardGap: number;
   cardPadX: number;
@@ -102,7 +94,6 @@ export interface LayoutSettings {
   topGap: number;
   loopPaging: boolean;
   /* 主界面（全量项） */
-  detachAlign: boolean;
   scaleStrategy: 'shrink' | 'scale';
   scaleFollow: boolean;
   smallScreen: boolean;
@@ -111,15 +102,9 @@ export interface LayoutSettings {
   fgMode: 'auto' | 'light' | 'dark';
   nameScroll: boolean;
   nameSize: number;
-  cardBorder: boolean;
-  iconTrace: 'auto' | 'h' | 'v' | 'off';
-  cardBlur: boolean;
-  customIconFont: boolean;
-  folderIconSize: 'default' | 'large' | 'only2x4';
   folderAnim: boolean;
   startMode: 'standard' | 'simple';
   rememberGroup: boolean;
-  linkFullBg: boolean;
   centerWhenFew: boolean;
   wheelPaging: boolean;
   touchPaging: boolean;
@@ -130,14 +115,14 @@ export interface LayoutSettings {
   keepEmpty: boolean;
   clickFeedback: boolean;
   sortMode: 'swap' | 'insert';
-  pageEffect: 'slide' | 'flip' | 'none';
-  pageDir: 'vertical' | 'horizontal';
-  hoverEffect: 'shadow' | 'lift' | 'zoom' | 'none';
-  iconSize: number;
-  iconPadding: number;
-  /** 全局卡片背景色/字体色（十六进制），空则用默认白底黑字 */
-  cardBg: string;
-  cardFg: string;
+  /* 卡片风格预设（迁移自 iori-nav）：只作用于链接卡片的图文形态 */
+  cardStyle: CardStyle;
+  cardAnim: 'none' | 'radial' | 'slideUp' | 'fadeIn' | 'slideLeft' | 'slideRight' | 'convergeIn' | 'flipIn';
+  /** 卡片背景透明度 0-100（1-99 时启用毛玻璃） */
+  cardTransparency: number;
+  cardShowDesc: boolean;
+  cardDescSize: number;
+  cardShowLinkRow: boolean;
   /* 底部内容 */
   bottomContent: 'none' | 'html' | 'hitokoto';
   bottomHtml: string;
@@ -152,8 +137,6 @@ export interface DockSettings {
   background: boolean;
   /** 悬停放大动画 */
   magnify: boolean;
-  /** 隐藏原底部区域（底部内容） */
-  hideBottom: boolean;
 }
 
 export interface OpenSettings {
@@ -162,16 +145,12 @@ export interface OpenSettings {
   network: 'public' | 'private';
   showDesc: boolean;
   descScope: 'all' | 'share';
-  resultTarget: 'self' | 'blank';
   panel: 'modal' | 'drawer';
 }
 
 export interface SimpleSettings {
   offset: number;
-  dragArea: boolean;
   hideTop: boolean;
-  borderColor: boolean;
-  fontColor: boolean;
 }
 
 export interface DragSettings {
@@ -186,12 +165,8 @@ export interface DragSettings {
 }
 
 export interface MoreSettings {
-  fetchInfoSource: 'server' | 'local' | 'network';
+  fetchInfoSource: 'server' | 'local';
   progress: boolean;
-  avoidDuplicate: 'keep' | 'reuse';
-  defaultShow: ShowType;
-  defaultSize: string;
-  useDefault: boolean;
   tooltip: boolean;
   tooltipContent: 'title' | 'desc' | 'all';
   folderOpenAll: boolean;
@@ -199,18 +174,7 @@ export interface MoreSettings {
   moveTo: boolean;
   copyTo: boolean;
   switchTo: boolean;
-  placeholder: boolean;
   qrCode: boolean;
-  folderBg: number;
-  addBg: number;
-  bgFollow: boolean;
-}
-
-export interface BatchSettings {
-  showType: ShowType;
-  size: string;
-  showDesc: boolean;
-  iconGap: number;
 }
 
 export interface ResetSettings {
@@ -238,7 +202,6 @@ export interface Settings {
   simple: SimpleSettings;
   drag: DragSettings;
   more: MoreSettings;
-  batch: BatchSettings;
   reset: ResetSettings;
   share: ShareSettings;
 }

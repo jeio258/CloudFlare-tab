@@ -20,7 +20,7 @@ export function Engines() {
           <Button size="small" danger onClick={() => rm(e.key)}>删除</Button>
         </div>
       ))}
-      <Button style={{ marginTop: 12 }} onClick={() => add({ key: newId(), name: '新引擎', url: 'https://www.baidu.com/s?wd=', icon: '/baidu2.svg' })}>新增</Button>
+      <Button style={{ marginTop: 12 }} onClick={() => add({ key: newId(), name: '新引擎', url: 'https://www.baidu.com/s?wd=', icon: '/engines/baidu.svg' })}>新增</Button>
     </>
   );
 }

@@ -11,7 +11,7 @@ export const createCardId = newId;
 const HISTORY_LIMIT = 30;
 
 type Snapshot = Pick<AppData, 'groups' | 'activeGroup' | 'settings'>;
-export type AppState = AppData & {
+type AppState = AppData & {
   engines: Engine[];
   token: string;
   user: UserInfo | null;
@@ -28,7 +28,6 @@ interface Actions {
   refreshMe: () => Promise<void>;
   /* 卡片 */
   addCard: (card: Omit<CardItem, 'id'>) => void;
-  setAllShowType: (showType: CardItem['showType']) => void;
   /** 批量写入同一组字段，只压入一条撤销快照 */
   updateCards: (ids: string[], patch: Partial<CardItem>) => void;
   /** 自由拖拽启用/新增卡片时补齐初始坐标（初始化数据，不进入撤销历史） */
@@ -117,7 +116,14 @@ export const useApp = create<AppState & Actions>()(
       },
 
       /* ---------- 卡片 ---------- */
-      addCard: (card) => set((s) => apply(s, { groups: replaceCards(s, s.activeGroup, (cs) => [...cs, { ...card, id: newId() }]) })),
+      addCard: (card) => set((s) => {
+        const item = { ...card, id: newId() };
+        const target = s.groups.find((g) => g.id === s.activeGroup);
+        if (target) return apply(s, { groups: replaceCards(s, s.activeGroup, (cs) => [...cs, item]) });
+        // 没有任何分组时，由用户的添加入口自动建立第一个分组
+        const id = newId();
+        return apply(s, { groups: [...s.groups, { id, name: `分组 ${s.groups.length + 1}`, cards: [item] }], activeGroup: id });
+      }),
       updateCards: (ids, patch) => set((s) => apply(s, { groups: patchCards(s, new Set(ids), patch) })),
       initCardPositions: (positions) =>
         set((s) => ({
@@ -126,13 +132,6 @@ export const useApp = create<AppState & Actions>()(
             cards: g.cards.map((c) => (positions[c.id] ? { ...c, ...positions[c.id] } : c)),
           })),
         })),
-      setAllShowType: (showType) =>
-        set((s) =>
-          apply(s, {
-            groups: patchCards(s, new Set(s.groups.flatMap((g) => g.cards.map((c) => c.id))), { showType }),
-            settings: { ...s.settings, more: { ...s.settings.more, defaultShow: showType } },
-          })
-        ),
       removeCard: (id) =>
         set((s) => {
           const keepEmpty = s.settings.layout.keepEmpty;
@@ -187,13 +186,12 @@ export const useApp = create<AppState & Actions>()(
         }),
 
       /* ---------- 分组 ---------- */
-      addGroup: (name) => set((s) => apply(s, { groups: [...s.groups, { id: newId(), name, cards: [] }] })),
+      addGroup: (name) => set((s) => { const id = newId(); return apply(s, { groups: [...s.groups, { id, name, cards: [] }], activeGroup: id }); }),
       renameGroup: (id, name) => set((s) => apply(s, { groups: s.groups.map((g) => (g.id === id ? { ...g, name } : g)) })),
       removeGroup: (id) =>
         set((s) => {
           const groups = s.groups.filter((g) => g.id !== id);
-          if (!groups.length) return s;
-          return apply(s, { groups, activeGroup: s.activeGroup === id ? groups[0].id : s.activeGroup });
+          return apply(s, { groups, activeGroup: s.activeGroup === id ? (groups[0]?.id ?? '') : s.activeGroup });
         }),
       setActiveGroup: (id) => set({ activeGroup: id }),
 
@@ -222,7 +220,35 @@ export const useApp = create<AppState & Actions>()(
     }),
     {
       name: 'gotab2:data',
-      version: 3,
+      version: 4,
+      /** v4：紧凑版默认尺寸迁移——只有当旧的某个值仍等于旧默认值时，才切到新的紧凑默认值（不动用户自定义值） */
+      migrate: (persisted, version) => {
+        if (version >= 4) return persisted as AppState;
+        const p = (persisted ?? {}) as Partial<AppState>;
+        const s = p.settings;
+        if (!s) return persisted as AppState;
+        const bump = <T,>(v: T, oldV: T, newV: T): T => (v === oldV ? newV : v);
+        const settings: Settings = {
+          ...s,
+          clock: { ...s.clock, size: bump(s.clock.size, 56, 62) },
+          date: { ...s.date, size: bump(s.date.size, 16, 13) },
+          search: {
+            ...s.search,
+            radius: bump(s.search.radius, 12, 14),
+            btnHeight: bump(s.search.btnHeight, 40, 36),
+          },
+          layout: {
+            ...s.layout,
+            cardRadius: bump(s.layout.cardRadius, 18, 14),
+            cardGap: bump(s.layout.cardGap, 32, 24),
+            gridBottom: bump(s.layout.gridBottom, 144, 88),
+            topHeight: bump(s.layout.topHeight, 30, 22),
+            topGap: bump(s.layout.topGap, 32, 18),
+            nameSize: bump(s.layout.nameSize, 14, 13),
+          },
+        };
+        return { ...p, settings } as AppState;
+      },
       // 撤销历史只存在于内存：避免每次指针移动都把 30 份完整快照序列化进 localStorage
       partialize: (s) => ({
         groups: s.groups,
@@ -235,15 +261,14 @@ export const useApp = create<AppState & Actions>()(
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;
-        // 深合并：新增设置分区用默认值补齐，避免旧数据缺字段导致 undefined
-        const settings = Object.fromEntries(
-          (Object.keys(current.settings) as Array<keyof Settings>).map((k) => [k, { ...current.settings[k], ...(p.settings?.[k] ?? {}) }])
-        ) as unknown as Settings;
+        // 用 normalizeAppData 做深合并：新设置分区补默认值，同时丢弃已删除的旧字段（如每卡 backgroundColor/fontColor）
+        const data = normalizeAppData({ groups: p.groups, activeGroup: p.activeGroup, settings: p.settings });
         return {
           ...current,
           ...p,
-          settings,
-          groups: p.groups?.length ? p.groups : current.groups,
+          settings: data.settings,
+          groups: p.groups?.length ? data.groups : current.groups,
+          activeGroup: p.groups?.length ? data.activeGroup : current.activeGroup,
           engines: p.engines?.length ? normalizeEngines(p.engines) : current.engines,
           history: [],
         };

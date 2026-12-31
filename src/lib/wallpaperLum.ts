@@ -1,12 +1,6 @@
 /** 壁纸亮度估算：返回 0（纯黑）~1（纯白），用于决定壁纸上的文字颜色 */
+import { hexToRgb } from './color';
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-
-const parseHex = (hex: string): [number, number, number] | null => {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(hex.trim());
-  if (!m) return null;
-  const h = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1].slice(0, 6);
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-};
 
 /** 从 CSS 颜色/gradient 字符串里取出第一个颜色 */
 const firstColor = (css: string): string | null => {
@@ -22,7 +16,7 @@ const fromCss = (css: string): number | null => {
   const c = firstColor(css);
   if (!c) return null;
   if (c.startsWith('#')) {
-    const rgb = parseHex(c);
+    const rgb = hexToRgb(c);
     return rgb ? lumOf(...rgb) : null;
   }
   const m = c.match(/([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);

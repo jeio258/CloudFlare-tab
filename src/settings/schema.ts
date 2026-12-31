@@ -1,5 +1,4 @@
 import type { Settings } from '../model/types';
-import { SHOW_TYPE_OPTIONS, SIZE_OPTIONS } from '../model/constants';
 
 type Sec = keyof Settings;
 type Opt = { value: string; label: string };
@@ -12,9 +11,9 @@ export type Item =
   | { t: 'input'; sec: Sec; field: string; label: string; hint?: string }
   | { t: 'custom'; kind: CustomKind; label: string };
 
-export type CustomKind = 'engines' | 'groups' | 'migrate' | 'share' | 'version' | 'batchApply' | 'reset' | 'wallpapers';
+export type CustomKind = 'engines' | 'groups' | 'migrate' | 'share' | 'version' | 'reset' | 'wallpapers' | 'cardStyles';
 
-export interface Section { key: string; label: string; groups: { title?: string; items: Item[] }[] }
+interface Section { key: string; label: string; groups: { title?: string; items: Item[] }[] }
 
 /** 分区键 → 该分区允许的设置字段（写错字段名会在编译期报错） */
 type FieldOf<S extends Sec> = Extract<keyof Settings[S], string>;
@@ -32,8 +31,6 @@ export const SECTIONS: Section[] = [
     key: 'main', label: '主界面',
     groups: [
       { title: '网格与卡片', items: [
-        sw('layout', 'detachAlign', '联动分离', '时钟与搜索框可分别对齐'),
-        num('layout', 'cardHeight', '卡片宽高', 40, 200),
         num('layout', 'cardRadius', '圆角', 0, 40),
         num('layout', 'cardGap', '间距', 0, 80),
         num('layout', 'cardPadX', '横向内间距', 0, 200),
@@ -45,22 +42,25 @@ export const SECTIONS: Section[] = [
         sw('layout', 'showAddButton', '添加卡片按钮显示'),
       ]},
       { title: '卡片样式', items: [
+        { t: 'custom', kind: 'cardStyles', label: '卡片风格' },
+        sel('layout', 'cardAnim', '卡片入场动画', [
+          { value: 'none', label: '关闭' },
+          { value: 'radial', label: '放射' },
+          { value: 'slideUp', label: '上滑' },
+          { value: 'fadeIn', label: '淡入' },
+          { value: 'slideLeft', label: '左滑' },
+          { value: 'slideRight', label: '右滑' },
+          { value: 'convergeIn', label: '聚拢' },
+          { value: 'flipIn', label: '翻转' },
+        ]),
+        num('layout', 'cardTransparency', '卡片透明度', 0, 100, '%', '0=纯白底，100=全透明，1-99=半透明+毛玻璃'),
+        sw('layout', 'cardShowDesc', '显示卡片描述'),
+        num('layout', 'cardDescSize', '卡片描述字号', 10, 18, 'px'),
+        sw('layout', 'cardShowLinkRow', '显示链接行', '卡片底部显示网址与复制按钮'),
         sw('layout', 'showCardName', '卡片名称显示'),
         sw('layout', 'nameShadow', '卡片名称阴影'),
         sw('layout', 'nameScroll', '名称字幕滚动', '高资源消耗'),
-        num('layout', 'nameSize', '卡片名称大小', 10, 28),
-        num('layout', 'iconSize', '图标大小', 16, 72),
-        num('layout', 'iconPadding', '图标内边距（0-4）', 0, 4, ''),
-        { t: 'input', sec: 'layout', field: 'cardBg', label: '卡片背景色', hint: '留空为默认白底；十六进制如 #ffffff' },
-        { t: 'input', sec: 'layout', field: 'cardFg', label: '卡片字体色', hint: '留空为默认黑字；十六进制如 #000000' },
-        sw('layout', 'cardBorder', '卡片边框'),
-        sel('layout', 'iconTrace', '图标印迹', [{ value: 'auto', label: '自动' }, { value: 'h', label: '横版' }, { value: 'v', label: '竖版' }, { value: 'off', label: '禁用' }]),
-        sw('layout', 'cardBlur', '高斯模糊', '更多性能消耗'),
-        sw('layout', 'customIconFont', '文字图标自定义字号'),
-        sel('layout', 'folderIconSize', '文件夹图标大小', [{ value: 'default', label: '默认' }, { value: 'large', label: '大' }, { value: 'only2x4', label: '仅 2×4 变大' }]),
         sw('layout', 'folderAnim', '文件夹展开动画'),
-        sw('layout', 'linkFullBg', '链接卡片全背景色'),
-        sel('layout', 'hoverEffect', '鼠标悬停效果', [{ value: 'shadow', label: '阴影' }, { value: 'lift', label: '跳起' }, { value: 'zoom', label: '放大' }, { value: 'none', label: '静态' }]),
         sw('layout', 'clickFeedback', '卡片点击反馈'),
       ]},
       { title: '交互', items: [
@@ -75,8 +75,6 @@ export const SECTIONS: Section[] = [
         sw('layout', 'clickOutsideExit', '点击卡片外部退出编辑'),
         sw('layout', 'keepEmpty', '卡片删除后替换为空白卡片'),
         sel('layout', 'sortMode', '排序方式', [{ value: 'swap', label: '常规' }, { value: 'insert', label: '位置交换' }]),
-        sel('layout', 'pageEffect', '翻页切换效果', [{ value: 'slide', label: '滑动' }, { value: 'flip', label: '翻转' }, { value: 'none', label: '关闭动画' }]),
-        sel('layout', 'pageDir', '翻页切换方向', [{ value: 'vertical', label: '竖向' }, { value: 'horizontal', label: '横向' }]),
       ]},
     ],
   },
@@ -120,15 +118,12 @@ export const SECTIONS: Section[] = [
       { title: '行为', items: [
         sw('search', 'show', '搜索栏'),
         sw('search', 'localSearch', '本地搜索'),
-        sw('search', 'suggest', '搜索联想词'),
         sw('search', 'history', '本地历史记录'),
         sw('search', 'multi', '附加搜索', '提交时同时向全部引擎搜索'),
-        sw('search', 'openInNewTab', '搜索结果新标签打开'),
       ]},
       { title: '外观', items: [
         num('search', 'radius', '搜索栏圆角', 0, 32),
         num('search', 'btnHeight', '搜索栏按钮高度', 24, 64),
-        sl('search', 'alpha', '初始透明度', 0.2, 1, 0.05),
         { t: 'input', sec: 'search', field: 'placeholder', label: '搜索栏提示词' },
       ]},
     ],
@@ -165,7 +160,6 @@ export const SECTIONS: Section[] = [
           { value: 'light', label: '白色文字' },
           { value: 'dark', label: '深色文字' },
         ], '面板与输入框始终为白底深字，不随壁纸变化'),
-        sw('layout', 'nameShadow', '名称阴影'),
       ]},
       { title: '底部内容', items: [
         sel('layout', 'bottomContent', '底部内容', [
@@ -184,9 +178,8 @@ export const SECTIONS: Section[] = [
         sel('open', 'target', '打开页', [{ value: 'self', label: '当前页' }, { value: 'blank', label: '新页面' }]),
         sel('open', 'embed', '内嵌弹窗', [{ value: 'popup', label: '弹窗' }, { value: 'fullscreen', label: '全屏' }, { value: 'mini', label: '迷你' }]),
         sel('open', 'network', '网络模式', [{ value: 'public', label: '公网优先' }, { value: 'private', label: '内网优先' }]),
-        sw('open', 'showDesc', '打开前弹窗展示描述'),
+        sw('open', 'showDesc', '打开前确认描述'),
         sel('open', 'descScope', '描述弹窗使用控制', [{ value: 'all', label: '全部使用' }, { value: 'share', label: '仅分享使用' }]),
-        sel('open', 'resultTarget', '搜索结果', [{ value: 'self', label: '当前页' }, { value: 'blank', label: '新页面' }]),
         sel('open', 'panel', '设置中心', [{ value: 'modal', label: '弹窗' }, { value: 'drawer', label: '抽屉' }]),
       ]},
     ],
@@ -196,10 +189,7 @@ export const SECTIONS: Section[] = [
     groups: [
       { items: [
         num('simple', 'offset', '动画纵向偏移', 0, 100, '%'),
-        sw('simple', 'dragArea', '自由拖拽区域显示'),
         sw('simple', 'hideTop', '移除顶部', '时间与搜索均禁用'),
-        sw('simple', 'borderColor', '更新边框颜色'),
-        sw('simple', 'fontColor', '更新字体颜色'),
       ]},
     ],
   },
@@ -228,7 +218,6 @@ export const SECTIONS: Section[] = [
         num('dock', 'gap', '卡片间距', 0, 40),
         num('dock', 'bottom', '底部距离', 0, 120),
         sw('dock', 'magnify', '悬停放大动画'),
-        sw('dock', 'hideBottom', '隐藏原底部区域'),
       ]},
     ],
   },
@@ -236,12 +225,8 @@ export const SECTIONS: Section[] = [
     key: 'more', label: '更多配置',
     groups: [
       { title: '获取与打开', items: [
-        sel('more', 'fetchInfoSource', '获取网站信息使用', [{ value: 'server', label: '云服务' }, { value: 'local', label: '本地' }, { value: 'network', label: '网络' }]),
+        sel('more', 'fetchInfoSource', '获取网站信息使用', [{ value: 'server', label: '云服务' }, { value: 'local', label: '本地' }]),
         sw('more', 'progress', '网络请求进度条'),
-        sel('more', 'avoidDuplicate', '避免重复打开模式', [{ value: 'keep', label: '保留新页面' }, { value: 'reuse', label: '回到旧页面' }]),
-        sw('more', 'useDefault', '启用默认背景'),
-        sel('more', 'defaultShow', '添加卡片时默认样式', SHOW_TYPE_OPTIONS),
-        sel('more', 'defaultSize', '添加卡片时默认大小', SIZE_OPTIONS),
       ]},
       { title: '提示与菜单', items: [
         sw('more', 'tooltip', '文字提示'),
@@ -251,29 +236,13 @@ export const SECTIONS: Section[] = [
         sw('more', 'moveTo', '移动到'),
         sw('more', 'copyTo', '复制到'),
         sw('more', 'switchTo', '切换至'),
-        sw('more', 'placeholder', '占位卡片'),
         sw('more', 'qrCode', '二维码'),
-        num('more', 'folderBg', '文件夹背景', 0, 100, '%'),
-        num('more', 'addBg', '添加卡片背景', 0, 100, '%'),
-        sw('more', 'bgFollow', '背景及透明度默认跟随文件夹设置'),
-      ]},
-    ],
-  },
-  {
-    key: 'batch', label: '批量调整',
-    groups: [
-      { items: [
-        sel('batch', 'showType', '展示样式', SHOW_TYPE_OPTIONS),
-        sel('batch', 'size', '卡片大小', SIZE_OPTIONS),
-        sw('batch', 'showDesc', '显示描述'),
-        num('batch', 'iconGap', '图标间距', 0, 40),
-        { t: 'custom', kind: 'batchApply', label: '应用到全部卡片' },
       ]},
     ],
   },
   { key: 'engines', label: '搜索引擎', groups: [{ items: [{ t: 'custom', kind: 'engines', label: '引擎列表' }] }] },
   { key: 'groups', label: '分组管理', groups: [{ items: [{ t: 'custom', kind: 'groups', label: '分组' }] }] },
-  { key: 'migrate', label: '迁移备份', groups: [{ items: [{ t: 'custom', kind: 'migrate', label: '迁移与备份' }] }] },
+  { key: 'migrate', label: '书签导入与备份', groups: [{ items: [{ t: 'custom', kind: 'migrate', label: '迁移与备份' }] }] },
   { key: 'reset', label: '重置回退', groups: [{ items: [
         sw('reset', 'showUndo', '修改后显示撤销'),
         sel('reset', 'undoPos', '撤销位置', [{ value: 'bl', label: '左下角' }, { value: 'br', label: '右下角' }]),

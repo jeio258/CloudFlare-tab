@@ -1,23 +1,25 @@
 import { Button, Drawer } from 'antd';
+import { AntdTheme } from '../ui/antdTheme';
 import { useApp } from '../model/store';
-import { DEFAULT_ICON, DEFAULT_OPEN_TARGET, DEFAULT_SHOW_TYPE } from '../model/constants';
-import { WIDGETS, WIDGET_META } from './index';
+import { DEFAULT_ICON, DEFAULT_OPEN_TARGET } from '../model/constants';
+import { WIDGETS } from './index';
+import { CARD_W, CARD_H } from '../model/constants';
 import { toast } from '../ui/toast';
 
 // 小组件面板：10 个组件独立，互不依赖
 export function WidgetPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const addCard = useApp((s) => s.addCard);
   const add = (key: string, label: string) => {
-    const meta = WIDGET_META[key];
     addCard({
       type: 'widget', widget: key, label, description: '', link: '', icon: DEFAULT_ICON,
-      w: meta?.defaultW ?? 2, h: meta?.defaultH ?? 1, showType: DEFAULT_SHOW_TYPE, openTarget: DEFAULT_OPEN_TARGET,
+      w: CARD_W, h: CARD_H, openTarget: DEFAULT_OPEN_TARGET,
     });
     toast.success(`已添加「${label}」到首页`);
     onClose();
   };
   return (
-    <Drawer title="小组件" placement="left" width={680} open={open} onClose={onClose}>
+    <AntdTheme>
+    <Drawer title="小组件" placement="left" width={640} open={open} onClose={onClose}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
         {WIDGETS.map(({ key, label, component: C }) => (
           <section key={key} style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: 12, background: '#fafafa' }}>
@@ -30,5 +32,6 @@ export function WidgetPanel({ open, onClose }: { open: boolean; onClose: () => v
         ))}
       </div>
     </Drawer>
+    </AntdTheme>
   );
 }

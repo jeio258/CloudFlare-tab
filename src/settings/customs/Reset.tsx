@@ -1,6 +1,5 @@
 import { Button, Popconfirm } from 'antd';
 import { useApp } from '../../model/store';
-import { DEFAULT_SHOW_TYPE } from '../../model/constants';
 import { toast } from '../../ui/toast';
 import { clearCloud } from '../../api/cloud';
 
@@ -27,11 +26,7 @@ export function Reset() {
     }
     updateCards(ids, {
       type: 'link',
-      showType: DEFAULT_SHOW_TYPE,
       h: 1,
-      backgroundColor: undefined,
-      fontColor: undefined,
-      iconPadding: undefined,
       openTarget: 'global',
       children: undefined,
     });

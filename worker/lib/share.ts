@@ -6,8 +6,7 @@ import { DEFAULT_SETTINGS } from '../../src/model/defaults';
  */
 const CARD_FIELDS = [
   'id', 'type', 'label', 'description', 'link', 'icon',
-  'w', 'h', 'showType', 'openTarget', 'iconPadding',
-  'backgroundColor', 'fontColor', 'widget', 'x', 'y',
+  'w', 'h', 'openTarget', 'widget', 'x', 'y',
 ] as const;
 
 const MAX_DEPTH = 3;

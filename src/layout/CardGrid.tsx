@@ -26,9 +26,9 @@ interface Props {
   batchSignal: number;
 }
 
-/** --grid-col 的固定值（app.css :root），用于列数换算 */
-const GRID_COL = 64;
-/** 自由拖拽默认坐标的横向步长：2 列卡宽 160 + 列距 32 */
+/** --grid-col 的固定值（app.css :root），用于列数换算；跨 2 列卡宽 = 2×84 + 12 = 180，与设计稿一致 */
+const GRID_COL = 84;
+/** 自由拖拽默认坐标的横向步长：2 列卡宽 180 + 列距 12 = 192 */
 const DRAG_COL_STEP = 192;
 /** 文件夹面板估算高度，用于决定向上还是向下展开 */
 const FOLDER_PANEL_W = 340;
@@ -58,7 +58,6 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchOpen, setBatchOpen] = useState(false);
   const [folderPanel, setFolderPanel] = useState<{ id: string; left: number; top: number } | null>(null);
-  const [pageAnim, setPageAnim] = useState('');
   const touch = useRef<{ x: number; y: number } | null>(null);
   const wheelLock = useRef(0);
   const dragRef = useRef<{ id: string; startX: number; startY: number; ox: number; oy: number } | null>(null);
@@ -72,16 +71,17 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   };
   const movedRef = useRef(false);
   const longPressRef = useRef(0);
-  const openedRef = useRef<Record<string, Window | null>>({});
-  const prevGroupRef = useRef('');
   const batchMode = selected.size > 0;
-  const group = groups.find((g) => g.id === activeGroup) ?? groups[0];
+  const group = groups.find((g) => g.id === activeGroup) ?? groups[0] ?? { id: '', name: '', cards: [] as CardItem[] };
   // 自由拖拽由总开关控制；简约模式下还需 showInSimple
   const freeMode = dragSet.enabled && (!simple || dragSet.showInSimple);
+  // 链接卡片风格（三选一，全部卡片同尺寸，仅排列不同）
+  const activeCardStyle = layout.cardStyle;
+  const cardAnimClass = layout.cardAnim !== 'none' ? `card-anim-${layout.cardAnim}` : '';
 
-  // 列数上限按 GoTab 占用反推：每行 n 张卡（每卡跨 2 列）＋末尾 1 列给「添加卡片」，
-  // 行宽 = (2n+1)·64 + 2n·列距 = 192n + 64（192 = 2·(列宽 64 + 列距 32)），
-  // 故 n = floor((可用宽 − 64) / 192)，可用宽 = 容器宽 − 2·--card-pad-x。
+  // 列数上限按可用宽度反推：每行 n 张跨 2 列卡片（图表/竖排，每卡占 2×84px + 间距），
+  // 末尾保留 1 列给「添加卡片」（宽 84px），
+  // 故 n = floor((可用宽 − 84) / (2·(84 + 间距)))，可用宽 = 容器宽 − 2·--card-pad-x。
   // 容器变宽/内边距变化时实时重算，只改 grid-template-columns（不重建 DOM，保持 Sortable 索引）。
   const [maxCols, setMaxCols] = useState(9);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -103,17 +103,15 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     return () => ro.disconnect();
   }, [padX, gap]);
 
-  // 卡片少时收缩到实际占用列（方形卡 span 1，其余 span w），否则居中会左偏；
-  // 默认 4 张卡（2 列宽）→ 9 列，与现网一致。
-  const usedCols = group.cards.reduce((n, c) => n + (c.showType === 'icon' ? 1 : Math.max(1, c.w)), 0)
-    + (layout.showAddButton ? 1 : 0)
-    + (more.placeholder ? 1 : 0);
+  // 卡片尺寸固定：图文/竖排跨 2 列，导航方标按 iori 的紧凑瓦片跨 1 列；三风格之外不再提供尺寸调整
+  const spanOf = (c: CardItem) => (c.type === 'link' && activeCardStyle === 'style3' ? 1 : 2);
+  const usedCols = group.cards.reduce((n, c) => n + spanOf(c), 0) + (layout.showAddButton ? 1 : 0);
   const gridCols = Math.max(1, Math.min(maxCols, usedCols));
 
   useEffect(() => {
     if (!gridRef.current || layout.dragInView === false || freeMode) return;
     const inst = Sortable.create(gridRef.current, {
-      animation: 160, draggable: '.card:not(.add):not(.placeholder)', ghostClass: 'dragging',
+      animation: 160, draggable: '.card:not(.add)', ghostClass: 'dragging',
       onEnd: (evt) => {
         if (evt.oldIndex == null || evt.newIndex == null) return;
         moveCard(evt.oldIndex, evt.newIndex);
@@ -140,26 +138,13 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     setSelected(new Set(group.cards.map((c) => c.id)));
   }, [batchSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 翻页切换效果：分组切换时短暂挂载动画类
-  useEffect(() => {
-    if (!prevGroupRef.current) {
-      prevGroupRef.current = group.id;
-      return;
-    }
-    if (prevGroupRef.current === group.id) return;
-    prevGroupRef.current = group.id;
-    if (layout.pageEffect === 'none') return;
-    setPageAnim(`page-${layout.pageEffect}-${layout.pageDir}`);
-    const timer = window.setTimeout(() => setPageAnim(''), 340);
-    return () => window.clearTimeout(timer);
-  }, [group.id, layout.pageEffect, layout.pageDir]);
-
   /* ---------- 自由拖拽坐标 ---------- */
 
-  const cardWidth = (c: CardItem) =>
-    c.showType === 'icon' ? layout.cardHeight : Math.max(1, c.w) * GRID_COL + Math.max(0, Math.max(1, c.w) - 1) * gap;
-  const cardHeightOf = (c: CardItem) =>
-    c.showType === 'icon' ? layout.cardHeight : Math.max(1, c.h) * layout.cardHeight + Math.max(0, Math.max(1, c.h) - 1) * gap;
+  const cardWidth = (c: CardItem) => {
+    const span = spanOf(c);
+    return span * GRID_COL + (span - 1) * gap;
+  };
+  const cardHeightOf = (_c: CardItem) => 64;
 
   /** 无坐标卡片按原点/跟随策略生成初始坐标；显式 x/y 始终优先。 */
   const positions = new Map<string, { x: number; y: number }>();
@@ -171,7 +156,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   if (freeMode) {
     const right = dragSet.origin === 'tr' || dragSet.origin === 'br';
     const bottom = dragSet.origin === 'bl' || dragSet.origin === 'br';
-    const rowStep = layout.cardHeight + 40;
+    const rowStep = 64 + 40;
     let last: { x: number; y: number; w: number; h: number } | null = null;
     group.cards.forEach((c, idx) => {
       const cw = cardWidth(c);
@@ -210,7 +195,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
       if (p) missing[c.id] = p;
     });
     if (Object.keys(missing).length) initCardPositions(missing);
-  }, [freeMode, size.w, size.h, dragSet.origin, dragSet.followNew, layout.cardHeight, layout.cardGap, group.cards, initCardPositions]);
+  }, [freeMode, size.w, size.h, dragSet.origin, dragSet.followNew, layout.cardGap, group.cards, initCardPositions]);
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -230,6 +215,18 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     if (movedRef.current) window.setTimeout(() => { movedRef.current = false; }, 0);
   };
 
+  /** 复制链接：阻止冒泡，避免触发卡片跳转或拖拽 */
+  const copyLink = async (e: MouseEvent<HTMLElement>, url: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('已复制!');
+    } catch {
+      toast.error('复制失败');
+    }
+  };
+
   const groupMenu = (onPick: (gid: string) => void): MenuItem[] =>
     groups.filter((g) => g.id !== group.id).map((g) => ({ key: g.id, label: g.name, onClick: () => onPick(g.id) }));
 
@@ -237,14 +234,9 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     const items: MenuItem[] = [
       { key: 'edit', label: '编辑卡片', onClick: () => onEdit(c) },
     ];
-    if (more.shareTo !== false) {
-      items.push({
-        key: 'open', label: '打开方式',
-        children: OPEN_TARGET_OPTIONS.map((o) => ({ key: o.value, label: o.label, onClick: () => updateCards([c.id], { openTarget: o.value }) })),
-      });
-    }
     items.push({
-      key: 'size', label: '卡片大小', children: [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `${n} 列`, onClick: () => updateCards([c.id], { w: n }) })),
+      key: 'open', label: '打开方式',
+      children: OPEN_TARGET_OPTIONS.map((o) => ({ key: o.value, label: o.label, onClick: () => updateCards([c.id], { openTarget: o.value }) })),
     });
     if (more.moveTo) items.push({ key: 'move', label: '移动到', children: groupMenu((gid) => { moveTo(c.id, gid); toast.success('已移动'); }) });
     if (more.copyTo) items.push({ key: 'copy', label: '复制到', children: groupMenu((gid) => { copyTo(c.id, gid); toast.success('已复制'); }) });
@@ -272,22 +264,6 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const openPopup = (c: CardItem) => {
     setPopupLoading(more.progress);
     setPopup({ title: titleOf(c), link: hrefOf(c, openSet.network) });
-  };
-
-  /** 新标签打开；avoidDuplicate=reuse 时复用已存在的窗口 */
-  const openUrl = (c: CardItem) => {
-    const url = hrefOf(c, openSet.network);
-    if (!url) return;
-    if (more.avoidDuplicate === 'reuse') {
-      const exist = openedRef.current[url];
-      if (exist && !exist.closed) {
-        exist.focus();
-        return;
-      }
-      openedRef.current[url] = window.open(url, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   /** 打开前描述弹窗：all=所有卡片；share=仅分享链接（含 /s/） */
@@ -323,10 +299,6 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
       openPopup(c);
       return;
     }
-    if (more.avoidDuplicate === 'reuse' && targetOf(c, openSet.target) === '_blank') {
-      e.preventDefault();
-      openUrl(c);
-    }
   };
 
   const openDescCard = () => {
@@ -334,7 +306,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     if (!c) return;
     if (isPopup(c)) openPopup(c);
     else if (targetOf(c, openSet.target) === '_self') window.location.href = hrefOf(c, openSet.network);
-    else openUrl(c);
+    else window.open(hrefOf(c, openSet.network), '_blank', 'noopener,noreferrer');
     setDescCard(null);
   };
 
@@ -349,17 +321,15 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     if (!layout.wheelPaging || groups.length < 2) return;
     const now = Date.now();
     if (now - wheelLock.current < 450) return;
-    const raw = layout.pageDir === 'vertical' ? e.deltaY : (e.deltaX || e.deltaY);
+    const raw = e.deltaY;
     const dir = raw > 0 ? 1 : raw < 0 ? -1 : 0;
     if (!dir) return;
-    if (layout.pageDir === 'vertical') {
-      const scroller = e.currentTarget.parentElement;
-      if (scroller) {
-        const atTop = scroller.scrollTop <= 0;
-        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
-        if (dir > 0 && !atBottom) return;
-        if (dir < 0 && !atTop) return;
-      }
+    const scroller = e.currentTarget.parentElement;
+    if (scroller) {
+      const atTop = scroller.scrollTop <= 0;
+      const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+      if (dir > 0 && !atBottom) return;
+      if (dir < 0 && !atTop) return;
     }
     wheelLock.current = now;
     switchGroup(dir);
@@ -373,7 +343,6 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     freeMode && !dragSet.showName ? 'free-no-name' : '',
     layout.nameScroll ? 'name-scroll' : '',
     !layout.centerWhenFew ? 'start-when-few' : '',
-    pageAnim,
   ].filter(Boolean).join(' ');
 
   const tipOf = (c: CardItem) => {
@@ -384,16 +353,25 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
     return desc ? `${title} · ${desc}` : title;
   };
 
+  // 没有任何分组时的空白态：不注入默认分组，用户手动新建或导入数据后才有分组
+  if (!groups.length) {
+    return (
+      <div className="empty-groups">
+        <div className="empty-groups-title">还没有分组</div>
+        <div className="empty-groups-hint">新建分组开始整理书签，或到「设置 → 书签导入与备份」导入数据</div>
+        <button type="button" className="empty-groups-btn" onClick={() => addGroup('分组 1')}>＋ 新建分组</button>
+      </div>
+    );
+  }
+
   return (
     <>
-      {groups.length > 1 && (
-        <div className="tabs">
-          {groups.map((g) => (
-            <div key={g.id} className={`tab ${g.id === group.id ? 'active' : ''}`} onClick={() => setActiveGroup(g.id)}>{g.name}</div>
-          ))}
-          <div className="tab" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>＋</div>
-        </div>
-      )}
+      <div className="tabs">
+        {groups.map((g) => (
+          <div key={g.id} className={`tab ${g.id === group.id ? 'active' : ''}`} onClick={() => setActiveGroup(g.id)}>{g.name}</div>
+        ))}
+        <div className="tab" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>＋</div>
+      </div>
 
       {batchMode && (
         <div className="tabs" style={{ justifyContent: 'center' }}>
@@ -431,31 +409,26 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
         onTouchEnd={(e) => {
           if (!touch.current || !layout.touchPaging) return;
           const t = e.changedTouches[0];
-          const raw = layout.pageDir === 'vertical' ? t.clientY - touch.current.y : t.clientX - touch.current.x;
+          const raw = t.clientY - touch.current.y;
           touch.current = null;
           if (Math.abs(raw) < 60) return;
           switchGroup(raw < 0 ? 1 : -1);
         }}
       >
-        {group.cards.map((c) => {
+        {group.cards.map((c, index) => {
           const p = dragPos?.id === c.id ? dragPos : (positions.get(c.id) ?? { x: 0, y: 0 });
           const isFolder = c.type === 'folder';
-          const bgColor = c.backgroundColor;
-          const cardBg = isFolder
-            ? `rgba(255,255,255,${more.folderBg / 100})`
-            : bgColor
-              ? (layout.linkFullBg ? bgColor : `color-mix(in srgb, ${bgColor} 35%, #fff)`)
-              : (more.useDefault ? 'var(--card-bg,#fff)' : 'transparent');
-          const folderBig = isFolder && (layout.folderIconSize === 'large' || (layout.folderIconSize === 'only2x4' && Math.max(1, c.w) >= 2 && Math.max(1, c.h) >= 2));
-          const iconSize = layout.iconSize * (folderBig ? 1.35 : 1);
+          const isWidget = c.type === 'widget';
+          const linkStyle = c.type === 'link' ? activeCardStyle : '';
+          const isPanelCard = linkStyle === 'style1' || linkStyle === 'style2';
+          const isTileCard = linkStyle === 'style3';
+          const linkHref = c.type === 'link' ? hrefOf(c, openSet.network) : '';
           const cardClass = [
             'card',
-            c.showType === 'icon' ? 'icon-only' : '',
             isFolder ? 'folder-card' : '',
-            c.showType === 'text' ? 'text-card' : '',
-            layout.iconTrace !== 'off' ? `trace-${layout.iconTrace}` : '',
-            layout.customIconFont ? 'custom-icon-font' : '',
-            layout.linkFullBg && !isFolder ? 'full-bg' : '',
+            isWidget ? 'widget-card' : '',
+            linkStyle ? `style-${linkStyle.slice(-1)}` : '',
+            cardAnimClass,
           ].filter(Boolean).join(' ');
 
           return (
@@ -468,23 +441,19 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                 e.preventDefault();
                 setCtxMenu({ x: e.clientX, y: e.clientY, items: menu(c) });
               }}
-              href={isFolder ? undefined : hrefOf(c, openSet.network) || undefined}
-              target={isFolder ? undefined : targetOf(c, openSet.target)}
+              href={isFolder || isWidget ? undefined : linkHref || undefined}
+              target={isFolder || isWidget ? undefined : targetOf(c, openSet.target)}
               rel="noopener noreferrer"
-              // 网格模式：Sortable 走浏览器原生拖放，卡片必须可拖；
-              // 自由拖拽：原生拖放会抢走指针并触发 pointercancel，必须禁用
               draggable={!freeMode}
               onDragStart={(e) => { if (freeMode) e.preventDefault(); }}
               onClick={(e) => onCardClick(c, e)}
               onPointerDown={(e) => {
-                // 长按进多选仅用于触屏：鼠标左键/右键都不应触发（右键要保持菜单常开）
                 if (layout.longPressEdit && e.pointerType === 'touch') {
                   longPressRef.current = window.setTimeout(() => { movedRef.current = true; toggle(c.id); }, 650);
                 }
                 if (!freeMode) return;
                 movedRef.current = false;
                 dragRef.current = { id: c.id, startX: e.clientX, startY: e.clientY, ox: p.x, oy: p.y };
-                // 捕获指针：松手在卡片/容器外时 pointerup 仍回到此元素
                 e.currentTarget.setPointerCapture?.(e.pointerId);
               }}
               onPointerUp={() => {
@@ -494,29 +463,22 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                 if (longPressRef.current) { window.clearTimeout(longPressRef.current); longPressRef.current = 0; }
               }}
               style={{
-                gridColumn: freeMode ? undefined : (c.showType === 'icon' ? 'span 1' : `span ${Math.max(1, c.w)}`),
-                // 自由拖拽时阻止浏览器把拖动当滚动（触屏上会直接 pointercancel）
+                gridColumn: freeMode ? undefined : `span ${spanOf(c)}`,
                 touchAction: freeMode ? 'none' : undefined,
                 position: freeMode ? 'absolute' : undefined,
                 left: freeMode ? `${p.x}px` : undefined,
                 top: freeMode ? `${p.y}px` : undefined,
-                width: freeMode ? (c.showType === 'icon' ? 'var(--card-h)' : `calc((var(--grid-col) * ${Math.max(1, c.w)}) + (var(--card-gap) * ${Math.max(0, c.w - 1)}))`) : undefined,
-                gridRow: freeMode ? undefined : (c.showType === 'icon' ? 'span 1' : `span ${Math.max(1, c.h)}`),
-                background: cardBg,
-                color: c.fontColor || 'var(--card-fg,#000)',
-                height: freeMode
-                  ? (c.showType === 'icon' ? 'var(--card-h)' : `calc((var(--card-h) * ${Math.max(1, c.h)}) + (var(--card-gap) * ${Math.max(0, c.h - 1)}))`)
-                  : (c.showType === 'icon' ? undefined : `calc((var(--card-h) * ${Math.max(1, c.h)}) + (var(--grid-row-gap) * ${Math.max(0, c.h - 1)}))`),
+                width: freeMode ? `calc((var(--grid-col) * ${spanOf(c)}) + (var(--card-gap) * ${spanOf(c) - 1}))` : undefined,
+                gridRow: freeMode ? undefined : 'span 1',
+                height: freeMode && isWidget ? 'var(--card-h)' : undefined,
+                minHeight: 'var(--card-h)',
+                animationDelay: cardAnimClass ? `${Math.min(index * 25, 300)}ms` : undefined,
                 outline: selected.has(c.id) ? '2px solid #1677ff' : undefined,
                 animation: layout.batchShake && selected.has(c.id) ? 'tab-shake .3s infinite' : undefined,
-                ['--icon-size' as string]: `calc(${iconSize}px * var(--ui-scale, 1))`,
-                ['--icon-padding' as string]: String(c.iconPadding ?? layout.iconPadding),
               }}
             >
-              {c.type === 'widget' && c.widget && (
-                <WidgetCard kind={c.widget} />
-              )}
-              {c.type !== 'widget' && c.showType !== 'text' && (
+              {isWidget && c.widget && <WidgetCard kind={c.widget} />}
+              {!isWidget && (
                 <img
                   className="icon"
                   src={iconOf(c)}
@@ -528,8 +490,30 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                   }}
                 />
               )}
-              {c.showType === 'icon' && layout.showCardName && <span className="card-label">{titleOf(c)}</span>}
-              {c.showType !== 'icon' && layout.showCardName && (
+              {isTileCard && layout.showCardName && <div className="title">{titleOf(c)}</div>}
+              {isPanelCard && (
+                <>
+                  {layout.showCardName && (
+                    <div className="meta">
+                      <div className="title"><span className="title-text">{titleOf(c)}</span></div>
+                    </div>
+                  )}
+                  {layout.cardShowDesc && c.description && <div className="desc">{c.description}</div>}
+                  {layout.cardShowLinkRow && linkHref && (
+                    <div className="card-links">
+                      <span className="card-url" title={linkHref}>{linkHref}</span>
+                      <span
+                        className="card-copy"
+                        role="button"
+                        tabIndex={-1}
+                        aria-label="复制链接"
+                        onClick={(e) => { void copyLink(e, linkHref); }}
+                      >复制</span>
+                    </div>
+                  )}
+                </>
+              )}
+              {!linkStyle && !isWidget && layout.showCardName && (
                 <div className="meta">
                   <div className="title"><span className="title-text">{titleOf(c)}</span></div>
                   {c.description && <div className="desc">{c.description}</div>}
@@ -544,10 +528,9 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
             className="card add"
             onClick={onAdd}
             aria-label="添加卡片"
-            style={{ gridColumn: 'span 1', background: `rgba(255,255,255,${(more.bgFollow ? more.folderBg : more.addBg) / 100})` }}
+            style={{ gridColumn: 'span 1' }}
           >＋</button>
         )}
-        {more.placeholder && <div className="card placeholder" aria-hidden />}
       </div>
 
       {folderCard && folderPanel && (

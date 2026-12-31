@@ -16,6 +16,7 @@ import type { CardItem } from '../model/types';
 import { preloadPanels } from '../lib/preload';
 import { PanelSkeleton } from '../ui/PanelSkeleton';
 import { wallpaperLuminance } from '../lib/wallpaperLum';
+import { withAlpha } from '../lib/color';
 import { get } from '../api/client';
 import { pullCloud } from '../api/cloud';
 import { applySiteMeta, loadSiteConfig, type SiteLink } from '../api/site';
@@ -23,9 +24,7 @@ import { pageUrl } from '../shared/paths';
 
 const HITOKOTO_FALLBACK = '须知少年凌云志，曾许人间第一流。';
 const SPLIT_CAROUSEL = (value: string) => value.split(/[\n,，]+/).map((s) => s.trim()).filter(Boolean);
-/** 渐变值支持两层：使用 | 分隔后合并为 CSS 多重背景 */
 const gradientLayers = (value: string) => value.split('|').map((s) => s.trim()).filter(Boolean).join(', ');
-
 function useSaveIndicator(): string {
   const [at, setAt] = useState('');
   useEffect(() => {
@@ -174,7 +173,6 @@ export function Home() {
   useEffect(() => {
     const r = document.documentElement.style;
     const { layout, clock, date, search, wallpaper, dock, simple } = settings;
-    r.setProperty('--card-h', `${layout.cardHeight * uiScale}px`);
     r.setProperty('--card-radius', `${layout.cardRadius}px`);
     r.setProperty('--card-gap', `${layout.cardGap}px`);
     r.setProperty('--card-pad-x', `${layout.cardPadX}px`);
@@ -182,34 +180,30 @@ export function Home() {
     r.setProperty('--top-h', `${layout.topHeight}px`);
     r.setProperty('--top-gap', `${layout.topGap}px`);
     r.setProperty('--clock-align', clock.align);
-    r.setProperty('--search-align', layout.detachAlign ? 'center' : clock.align);
+    r.setProperty('--search-align', clock.align);
     r.setProperty('--clock-size', `${clock.size * followScale}px`);
     r.setProperty('--clock-opacity', String(clock.opacity));
     r.setProperty('--date-size', `${date.size * followScale}px`);
     r.setProperty('--text-shadow', clock.shadow ? (fg === 'light' ? '0 2px 4px rgb(0 0 0 / 38%)' : '0 2px 4px rgb(255 255 255 / 60%)') : 'none');
     r.setProperty('--search-radius', `${search.radius}px`);
-    r.setProperty('--search-alpha', String(search.alpha));
     r.setProperty('--search-btn-h', `${search.btnHeight * followScale}px`);
     r.setProperty('--wall-brightness', String(wallpaper.brightness));
     r.setProperty('--wall-blur', `${wallpaper.blur}px`);
     r.setProperty('--dock-size', `${dock.size * followScale}px`);
     r.setProperty('--dock-gap', `${dock.gap}px`);
     r.setProperty('--dock-bottom', `${dock.bottom}px`);
-    r.setProperty('--card-bg', layout.cardBg?.trim() || '#fff');
-    r.setProperty('--card-fg', layout.cardFg?.trim() || '#000');
+    const transparency = Math.min(100, Math.max(0, layout.cardTransparency));
+    const frosted = transparency > 0 && transparency < 100;
+    const cardBg = transparency >= 100
+      ? 'transparent'
+      : frosted ? withAlpha('#ffffff', (100 - transparency) / 100) : '#ffffff';
+    r.setProperty('--card-bg', cardBg);
     r.setProperty('--name-size', `${layout.nameSize}px`);
+    r.setProperty('--desc-size', `${layout.cardDescSize}px`);
     r.setProperty('--name-shadow', layout.nameShadow ? (fg === 'light' ? '0 1px 3px rgb(0 0 0 / 45%)' : '0 1px 3px rgb(255 255 255 / 70%)') : 'none');
-    r.setProperty('--card-border', layout.cardBorder ? '1px solid rgb(0 0 0 / 10%)' : 'none');
-    r.setProperty('--card-blur', layout.cardBlur ? 'blur(6px)' : 'none');
-    r.setProperty('--ui-scale', String(uiScale));
+    r.setProperty('--card-blur', frosted ? 'blur(15px)' : 'none');
     r.setProperty('--click-feedback', layout.clickFeedback ? '0.96' : '1');
-    r.setProperty('--hover-lift',
-      layout.hoverEffect === 'lift' ? 'translateY(-2px)' : layout.hoverEffect === 'zoom' ? 'scale(1.03)' : 'none');
-    r.setProperty('--hover-shadow',
-      layout.hoverEffect === 'none' ? 'none' : '0 6px 16px rgb(0 0 0 / 14%)');
     r.setProperty('--simple-offset', `${simple.offset}%`);
-    r.setProperty('--simple-border', '#f59e0b');
-    r.setProperty('--simple-font', '#f59e0b');
   }, [settings, uiScale, followScale, fg]);
 
   const wallpaperSrc = settings.wallpaper.carousel && carouselSrcs.length > 0
@@ -229,7 +223,7 @@ export function Home() {
   return (
     <>
       <div id="wallpaper" style={{ background: bg }} />
-      <div className={`stage${simple ? ' simple-mode' : ''}${simple && settings.simple.hideTop ? ' hide-top' : ''}${simple && settings.simple.borderColor ? ' update-border' : ''}${simple && settings.simple.fontColor ? ' update-font' : ''}${smallScreen ? ' small-screen' : ''}`}>
+      <div className={`stage${simple ? ' simple-mode' : ''}${simple && settings.simple.hideTop ? ' hide-top' : ''}${smallScreen ? ' small-screen' : ''}`}>
         <ClockBlock onToggleSimple={toggleSimple} onHoverHint={setClockHint} />
         <SearchBar hint={clockHint} />
         <div className="cards-viewport">
@@ -240,12 +234,10 @@ export function Home() {
             onEdit={(c) => { setEditing(c); setCardOpen(true); }}
           />
         </div>
-        {simple && settings.simple.dragArea && settings.drag.enabled && <div className="drag-area-hint" aria-hidden />}
-        {(settings.layout.bottomContent !== 'none' || siteLinks.length > 0 || sitePages.length > 0) && !settings.dock.hideBottom && (
+        {(settings.layout.bottomContent !== 'none' || siteLinks.length > 0 || sitePages.length > 0) && (
           <div className="footer">
-            {settings.layout.bottomContent === 'html'
-              ? <div dangerouslySetInnerHTML={{ __html: settings.layout.bottomHtml }} />
-              : <div className="footer-hitokoto">{hitokoto}</div>}
+            {settings.layout.bottomContent === 'html' && <div dangerouslySetInnerHTML={{ __html: settings.layout.bottomHtml }} />}
+            {settings.layout.bottomContent === 'hitokoto' && <div className="footer-hitokoto">{hitokoto}</div>}
             {(siteLinks.length > 0 || sitePages.length > 0) && (
               <div className="footer-links">
                 {siteLinks.map((l) => (

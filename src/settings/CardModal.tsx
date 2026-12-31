@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
-import { Form, Input, InputNumber, Modal, Select, Button, Slider } from 'antd';
+import { Form, Input, Modal, Select, Button } from 'antd';
+import { AntdTheme } from '../ui/antdTheme';
 import { createCardId, useApp } from '../model/store';
-import { DEFAULT_ICON, DEFAULT_OPEN_TARGET, DEFAULT_SHOW_TYPE, DEFAULT_SIZE, OPEN_TARGET_OPTIONS, SHOW_TYPE_OPTIONS, sizeToWH } from '../model/constants';
-import { post as apiPost } from '../api/client';
+import { createCard } from '../model/defaults';
+import { DEFAULT_ICON, DEFAULT_OPEN_TARGET, OPEN_TARGET_OPTIONS } from '../model/constants';
+import { requestWebsiteInfo } from '../api/siteInfo';
 import { hostOf } from '../layout/cards/cardLink';
+import { faviconFallbackUrl } from '../shared/icons';
 import type { CardItem } from '../model/types';
 import { toast } from '../ui/toast';
 
@@ -15,24 +18,18 @@ interface Props {
 
 const DEFAULT_CHILD = { label: '', link: '', icon: DEFAULT_ICON };
 
-/** 子卡片在列表编辑里只维护标题/链接/图标，其余字段保留原值或回退默认。 */
-const normalizeChild = (child: Partial<CardItem>): CardItem => ({
-  id: child.id ?? createCardId(),
-  type: 'link',
-  label: child.label ?? '',
-  description: child.description ?? '',
-  link: child.link ?? '',
-  icon: child.icon || DEFAULT_ICON,
-  w: child.w ?? 2,
-  h: child.h ?? 1,
-  showType: child.showType ?? DEFAULT_SHOW_TYPE,
-  openTarget: child.openTarget ?? DEFAULT_OPEN_TARGET,
-  backgroundColor: child.backgroundColor,
-  fontColor: child.fontColor,
-  iconPadding: child.iconPadding,
-  internalLink: child.internalLink,
-  network: child.network,
-});
+/** 子卡片只维护标题/链接/图标，其余字段保留原值或回退默认。 */
+const normalizeChild = (child: Partial<CardItem>): CardItem =>
+  createCard({
+    id: child.id ?? createCardId(),
+    label: child.label ?? '',
+    description: child.description ?? '',
+    link: child.link ?? '',
+    icon: child.icon || DEFAULT_ICON,
+    openTarget: child.openTarget ?? DEFAULT_OPEN_TARGET,
+    internalLink: child.internalLink,
+    network: child.network,
+  });
 
 export function CardModal({ open, card, onClose }: Props) {
   const [form] = Form.useForm();
@@ -47,16 +44,15 @@ export function CardModal({ open, card, onClose }: Props) {
     form.setFieldsValue(
       card ?? {
         type: 'link', label: '', description: '', link: '', icon: DEFAULT_ICON, internalLink: '',
-        ...sizeToWH(more.defaultSize ?? DEFAULT_SIZE), showType: more.defaultShow, openTarget: DEFAULT_OPEN_TARGET, iconPadding: 1,
-        backgroundColor: undefined, fontColor: undefined, children: [],
+        openTarget: DEFAULT_OPEN_TARGET,
+        children: [],
       }
     );
-  }, [open, card, form, more.defaultShow, more.defaultSize]);
+  }, [open, card, form]);
 
   const submit = async () => {
     const v = await form.validateFields();
     const type = (v.type ?? 'link') as CardItem['type'];
-    // 标题不再用域名兜底：留空就留空，由「获取信息」写入官方标题
     const label = String(v.label ?? '').trim() || (type === 'folder' ? '文件夹' : '');
     const icon = String(v.icon ?? '').trim() || '/logo.svg';
     const payload: Omit<CardItem, 'id'> = {
@@ -65,11 +61,9 @@ export function CardModal({ open, card, onClose }: Props) {
       description: String(v.description ?? ''),
       link: type === 'link' ? String(v.link ?? '') : '',
       icon,
-      w: Number(v.w ?? 2),
-      h: Number(v.h ?? 1),
-      showType: v.showType ?? 'icon-h',
+      w: 2,
+      h: 1,
       openTarget: type === 'folder' ? 'global' : (v.openTarget ?? 'global'),
-      iconPadding: typeof v.iconPadding === 'number' ? v.iconPadding : undefined,
       internalLink: type === 'folder' ? undefined : (String(v.internalLink ?? '').trim() || undefined),
       network: type === 'folder' ? undefined : v.network,
     };
@@ -86,12 +80,11 @@ export function CardModal({ open, card, onClose }: Props) {
     const url = form.getFieldValue('link');
     if (!url) return toast.warning('请先填写链接');
     if (more.fetchInfoSource === 'server') {
-      const r = await apiPost<{ title: string; description: string; icon: string }>('/api/tools/getWebsiteInfo', { url });
+      const r = await requestWebsiteInfo(url);
       if (r.code !== 200 || !r.data) {
         toast.error(r.msg ?? '获取失败');
         return;
       }
-      // 取到什么就覆盖什么：旧值只在本次没取到对应字段时保留
       const patch: Record<string, string> = {};
       const title = (r.data.title ?? '').trim();
       const desc = (r.data.description ?? '').trim();
@@ -108,25 +101,17 @@ export function CardModal({ open, card, onClose }: Props) {
       toast.error('无法解析链接域名');
       return;
     }
-    if (more.fetchInfoSource === 'local') {
-      form.setFieldsValue({
-        label: form.getFieldValue('label') || '',
-        description: form.getFieldValue('description') || `本地解析：${host}`,
-        icon: `https://${host}/favicon.ico`,
-      });
-      toast.success('已用本地规则填充');
-      return;
-    }
     form.setFieldsValue({
       label: form.getFieldValue('label') || '',
-      description: form.getFieldValue('description') || `网络获取：${host}`,
-      icon: `https://${host}/favicon.ico`,
+      description: form.getFieldValue('description') || `站点：${host}`,
+      icon: faviconFallbackUrl(`https://${host}/`),
     });
-    toast.success('已用网络图标填充');
+    toast.success('已用本地规则填充');
   };
 
   return (
-    <Modal open={open} title={card ? '编辑卡片' : '添加卡片'} onCancel={onClose} onOk={submit} okText="保存" cancelText="取消" destroyOnHidden width={560}>
+    <AntdTheme>
+    <Modal open={open} title={card ? '编辑卡片' : '添加卡片'} onCancel={onClose} onOk={submit} okText="保存" cancelText="取消" destroyOnHidden width={500}>
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
         <Form.Item label="卡片类型" name="type">
           <Select options={[
@@ -150,7 +135,7 @@ export function CardModal({ open, card, onClose }: Props) {
             </Form.Item>
           </>
         )}
-        <Form.Item name="label" label="标题" extra={cardType === 'folder' ? '留空会自动使用「文件夹」' : '留空会自动使用域名'}>
+        <Form.Item name="label" label="标题" extra={cardType === 'folder' ? '留空会自动使用「文件夹」' : '留空则显示为空标题，可用「获取信息」补全'}>
           <Input placeholder="卡片标题" />
         </Form.Item>
         <Form.Item name="description" label="描述">
@@ -158,20 +143,6 @@ export function CardModal({ open, card, onClose }: Props) {
         </Form.Item>
         <Form.Item name="icon" label="图标" extra="支持内置图标路径或外链 URL，留空回退 /logo.svg">
           <Input placeholder="/logo.svg" />
-        </Form.Item>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <Form.Item label="跨列 w" name="w" style={{ flex: 1 }}>
-            <InputNumber min={1} max={4} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item label="跨行 h" name="h" style={{ flex: 1 }}>
-            <InputNumber min={1} max={2} style={{ width: '100%' }} />
-          </Form.Item>
-        </div>
-        <Form.Item label="展示样式" name="showType">
-          <Select options={SHOW_TYPE_OPTIONS} />
-        </Form.Item>
-        <Form.Item label="图标内边距" name="iconPadding">
-          <Slider min={0} max={4} marks={{ 0: '0', 2: '2', 4: '4' }} />
         </Form.Item>
         {cardType !== 'folder' && (
           <>
@@ -213,5 +184,6 @@ export function CardModal({ open, card, onClose }: Props) {
         )}
       </Form>
     </Modal>
+    </AntdTheme>
   );
 }

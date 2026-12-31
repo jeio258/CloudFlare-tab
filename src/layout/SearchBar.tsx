@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../model/store';
 import { readJson, writeJson } from '../lib/storage';
+import { DEFAULT_ENGINES } from '../model/defaults';
 
 const HISTORY_KEY = 'search-history';
 const HISTORY_LIMIT = 10;
@@ -47,14 +48,14 @@ export function SearchBar({ hint }: Props) {
     return () => document.removeEventListener('pointerdown', onDown, true);
   }, [engineMenu]);
   const [history, setHistory] = useState<string[]>(readHistory);
-  const engine = engines[engineIdx] ?? engines[0] ?? { key: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=', icon: '/baidu2.svg' };
+  const engine = engines[engineIdx] ?? engines[0] ?? DEFAULT_ENGINES[0];
 
   const allCards = useMemo(() => groups.flatMap((g) => g.cards.map((c) => ({ ...c, group: g.name }))), [groups]);
   const suggestions = useMemo<Array<{ id: string; label: string; description: string; link: string; icon: string; group: string }>>(() => {
     const q = value.trim().toLowerCase();
-    if (!q || !search.suggest) return [];
+    if (!q || !search.localSearch) return [];
     return allCards.filter((c) => c.label.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)).slice(0, 6);
-  }, [value, allCards, search.suggest]);
+  }, [value, allCards, search.localSearch]);
 
   const pushHistory = (raw: string) => {
     if (!search.history) return;
@@ -70,12 +71,12 @@ export function SearchBar({ hint }: Props) {
     if (!q) return;
     pushHistory(q);
     if (kind === 'local') {
-      window.open(q, open.resultTarget === 'blank' ? '_blank' : '_self');
+      window.open(q, open.target === 'blank' ? '_blank' : '_self');
       return;
     }
     const isUrl = /^(https?:\/\/)/i.test(q) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(q);
     const url = isUrl ? (q.startsWith('http') ? q : `https://${q}`) : engineUrl(engine.url, q);
-    window.open(url, search.openInNewTab ? '_blank' : '_self');
+    window.open(url, open.target === 'blank' ? '_blank' : '_self');
   };
 
   /** 附加搜索：当前关键词同时提交到全部引擎 */
@@ -100,20 +101,17 @@ export function SearchBar({ hint }: Props) {
             </svg>
           </div>
           {engineMenu && (
-            <>
-              <div style={{ position: 'absolute', top: 44, left: 0, zIndex: 40, background: 'var(--panel-bg)', color: 'var(--panel-fg)', borderRadius: 8, boxShadow: '0 8px 24px rgb(0 0 0 / 16%)', padding: 4, minWidth: 132 }}>
-                {engines.map((e) => (
-                  <div key={e.key}
-                    onClick={() => { patchSettings('search', { engine: e.key }); setEngineMenu(false); }}
-                    onMouseEnter={(ev) => { if (e.key !== engine.key) (ev.currentTarget as HTMLElement).style.background = 'var(--panel-hover)'; }}
-                    onMouseLeave={(ev) => { if (e.key !== engine.key) (ev.currentTarget as HTMLElement).style.background = 'transparent'; }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', color: 'var(--panel-fg)', background: e.key === engine.key ? 'rgba(22,119,255,.08)' : 'transparent' }}>
-                    <img src={e.icon} alt="" style={{ width: 16, height: 16 }} />
-                    <span>{e.name}</span>
-                  </div>
-                ))}
-              </div>
-            </>
+            <div className="engine-menu">
+              {engines.map((e) => (
+                <div key={e.key}
+                  className={`engine-item${e.key === engine.key ? ' active' : ''}`}
+                  onClick={() => { patchSettings('search', { engine: e.key }); setEngineMenu(false); }}
+                >
+                  <img src={e.icon} alt="" />
+                  <span>{e.name}</span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <input

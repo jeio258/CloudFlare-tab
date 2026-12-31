@@ -28,7 +28,6 @@ function normalizeSettings(raw: unknown): Settings {
 }
 
 const CARD_TYPES = new Set(['link', 'folder', 'widget']);
-const SHOW_TYPES = new Set(['icon-h', 'icon', 'text']);
 const OPEN_TARGETS = new Set(['global', 'newTab', 'self', 'popup']);
 
 /** 卡片归一化：必填字段补齐、非法值回退默认；子卡片递归（深度上限 3） */
@@ -51,13 +50,12 @@ function normalizeCard(raw: unknown, depth = 0): CardItem | null {
     icon: pickString('icon', base.icon),
     w: Math.max(1, Math.round(pickNumber('w', base.w))),
     h: Math.max(1, Math.round(pickNumber('h', base.h))),
-    showType: SHOW_TYPES.has(String(raw.showType)) ? (raw.showType as CardItem['showType']) : base.showType,
     openTarget: OPEN_TARGETS.has(String(raw.openTarget)) ? (raw.openTarget as CardItem['openTarget']) : base.openTarget,
   };
-  for (const key of ['backgroundColor', 'fontColor', 'internalLink', 'widget'] as const) {
+  for (const key of ['internalLink', 'widget'] as const) {
     if (typeof raw[key] === 'string') card[key] = raw[key] as string;
   }
-  for (const key of ['iconPadding', 'x', 'y'] as const) {
+  for (const key of ['x', 'y'] as const) {
     if (typeof raw[key] === 'number' && Number.isFinite(raw[key])) card[key] = raw[key] as number;
   }
   if (raw.network === 'public' || raw.network === 'private') card.network = raw.network;
@@ -87,14 +85,11 @@ export function normalizeAppData(raw: unknown): AppData {
   const groups = Array.isArray(source.groups)
     ? source.groups.map((g, i) => normalizeGroup(g, i)).filter((g): g is Group => g !== null)
     : [];
-  // 空数组是合法的“用户清空”状态：保留为空分组而不是塞回默认卡片；
-  // 只有 groups 缺失/非法时才回退默认数据。
-  const safeGroups = Array.isArray(source.groups)
-    ? (groups.length ? groups : [{ id: 'default', name: '默认', cards: [] }])
-    : DEFAULT_DATA.groups;
+  // 空数组是合法的“没有分组”状态：保持为空（不注入默认分组）；groups 缺失/非法时回退默认（也是空）
+  const safeGroups = Array.isArray(source.groups) ? groups : DEFAULT_DATA.groups;
   const activeGroup = typeof source.activeGroup === 'string' && safeGroups.some((g) => g.id === source.activeGroup)
     ? source.activeGroup
-    : safeGroups[0].id;
+    : (safeGroups[0]?.id ?? '');
   return { groups: safeGroups, activeGroup, settings: normalizeSettings(source.settings) };
 }
 

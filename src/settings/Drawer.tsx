@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Drawer, Input, InputNumber, Modal, Select, Slider, Switch } from 'antd';
+import { AntdTheme } from '../ui/antdTheme';
 import { useApp } from '../model/store';
 import { SECTIONS } from './schema';
 import type { Item } from './schema';
@@ -24,44 +25,54 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         ))}
       </div>
       <div className="settings-pane">
-        {section.groups.map((g, gi) => (
-          <div key={gi}>
-            {g.title && <h4>{g.title}</h4>}
-            {g.items.map((it, i) => (
-              <ItemRow
-                key={i}
-                item={it}
-                value={it.t === 'custom' ? undefined : valueOf(it.sec, it.field)}
-                onChange={(v) => { if (it.t !== 'custom') setValue(it.sec, it.field, v); }}
-              />
-            ))}
-          </div>
-        ))}
+        {section.groups.map((g, gi) => {
+          const customOnly = g.items.length === 1 && g.items[0].t === 'custom';
+          const rows = g.items.map((it, i) => (
+            <ItemRow
+              key={i}
+              item={it}
+              value={it.t === 'custom' ? undefined : valueOf(it.sec, it.field)}
+              onChange={(v) => { if (it.t !== 'custom') setValue(it.sec, it.field, v); }}
+            />
+          ));
+          // 自定义面板自带标题与行结构，不再套设置分组容器
+          if (customOnly) return <div key={gi} className="settings-custom">{rows}</div>;
+          return (
+            <div key={gi}>
+              {g.title && <h4>{g.title}</h4>}
+              <div className="settings-group">{rows}</div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 
   if (settings.open.panel === 'modal') {
     return (
-      <Modal
-        className="settings-modal"
-        title="设置"
-        width={880}
-        open={open}
-        forceRender
-        onCancel={onClose}
-        footer={null}
-        destroyOnHidden
-      >
-        {body}
-      </Modal>
+      <AntdTheme>
+        <Modal
+          className="settings-modal"
+          title="设置"
+          width={860}
+          open={open}
+          forceRender
+          onCancel={onClose}
+          footer={null}
+          destroyOnHidden
+        >
+          {body}
+        </Modal>
+      </AntdTheme>
     );
   }
 
   return (
-    <Drawer className="settings-drawer" title="设置" placement="right" width={760} open={open} forceRender onClose={onClose}>
-      {body}
-    </Drawer>
+    <AntdTheme>
+      <Drawer className="settings-drawer" title="设置" placement="right" width={860} open={open} forceRender onClose={onClose}>
+        {body}
+      </Drawer>
+    </AntdTheme>
   );
 }
 
