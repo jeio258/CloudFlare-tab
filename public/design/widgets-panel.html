@@ -130,6 +130,43 @@
   .wp-footnote i{width:6px; height:6px; border-radius:50%; background:#c7d2e3; display:inline-block}
   .wp-footnote i.on{background:var(--accent)}
 
+  /* 新增组件微型预览 */
+  .m-todo{display:flex; flex-direction:column; gap:4px}
+  .m-todo .r{display:flex; align-items:center; gap:5px; font-size:8.5px; line-height:11px; color:#31415b; min-width:0}
+  .m-todo .box{width:9px; height:9px; border-radius:3px; border:1px solid #c7d2e2; display:flex; align-items:center; justify-content:center; font-size:7px; font-style:normal; flex:none; background:#fff; color:#fff}
+  .m-todo .box.on{background:var(--accent); border-color:var(--accent)}
+  .m-pomo{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px}
+  .m-pomo .ring{width:40px; height:40px; border-radius:50%; background:conic-gradient(var(--accent) 0 72%, #e3e9f3 72% 100%); display:flex; align-items:center; justify-content:center; position:relative}
+  .m-pomo .ring::before{content:""; position:absolute; inset:4px; border-radius:50%; background:#f6f8fc}
+  .m-pomo .ring span{position:relative; font-size:8.5px; font-weight:700; color:#243247; font-variant-numeric:tabular-nums}
+  .m-world{display:flex; flex-direction:column; gap:4px}
+  .m-world .r{display:flex; align-items:center; justify-content:space-between; font-size:8.5px; line-height:11px; color:#31415b}
+  .m-world b{font-size:9px; font-weight:650; color:#111827; font-variant-numeric:tabular-nums}
+  .m-analog{align-items:center; justify-content:center}
+  .mini-clock{position:relative; width:44px; height:44px; border-radius:50%; border:1.5px solid #dbe3ef; background:#fff; display:block}
+  .mini-clock i{position:absolute; left:50%; bottom:50%; transform-origin:50% 100%; border-radius:999px; background:#1f2937; display:block}
+  .mini-clock .h{width:2px; height:12px; margin-left:-1px; transform:rotate(55deg)}
+  .mini-clock .m{width:1.5px; height:16px; margin-left:-0.75px; transform:rotate(-40deg)}
+  .mini-clock .s{width:1px; height:18px; margin-left:-0.5px; background:var(--accent); transform:rotate(70deg)}
+  .m-progress{display:flex; flex-direction:column; gap:2px}
+  .m-progress .row{display:flex; justify-content:space-between; font-size:7.5px; line-height:9px; color:#5b6b82}
+  .m-progress .row b{font-weight:650; color:#31415b}
+  .m-progress .bar{height:3px; border-radius:999px; background:#e4eaf4; overflow:hidden; margin-bottom:1px}
+  .m-progress .bar i{display:block; height:100%; border-radius:999px; background:var(--accent)}
+  .m-calc{display:flex; flex-direction:column; gap:3px}
+  .m-calc .keys{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:1px}
+  .m-calc .keys i{height:11px; border-radius:3px; background:#fff; border:1px solid #e2e9f3; font-style:normal; font-size:7px; display:flex; align-items:center; justify-content:center; color:#5b6b82}
+  .m-unit{display:flex; flex-direction:column; gap:4px}
+  .m-unit .row{display:flex; justify-content:space-between; font-size:8px; line-height:10px; color:#31415b}
+  .m-unit b{font-size:8.5px; font-weight:650; color:#111827}
+  .m-date{display:flex; flex-direction:column; gap:4px; align-items:stretch}
+  .m-date .pill{font-size:8px; line-height:11px; padding:2px 5px; border-radius:5px; background:#fff; border:1px solid #e2e9f3; color:#5b6b82; font-variant-numeric:tabular-nums}
+  .m-date .mini-strong{font-size:9px}
+  .m-qr{flex-direction:row; align-items:center; justify-content:center; gap:8px}
+  .m-qr .qr-box{width:42px; height:42px; border-radius:5px; background:#fff; border:1px solid #e2e9f3; background-image:linear-gradient(90deg,#1f2937 50%,transparent 50%),linear-gradient(#1f2937 50%,transparent 50%); background-size:7px 7px; background-position:3px 3px; opacity:.85; flex:none}
+  .m-pass{display:flex; flex-direction:column; justify-content:center; gap:4px}
+  .m-pass .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9px; line-height:12px; font-weight:600; color:#243247; background:#fff; border:1px solid #e2e9f3; border-radius:5px; padding:4px 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+
   .demo-toast{
     position:fixed; left:50%; top:20px; transform:translate(-50%, -8px); opacity:0; pointer-events:none;
     background:rgb(18 22 32 / .9); color:#fff; border-radius:999px; padding:7px 14px; font-size:12px; font-weight:500;
@@ -161,7 +198,7 @@
   <section class="wp-panel" id="panel" aria-label="小组件面板">
     <header class="wp-head">
       <div>
-        <div class="wp-title">小组件 <em>10</em></div>
+        <div class="wp-title">小组件 <em>21</em></div>
         <div class="wp-sub">点击任意卡片或 ＋ 添加到首页</div>
       </div>
       <button class="wp-close" id="closeBtn" type="button" aria-label="关闭小组件面板" title="关闭">
@@ -273,6 +310,104 @@
             <div class="out">Search suggestions</div>
           </div>
           <div class="wp-foot"><span class="wp-name">翻译</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+
+        <!-- 11. 待办清单 -->
+        <button class="wp-tile" type="button" data-name="待办清单" aria-label="添加小组件：待办清单">
+          <div class="wp-preview m-todo">
+            <div class="r"><i class="box on">✓</i><span style="text-decoration:line-through;opacity:.5">完成周报</span></div>
+            <div class="r"><i class="box"></i><span>买牛奶</span></div>
+            <div class="r"><i class="box"></i><span>预约体检</span></div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">待办清单</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 12. 番茄钟 -->
+        <button class="wp-tile" type="button" data-name="番茄钟" aria-label="添加小组件：番茄钟">
+          <div class="wp-preview m-pomo">
+            <div class="ring"><span>25:00</span></div>
+            <div class="mini-muted" style="text-align:center">专注 · 番茄钟</div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">番茄钟</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 13. 世界时钟 -->
+        <button class="wp-tile" type="button" data-name="世界时钟" aria-label="添加小组件：世界时钟">
+          <div class="wp-preview m-world">
+            <div class="r"><span>北京</span><b>09:30</b></div>
+            <div class="r"><span>东京</span><b>10:30</b></div>
+            <div class="r"><span>伦敦</span><b>02:30</b></div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">世界时钟</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 14. 模拟时钟 -->
+        <button class="wp-tile" type="button" data-name="模拟时钟" aria-label="添加小组件：模拟时钟">
+          <div class="wp-preview m-analog">
+            <span class="mini-clock"><i class="h"></i><i class="m"></i><i class="s"></i></span>
+          </div>
+          <div class="wp-foot"><span class="wp-name">模拟时钟</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 15. 时间进度 -->
+        <button class="wp-tile" type="button" data-name="时间进度" aria-label="添加小组件：时间进度">
+          <div class="wp-preview m-progress">
+            <div class="row"><span>2026 年</span><b>86%</b></div>
+            <div class="bar"><i style="width:86%"></i></div>
+            <div class="row"><span>本月</span><b>52%</b></div>
+            <div class="bar"><i style="width:52%"></i></div>
+            <div class="row"><span>本周</span><b>64%</b></div>
+            <div class="bar"><i style="width:64%"></i></div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">时间进度</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 16. 每日诗词 -->
+        <button class="wp-tile" type="button" data-name="每日诗词" aria-label="添加小组件：每日诗词">
+          <div class="wp-preview m-yiyin">
+            <div class="q">“春眠不觉晓，处处闻啼鸟”</div>
+            <div class="mini-line" style="width:70%"></div>
+            <div class="src">—— 孟浩然《春晓》</div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">每日诗词</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 17. 计算器 -->
+        <button class="wp-tile" type="button" data-name="计算器" aria-label="添加小组件：计算器">
+          <div class="wp-preview m-calc">
+            <div class="mini-muted">12 × 8</div>
+            <div class="mini-strong" style="font-size:16px;line-height:18px">= 96</div>
+            <div class="keys"><i>7</i><i>8</i><i>9</i><i>÷</i></div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">计算器</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 18. 单位换算 -->
+        <button class="wp-tile" type="button" data-name="单位换算" aria-label="添加小组件：单位换算">
+          <div class="wp-preview m-unit">
+            <div class="row"><span>1 km</span><b>0.6214 mi</b></div>
+            <div class="row"><span>25 °C</span><b>77 °F</b></div>
+            <div class="row"><span>1 GB</span><b>1024 MB</b></div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">单位换算</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 19. 日期计算 -->
+        <button class="wp-tile" type="button" data-name="日期计算" aria-label="添加小组件：日期计算">
+          <div class="wp-preview m-date">
+            <div class="pill">2027-01-01</div>
+            <div class="pill">2027-01-31</div>
+            <div class="mini-strong" style="text-align:center">相差 30 天</div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">日期计算</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 20. 二维码 -->
+        <button class="wp-tile" type="button" data-name="二维码" aria-label="添加小组件：二维码">
+          <div class="wp-preview m-qr">
+            <span class="qr-box"></span>
+            <span class="mini-muted">输入内容生成</span>
+          </div>
+          <div class="wp-foot"><span class="wp-name">二维码</span><span class="wp-plus" aria-hidden="true">+</span></div>
+        </button>
+        <!-- 21. 随机密码 -->
+        <button class="wp-tile" type="button" data-name="随机密码" aria-label="添加小组件：随机密码">
+          <div class="wp-preview m-pass">
+            <div class="code">k9#TzQ2@mX7pL4vR</div>
+            <div class="mini-muted">16 位强密码</div>
+          </div>
+          <div class="wp-foot"><span class="wp-name">随机密码</span><span class="wp-plus" aria-hidden="true">+</span></div>
         </button>
       </div>
 

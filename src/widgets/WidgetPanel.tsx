@@ -97,6 +97,95 @@ function WidgetPreview({ kind }: { kind: string }) {
           <div className="out">Search suggestions</div>
         </div>
       );
+    case 'todo':
+      return (
+        <div className="wp-preview m-todo">
+          {['完成周报', '买牛奶', '预约体检'].map((text, i) => (
+            <div className="r" key={text}>
+              <i className={i === 0 ? 'box on' : 'box'}>{i === 0 ? '✓' : ''}</i>
+              <span style={{ textDecoration: i === 0 ? 'line-through' : 'none', opacity: i === 0 ? 0.5 : 1 }}>{text}</span>
+            </div>
+          ))}
+        </div>
+      );
+    case 'pomodoro':
+      return (
+        <div className="wp-preview m-pomo">
+          <div className="ring"><span>25:00</span></div>
+          <div className="mini-muted" style={{ textAlign: 'center' }}>专注 · 番茄钟</div>
+        </div>
+      );
+    case 'worldclock':
+      return (
+        <div className="wp-preview m-world">
+          <div className="r"><span>北京</span><b>09:30</b></div>
+          <div className="r"><span>东京</span><b>10:30</b></div>
+          <div className="r"><span>伦敦</span><b>02:30</b></div>
+        </div>
+      );
+    case 'analogclock':
+      return (
+        <div className="wp-preview m-analog">
+          <span className="mini-clock"><i className="h" /><i className="m" /><i className="s" /></span>
+        </div>
+      );
+    case 'progress':
+      return (
+        <div className="wp-preview m-progress">
+          <div className="row"><span>2026 年</span><b>86%</b></div>
+          <div className="bar"><i style={{ width: '86%' }} /></div>
+          <div className="row"><span>本月</span><b>52%</b></div>
+          <div className="bar"><i style={{ width: '52%' }} /></div>
+          <div className="row"><span>本周</span><b>64%</b></div>
+          <div className="bar"><i style={{ width: '64%' }} /></div>
+        </div>
+      );
+    case 'poem':
+      return (
+        <div className="wp-preview m-yiyin">
+          <div className="q">“春眠不觉晓，处处闻啼鸟”</div>
+          <div className="mini-line" style={{ width: '70%' }} />
+          <div className="src">—— 孟浩然《春晓》</div>
+        </div>
+      );
+    case 'calculator':
+      return (
+        <div className="wp-preview m-calc">
+          <div className="mini-muted">12 × 8</div>
+          <div className="mini-strong" style={{ fontSize: 16, lineHeight: '18px' }}>= 96</div>
+          <div className="keys"><i>7</i><i>8</i><i>9</i><i>÷</i></div>
+        </div>
+      );
+    case 'unitconvert':
+      return (
+        <div className="wp-preview m-unit">
+          <div className="row"><span>1 km</span><b>0.6214 mi</b></div>
+          <div className="row"><span>25 °C</span><b>77 °F</b></div>
+          <div className="row"><span>1 GB</span><b>1024 MB</b></div>
+        </div>
+      );
+    case 'datecalc':
+      return (
+        <div className="wp-preview m-date">
+          <div className="pill">2027-01-01</div>
+          <div className="pill">2027-01-31</div>
+          <div className="mini-strong" style={{ textAlign: 'center' }}>相差 30 天</div>
+        </div>
+      );
+    case 'qrcode':
+      return (
+        <div className="wp-preview m-qr">
+          <span className="qr-box" />
+          <span className="mini-muted">输入内容生成</span>
+        </div>
+      );
+    case 'passwordgen':
+      return (
+        <div className="wp-preview m-pass">
+          <div className="code">k9#TzQ2@mX7pL4vR</div>
+          <div className="mini-muted">16 位强密码</div>
+        </div>
+      );
     default:
       return <div className="wp-preview" />;
   }

@@ -6,7 +6,7 @@ import { readJson, readRaw, writeJson, writeRaw } from '../lib/storage';
 import type { Engine, Group, Settings } from '../model/types';
 
 /** 快照结构版本：结构变化时递增，pull 侧按版本做兼容 */
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 
 /** 小组件本地内容（便签/倒计时/内嵌页）随快照一起备份 */
 interface WidgetSnapshot {
@@ -15,6 +15,8 @@ interface WidgetSnapshot {
   iframe: string;
   /** 搜索历史（纯文本） */
   searchHistory: string[];
+  /** 待办清单（可选：旧快照缺失时不覆盖本地） */
+  todo?: unknown;
 }
 
 interface CloudSnapshot {
@@ -26,13 +28,14 @@ interface CloudSnapshot {
   widgets: WidgetSnapshot;
 }
 
-const WIDGET_KEYS = { note: 'note', countdown: 'countdown', iframe: 'iframe', searchHistory: 'search-history' } as const;
+const WIDGET_KEYS = { note: 'note', countdown: 'countdown', iframe: 'iframe', searchHistory: 'search-history', todo: 'todo' } as const;
 
 const collectWidgets = (): WidgetSnapshot => ({
   note: readRaw(WIDGET_KEYS.note) ?? '',
   countdown: readJson<unknown>(WIDGET_KEYS.countdown, null),
   iframe: readRaw(WIDGET_KEYS.iframe) ?? '',
   searchHistory: readJson<string[]>(WIDGET_KEYS.searchHistory, []),
+  todo: readJson<unknown>(WIDGET_KEYS.todo, []),
 });
 
 const applyWidgets = (widgets: WidgetSnapshot | undefined) => {
@@ -41,6 +44,10 @@ const applyWidgets = (widgets: WidgetSnapshot | undefined) => {
   writeJson(WIDGET_KEYS.countdown, widgets.countdown ?? null);
   writeRaw(WIDGET_KEYS.iframe, typeof widgets.iframe === 'string' ? widgets.iframe : '');
   writeJson(WIDGET_KEYS.searchHistory, Array.isArray(widgets.searchHistory) ? widgets.searchHistory.slice(0, 10) : []);
+  // 新字段待办清单：旧快照没有该字段时保留本地数据
+  if (widgets.todo !== undefined) {
+    writeJson(WIDGET_KEYS.todo, Array.isArray(widgets.todo) ? widgets.todo.slice(0, 200) : []);
+  }
 };
 
 /** 当前本地状态 → 云端快照（卡片/分组/当前分组/全部设置/搜索引擎/小组件内容） */
@@ -72,7 +79,7 @@ export const clearCloud = () =>
     activeGroup: '',
     settings: DEFAULT_SETTINGS,
     engines: DEFAULT_ENGINES,
-    widgets: { note: '', countdown: null, iframe: '', searchHistory: [] },
+    widgets: { note: '', countdown: null, iframe: '', searchHistory: [], todo: [] },
   });
 
 /** 拉取云端快照并写入本地；缺字段由归一化兜底，无数据时返回原因且不改本地 */
