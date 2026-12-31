@@ -8,6 +8,7 @@ import { Reset } from './Reset';
 import { Wallpapers } from './Wallpapers';
 import { Version } from './Version';
 import { CardStyles } from './CardStyles';
+import { AccountEntry } from './AccountEntry';
 
 export const CUSTOMS: Record<CustomKind, ComponentType> = {
   engines: Engines,
@@ -18,4 +19,5 @@ export const CUSTOMS: Record<CustomKind, ComponentType> = {
   wallpapers: Wallpapers,
   version: Version,
   cardStyles: CardStyles,
+  account: AccountEntry,
 };

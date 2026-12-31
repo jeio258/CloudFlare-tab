@@ -28,7 +28,8 @@
 | 卡片/分享页的标题与图标取值 | `src/layout/cards/cardLink.ts` 的 `titleOf`、`iconOf`（只要求最小结构） | CardGrid、FolderPanel、SharePage |
 | 图标兜底源 URL | `src/shared/icons.ts` | `worker/lib/site.ts`、`layout/cards/letterIcon.ts` |
 | 控制台接口路径 | `src/console/api.ts` | useConsoleData、ConsolePage、RowActions、views |
-| 账号校验规则与文案（用户名/密码/邮箱/验证码） | `src/shared/rules.ts` | `worker/lib/validate.ts`、`settings/UserPanel.tsx` 表单 |
+| 账号校验规则与文案（用户名/密码/邮箱/验证码） | `src/shared/rules.ts` | `worker/lib/validate.ts`、`pages/UserCenter.tsx` 表单 |
+| 用户中心独立页面 | `src/pages/UserCenter.tsx`（路由 `/user`）；设置 → 主界面顶部 `customs/AccountEntry.tsx` 入口；右上角头像打开设置 | `main.tsx`、`Corners.tsx`、`schema.ts` |
 
 ## 后端
 

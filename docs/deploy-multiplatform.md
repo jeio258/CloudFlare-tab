@@ -19,6 +19,7 @@ docker/entrypoint.sh     Docker：workerd 本地 + 本地 D1（/data 卷）
 |---|---|---|
 | `/api/*` | 接口 | 只有这一前缀走 Functions / Worker API |
 | `/console` | 控制台 | SPA 路由 |
+| `/user` | 用户中心 | SPA 路由（独立页面） |
 | `/s/<code>` | 分享页 | SPA 路由 |
 | `/p/<slug>` | 自定义页面 | SPA 路由 |
 | `/assets/*` | 构建产物 | 静态直出 |

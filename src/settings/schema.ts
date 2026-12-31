@@ -11,7 +11,7 @@ export type Item =
   | { t: 'input'; sec: Sec; field: string; label: string; hint?: string }
   | { t: 'custom'; kind: CustomKind; label: string };
 
-export type CustomKind = 'engines' | 'groups' | 'migrate' | 'share' | 'version' | 'reset' | 'wallpapers' | 'cardStyles';
+export type CustomKind = 'engines' | 'groups' | 'migrate' | 'share' | 'version' | 'reset' | 'wallpapers' | 'cardStyles' | 'account';
 
 interface Section { key: string; label: string; groups: { title?: string; items: Item[] }[] }
 
@@ -30,6 +30,7 @@ export const SECTIONS: Section[] = [
   {
     key: 'main', label: '主界面',
     groups: [
+      { items: [{ t: 'custom', kind: 'account', label: '用户中心' }] },
       { title: '网格与卡片', items: [
         num('layout', 'cardRadius', '圆角', 0, 40),
         num('layout', 'cardGap', '间距', 0, 80),

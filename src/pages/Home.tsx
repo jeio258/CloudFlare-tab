@@ -8,7 +8,6 @@ import { Corners } from '../layout/Corners';
 import { lazy, Suspense } from 'react';
 const SettingsDrawer = lazy(() => import('../settings/Drawer').then((m) => ({ default: m.SettingsDrawer })));
 const CardModal = lazy(() => import('../settings/CardModal').then((m) => ({ default: m.CardModal })));
-const UserPanel = lazy(() => import('../settings/UserPanel').then((m) => ({ default: m.UserPanel })));
 const WidgetPanel = lazy(() => import('../widgets/WidgetPanel').then((m) => ({ default: m.WidgetPanel })));
 const StylePrimer = lazy(() => import('../ui/StylePrimer'));
 import { Announcement } from '../layout/Announcement';
@@ -73,7 +72,6 @@ export function Home() {
   }, []);
   const setActiveGroup = useApp((s) => s.setActiveGroup);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [editing, setEditing] = useState<CardItem | null>(null);
@@ -259,16 +257,14 @@ export function Home() {
       <Dock />
       <Corners
         onPanel={() => setWidgetOpen(true)}
-        onUser={() => setUserOpen(true)}
-        onBatch={() => setBatchSignal((n) => n + 1)}
         onSettings={() => setSettingsOpen(true)}
+        onBatch={() => setBatchSignal((n) => n + 1)}
       />
       {warm && <Suspense fallback={null}><StylePrimer /></Suspense>}
       <Suspense fallback={settingsOpen ? <PanelSkeleton side /> : null}>
         {/* 空闲后预挂载（关闭态在屏幕外、不渲染骨架）；点击即刻打开 */}
         {(warm || settingsOpen) && <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />}
         {cardOpen && <CardModal open card={editing} onClose={() => setCardOpen(false)} />}
-        {userOpen && <UserPanel open onClose={() => setUserOpen(false)} />}
         {widgetOpen && <WidgetPanel open onClose={() => setWidgetOpen(false)} />}
       </Suspense>
       <Announcement

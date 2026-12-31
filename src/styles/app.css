@@ -228,7 +228,6 @@ button.tab{font-family:inherit}
 .corner.tl{left:16px;top:16px}
 .corner.tr{right:16px;top:16px}
 .corner.bl{left:16px;bottom:16px;flex-direction:column}
-.corner.br{right:16px;bottom:16px;flex-direction:column}
 .ctl{width:32px;height:32px;border:1px solid var(--surface-glass-border);border-radius:10px;background:var(--surface-glass);color:var(--fg);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgb(0 0 0 / .12);
   display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .18s var(--ease),transform .18s var(--ease)}

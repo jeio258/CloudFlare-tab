@@ -2,7 +2,6 @@
 const PANELS = [
   () => import('../settings/Drawer'),
   () => import('../settings/CardModal'),
-  () => import('../settings/UserPanel'),
   () => import('../widgets/WidgetPanel'),
   () => import('../layout/cards/BatchEditModal'),
 ];
