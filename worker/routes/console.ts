@@ -209,7 +209,7 @@ export const mailTest = (ctx: Ctx) =>
   withAdmin(ctx, async () => {
     const recipient = String(ctx.body.recipient ?? '').trim();
     if (!isEmail(recipient)) return fail(400, '收件邮箱格式不正确');
-    const r = await sendMail(ctx.env, { to: recipient, subject: '临渊羡鱼 tab 测试邮件', text: '这是一封来自控制台的测试邮件。' });
+    const r = await sendMail(ctx.env, { to: recipient, subject: 'StartTab 测试邮件', text: '这是一封来自控制台的测试邮件。' });
     return r.ok ? ok(null, '测试邮件已发送') : fail(400, r.reason);
   });
 
@@ -223,7 +223,7 @@ export const wallpaperTest = (ctx: Ctx) =>
     try {
       const resp = await fetch(target, {
         signal: ctrl.signal,
-        headers: { 'user-agent': 'Mozilla/5.0 (compatible; GoTabBot/2.0)' },
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; StartTabBot/2.0)' },
       });
       return ok({ ok: resp.ok, status: resp.status, contentType: resp.headers.get('content-type') ?? '' });
     } catch (e) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>临渊羡鱼 · 移动端 UI 设计稿</title>
+<title>StartTab · 移动端 UI 设计稿</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -422,15 +422,14 @@ a{color:inherit}
 <body>
 
 <header class="hero">
-  <p class="eyebrow">CLOUDFLARE-TAB / MOBILE UI BLUEPRINT</p>
-  <h1>临渊羡鱼 · 移动端 UI 设计稿</h1>
-  <p class="lead">面向手机浏览器 / 新标签页的移动端适配方案：保留壁纸、时钟、搜索、分组卡片、21 个小组件、设置、用户中心与卡片编辑等全部功能的前提下，把桌面端的悬浮四角、右侧抽屉、上下文菜单和固定列宽改为触控优先的布局与底部面板。</p>
+  <p class="eyebrow">STARTTAB / MOBILE UI DESIGN</p>
+  <h1>StartTab · 移动端 UI 设计稿</h1>
+  <p class="lead">面向手机浏览器的新标签页界面设计，覆盖首页、搜索、功能面板、设置、卡片编辑、用户中心与空状态等页面。桌面端布局保持不变。</p>
   <div class="badges">
     <span class="badge">基准视口 <b>390 × 844</b></span>
     <span class="badge">触控目标 <b>≥ 44 px</b></span>
     <span class="badge">安全区 <b>safe-area-inset</b></span>
     <span class="badge">面板形态 <b>全屏页 / 底部抽屉</b></span>
-    <span class="badge">旧设计稿已移除 · 本稿为新蓝图</span>
   </div>
 </header>
 
@@ -453,7 +452,7 @@ a{color:inherit}
 <main class="canvas">
   <div class="section-head">
     <h2>关键页面</h2>
-    <p>所有画面均为 390 × 844 真实比例；圆角矩形代表可点击，底部面板均预留 Home 指示条与安全区。</p>
+    <p>画面尺寸为 390 × 844，底部面板均预留安全区。</p>
   </div>
 
   <div class="frames">
@@ -674,7 +673,7 @@ a{color:inherit}
                   <div class="preview w-todo">
                     <div class="t"><span class="box on"></span>整理书签</div>
                     <div class="t"><span class="box"></span>更新导航页</div>
-                    <div class="t"><span class="box"></span>查看设计稿</div>
+                    <div class="t"><span class="box"></span>查看文档</div>
                   </div>
                   <div class="wname">待办清单 <span class="plus">＋</span></div>
                 </div>
@@ -748,7 +747,7 @@ a{color:inherit}
                 <div class="set-tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/></svg></span><span class="tt"><b>导入与备份</b><small>书签 / JSON / 旧版</small></span></div>
                 <div class="set-tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 7.2M4 5v5h5"/></svg></span><span class="tt"><b>重置回退</b><small>恢复默认</small></span></div>
                 <div class="set-tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.2 10.9 6.6-3.8M8.2 13.1l6.6 3.8"/></svg></span><span class="tt"><b>个性分享</b><small>分享码 / 开关</small></span></div>
-                <div class="set-tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="tt"><b>版本说明</b><small>v1.0.0</small></span></div>
+                <div class="set-tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="tt"><b>关于</b><small>项目信息与仓库</small></span></div>
               </div>
               <div class="set-foot-note">共 16 个设置分区 · 点击进入详情</div>
             </div>
@@ -983,7 +982,7 @@ a{color:inherit}
 <section class="specs" id="specs">
   <div class="section-head">
     <h2>移动端设计规范</h2>
-    <p>所有实现以本稿为唯一移动端蓝图；旧设计稿与过渡产物已清理。</p>
+    <p>以下为移动端实现与验收规范。</p>
   </div>
 
   <div class="spec-grid">
@@ -1054,13 +1053,13 @@ a{color:inherit}
   </table>
 
   <div class="spec-foot">
-    <span>设计稿文件：public/design/mobile-ui.html · 预览：/design/mobile-ui</span>
-    <span>配套实现：移动端 CSS 断点 ≤ 768px + 安全区 polyfill + 底部抽屉交互</span>
+    <span>文件：public/design/mobile-ui.html · 预览：/design/mobile-ui</span>
+    <span>实现范围：≤768px 响应式布局、安全区适配与移动端交互</span>
   </div>
 </section>
 
 <script>
-// 为每个手机框注入统一状态栏、灵动岛与 Home 指示条，保持设计稿结构简洁
+// 为每个手机框注入状态栏、顶部开孔与 Home 指示条
 (function () {
   var statusHtml = '<div class="statusbar"><span>9:41</span><span class="status-icons">' +
     '<svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>' +

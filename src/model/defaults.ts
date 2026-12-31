@@ -58,7 +58,7 @@ export const DEFAULT_DATA: AppData = {
   settings: DEFAULT_SETTINGS,
 };
 
-/** 默认搜索引擎与 iori-nav 保持一致（Google / Baidu / Bing / Github） */
+/** 默认搜索引擎：Google / Baidu / Bing / Github */
 export const DEFAULT_ENGINES: Engine[] = [
   { key: 'google', name: 'Google', icon: '/engines/google.svg', url: 'https://www.google.com/search?q=' },
   { key: 'baidu', name: 'Baidu', icon: '/engines/baidu.svg', url: 'https://www.baidu.com/s?wd=' },

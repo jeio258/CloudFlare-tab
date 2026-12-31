@@ -1,7 +1,7 @@
 services:
   tab:
     build: .
-    image: cloudflare-tab:local
+    image: starttab:local
     ports:
       - "8080:8080"
     environment:

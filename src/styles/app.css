@@ -8,9 +8,9 @@
   --text-shadow:0 2px 6px rgb(0 0 0 / 20%);
   --search-w:560px; --search-h:46px; --search-radius:16px;
   --search-btn-h:36px; --clock-align:center; --search-align:center;
-  /* iori-nav 搜索栏色彩变量（搜索栏 UI 对标 iori） */
-  --iori-primary-200:#c3d0e3; --iori-primary-400:#6c8fba; --iori-primary-600:#305580; --iori-primary-700:#254267;
-  --iori-gray-200:#e5e7eb; --iori-gray-400:#9ca3af; --iori-gray-600:#4b5563; --iori-gray-800:#1f2937; --iori-gray-900:#111827;
+  /* 搜索栏色彩变量 */
+  --search-primary-200:#c3d0e3; --search-primary-400:#6c8fba; --search-primary-600:#305580; --search-primary-700:#254267;
+  --search-gray-200:#e5e7eb; --search-gray-400:#9ca3af; --search-gray-600:#4b5563; --search-gray-800:#1f2937; --search-gray-900:#111827;
   --wall-brightness:0.8; --wall-blur:0px;
   --top-h:30px; --top-gap:32px; --name-size:14px; --name-shadow:none; --card-blur:none;
   --hover-lift:translateY(-2px); --hover-shadow:0 10px 24px rgb(0 0 0 / 16%);
@@ -92,17 +92,17 @@ button,input,select,textarea{font-family:inherit}
 .search .engine:hover{background:rgb(0 0 0 / 6%)}
 .search .engine img{width:20px;height:20px;border-radius:6px}
 .search input{flex:1;height:var(--search-btn-h);border:0;outline:0;background:transparent;
-  font-size:13.5px;color:var(--iori-gray-800);padding:0 2px}
-.search input::placeholder{color:var(--iori-gray-400)}
+  font-size:13.5px;color:var(--search-gray-800);padding:0 2px}
+.search input::placeholder{color:var(--search-gray-400)}
 .search .submit{width:36px;height:var(--search-btn-h);border:0;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;
-  cursor:pointer;color:#fff;background:var(--iori-primary-600);box-shadow:0 6px 14px rgb(48 85 128 / .32);
+  cursor:pointer;color:#fff;background:var(--search-primary-600);box-shadow:0 6px 14px rgb(48 85 128 / .32);
   transition:background .15s ease,transform .15s ease}
-.search .submit:hover{background:var(--iori-primary-700)}
+.search .submit:hover{background:var(--search-primary-700)}
 .search .multi{width:30px;height:var(--search-btn-h);border:0;border-radius:10px;background:transparent;
-  cursor:pointer;color:var(--iori-gray-600);font-size:15px;font-weight:700;transition:background .15s ease,color .15s ease}
+  cursor:pointer;color:var(--search-gray-600);font-size:15px;font-weight:700;transition:background .15s ease,color .15s ease}
 .search .multi:hover{background:rgb(57 157 255 / .12);color:#399dff}
 .search-hint{position:absolute;inset:4px 92px 4px 56px;display:flex;align-items:center;padding:0 10px;
-  font-size:12.5px;color:var(--iori-gray-600);background:rgb(255 255 255 / .9);border-radius:10px;
+  font-size:12.5px;color:var(--search-gray-600);background:rgb(255 255 255 / .9);border-radius:10px;
   pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:2}
 .search-panel{position:absolute;top:calc(100% + 6px);left:0;width:100%;background:var(--panel-bg);color:var(--panel-fg);
   border-radius:12px;border:1px solid var(--panel-border);
@@ -140,7 +140,7 @@ button,input,select,textarea{font-family:inherit}
 .card .title{font-size:var(--name-size);line-height:1.4;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--name-shadow)}
 .card .desc{font-size:var(--desc-size,11.5px);line-height:1.55;font-weight:500;color:rgb(17 24 39 / .74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ===== 卡片风格预设（迁移自 iori-nav：style1 横排图文 / style2 竖排卡片 / style3 导航方标） ===== */
+/* ===== 卡片风格预设：style1 横排图文 / style2 竖排卡片 / style3 导航方标 ===== */
 .card.style-1, .card.style-2{padding:10px 11px;align-items:stretch;gap:5px 8px;display:grid;overflow:hidden}
 .card.style-1{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon title" "desc desc" "links links"}
 .card.style-2{grid-template-columns:minmax(0,1fr);grid-template-areas:"icon" "title" "desc" "links";justify-items:center;text-align:center}
@@ -171,7 +171,7 @@ button,input,select,textarea{font-family:inherit}
 /* 风格三：无卡片底色，透明圆角原生图标 + 下方名称（跟随壁纸文字色） */
 .card.style-3{background:transparent !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;
   color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;text-align:center;transition:transform .2s ease}
-/* 方标：直接展示上游网站原图标，不包白框/不加背景/不加阴影，紧凑瓦片（同 iori style3） */
+/* 方标：直接展示网站原图标，无白框/背景/阴影，紧凑瓦片 */
 .card.style-3 .icon{width:40px;height:40px;padding:0;border-radius:10px;background:transparent;box-shadow:none;object-fit:contain}
 .card.style-3:hover .icon{box-shadow:none}
 .card.style-3 .title{display:block;width:100%;max-width:100%;font-size:12.5px;font-weight:500;line-height:1.35;color:inherit;
@@ -197,7 +197,7 @@ button,input,select,textarea{font-family:inherit}
   .card.style-1, .card.style-2{padding:9px;gap:4px 7px}
   .card .card-links{font-size:10px}
 }
-/* 添加按钮卡片：沿用原版 CF 的紧凑方形（单列 64×64，居中于所在列/行），其余卡片走新样式 */
+/* 添加按钮卡片：64×64 方形，居中于所在列/行 */
 .card.add{width:64px;height:64px;min-height:0;padding:0;justify-self:center;align-self:center;
   justify-content:center;border:1px dashed rgb(0 0 0 / 18%);background:rgb(255 255 255 / 55%);
   box-shadow:none;backdrop-filter:none;font-size:22px;font-weight:300;color:#5b6270;
@@ -266,7 +266,7 @@ button.tab{font-family:inherit}
 
 @keyframes tab-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
 
-/* 纯图标（方形）卡片：名称显示在卡片下方，与 GoTab 一致 */
+/* 纯图标卡片：名称显示在卡片下方 */
 .cards{transition:transform .26s ease, opacity .26s ease}
 
 /* 简约模式：隐藏 Dock；hideTop 时移除时钟与搜索 */

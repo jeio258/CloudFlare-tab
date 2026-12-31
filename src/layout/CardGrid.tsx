@@ -104,7 +104,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal, onBatch }: Props)
     return () => ro.disconnect();
   }, [padX, gap]);
 
-  // 卡片尺寸固定：图文/竖排跨 2 列，导航方标按 iori 的紧凑瓦片跨 1 列；三风格之外不再提供尺寸调整
+  // 卡片尺寸固定：图文/竖排跨 2 列，导航方标跨 1 列
   const spanOf = (c: CardItem) => (c.type === 'link' && activeCardStyle === 'style3' ? 1 : 2);
   const usedCols = group.cards.reduce((n, c) => n + spanOf(c), 0) + (layout.showAddButton ? 1 : 0);
   const gridCols = Math.max(1, Math.min(maxCols, usedCols));

@@ -3,7 +3,7 @@ import { newId } from './constants';
 import { faviconFallbackUrl } from '../shared/icons';
 import type { CardItem, Engine, Group, Settings } from './types';
 
-/** 导入解析后的卡片（书签 / 旧版 GoTab / 旧版 CloudFlare-tab 共用的中间结构） */
+/** 导入解析后的卡片（书签、旧版备份与 JSON 备份共用） */
 export interface ImportCard {
   type?: 'link' | 'folder';
   label: string;
@@ -30,7 +30,7 @@ export interface BackupData {
   settings: Settings;
 }
 
-/** 旧版 GoTab 数据解析结果：分组卡片 + 可迁移的引擎与设置分片 */
+/** 旧版备份数据解析结果：分组卡片 + 可迁移的引擎与设置分片 */
 export interface LegacyImport {
   groups: ImportGroup[];
   engines: Engine[];
@@ -145,7 +145,7 @@ export function resolveOverwriteData(data: BackupData): { groups: Group[]; activ
   return { groups: data.groups, activeGroup, settings: data.settings };
 }
 
-/** 旧版 GoTab 覆盖导入：整组重建 ID，卡片按统一转换函数生成 */
+/** 旧版数据覆盖导入：整组重建 ID，卡片按统一转换函数生成 */
 export function buildOverwriteGroups(incoming: ImportGroup[]): { groups: Group[]; activeGroup: string } {
   const groups = incoming.map((g) => ({
     id: newId(),

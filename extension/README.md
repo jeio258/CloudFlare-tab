@@ -1,6 +1,6 @@
-# 临渊羡鱼 · 新标签页 Chrome 扩展
+# StartTab · 新标签页 Chrome 扩展
 
-将 Chrome / Edge 新标签页替换为「临渊羡鱼」导航页，支持自定义站点地址（云端 Pages 或自建 Workers / Docker）。
+将 Chrome / Edge 新标签页替换为 StartTab 导航页，支持自定义站点地址（云端 Pages 或自建 Workers / Docker）。
 
 ## 安装
 
@@ -9,7 +9,7 @@
 3. 点击「加载已解压的扩展程序」，选择本目录（包含 `manifest.json` 的文件夹）。
 4. 新建标签页即可进入导航页；点击工具栏扩展图标可打开设置或导航页。
 
-也可以使用打包好的 `cloudflare-tab-chrome.zip` 解压后加载。
+也可以使用打包好的 `starttab-chrome.zip` 解压后加载。
 
 ## 说明
 
@@ -26,4 +26,4 @@
 npm run build:extension
 ```
 
-生成 `public/downloads/cloudflare-tab-chrome.zip` 与 `public/downloads/cloudflare-tab-extension.json`。
+生成 `public/downloads/starttab-chrome.zip` 与 `public/downloads/starttab-extension.json`。

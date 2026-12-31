@@ -68,7 +68,7 @@ export function Migrate() {
   const applySiteInfo = (cardId: string, info: SiteInfo): void => {
     const card = useApp.getState().groups.flatMap((g) => g.cards).find((c) => c.id === cardId);
     if (!card) return;
-    // 补全只覆盖描述与图标（对齐 iori：名称由用户维护，站点标题往往过长）；标题为空时才补
+    // 补全只覆盖描述与图标；标题仅在为空时补充，避免覆盖用户填写的名称
     const patch: Partial<CardItem> = {};
     const title = (info.title ?? '').trim();
     if (title && !(card.label ?? '').trim()) patch.label = title;
@@ -185,7 +185,7 @@ export function Migrate() {
     try {
       const text = await file.text();
       if (handleBackupText(text, file.name)) return;
-      // 选择的是旧版 GoTab 备份 JSON 时自动转入旧版导入确认
+      // 旧版备份 JSON 自动转入旧版导入确认
       const legacy = parseLegacyImport(text);
       if (legacy) {
         setPendingLegacy({ fileName: file.name, parsed: legacy });
@@ -210,7 +210,7 @@ export function Migrate() {
         return;
       }
       if (handleBackupText(text, file.name)) return;
-      toast.error('未识别到旧版 GoTab 数据（支持 GoTab 备份 JSON、persist:appData 缓存或旧版 groups/listData）');
+      toast.error('未识别到旧版备份数据（支持旧版备份 JSON、persist:appData 缓存或旧版 groups/listData）');
     } catch (err) {
       toast.error('旧版数据导入失败：' + (err as Error).message);
     }
@@ -260,7 +260,7 @@ export function Migrate() {
     toast.success(`已覆盖导入 ${groups.length} 个分组、${settingCount} 组设置`);
   };
 
-  /** 下拉/拖拽统一入口：按内容自动识别书签 HTML、旧版 GoTab 数据或 JSON 备份 */
+  /** 下拉/拖拽统一入口：按内容自动识别书签 HTML、旧版备份数据或 JSON 备份 */
   const handleAnyFile = async (file: File | null | undefined): Promise<void> => {
     if (!file || busy) return;
     try {
@@ -280,7 +280,7 @@ export function Migrate() {
         return;
       }
       if (handleBackupText(text, file.name)) return;
-      toast.error('无法识别文件：支持书签 .html、旧版 GoTab 数据或 JSON 备份');
+      toast.error('无法识别文件：支持书签 .html、旧版备份数据或 JSON 备份');
     } catch (err) {
       toast.error('读取文件失败：' + (err as Error).message);
     }
@@ -306,7 +306,7 @@ export function Migrate() {
     const blob = new Blob([JSON.stringify({ groups, activeGroup, settings }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `cloudflare-tab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `starttab-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
     toast.success('已导出备份 JSON');
@@ -328,8 +328,8 @@ export function Migrate() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
         </div>
         <b>上传书签 / 备份文件</b>
-        <span>拖拽到此，或点击选择文件（自动识别书签 HTML / 旧版 GoTab / JSON 备份）</span>
-        <div className="chips"><span className="chip">.html 书签</span><span className="chip">GoTab 旧版备份 / persist:appData</span><span className="chip">JSON 备份</span></div>
+        <span>拖拽到此，或点击选择文件（自动识别书签 HTML / 旧版备份数据 / JSON 备份）</span>
+        <div className="chips"><span className="chip">.html 书签</span><span className="chip">旧版备份 / persist:appData</span><span className="chip">JSON 备份</span></div>
         <input ref={bookmarkRef} type="file" accept=".html,.htm,.json,.txt,.data,text/html,application/json,text/plain" style={{ display: 'none' }}
           onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void handleAnyFile(f); }} />
       </div>
@@ -352,7 +352,7 @@ export function Migrate() {
         <input ref={backupRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleBackup} />
       </div>
       <div className="row">
-        <div><div className="label">迁入旧版 GoTab 数据</div><div className="hint">支持 GoTab 备份 JSON（appData.listData 与设置模块）、persist:appData 缓存、旧版 listData/groups</div></div>
+        <div><div className="label">迁入旧版备份数据</div><div className="hint">支持旧版备份 JSON（appData.listData 与设置模块）、persist:appData 缓存、旧版 listData/groups</div></div>
         <Button disabled={busy} onClick={() => legacyRef.current?.click()}>选择旧版数据文件</Button>
         <Button disabled={busy} onClick={importLocalLegacy}>读取当前站缓存</Button>
         <input ref={legacyRef} type="file" accept=".json,.txt,.data,application/json,text/plain" style={{ display: 'none' }} onChange={handleLegacy} />

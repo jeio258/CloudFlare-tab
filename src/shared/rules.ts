@@ -1,4 +1,4 @@
-/** 账号校验规则与文案：前端表单与 Worker 校验共用这一份（唯一真源） */
+/** 账号校验规则与文案：前端表单与 Worker 校验共用 */
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const USERNAME_RE = /^[a-zA-Z][a-zA-Z0-9_-]{2,19}$/;
 export const CODE_RE = /^\d{6}$/;

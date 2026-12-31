@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "gotab-v2",
+      "name": "starttab",
       "dependencies": {
         "antd": "^5.26.0",
         "react": "^19.2.0",

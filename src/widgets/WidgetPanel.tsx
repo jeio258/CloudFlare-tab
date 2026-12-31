@@ -7,7 +7,7 @@ import { toast } from '../ui/toast';
 import './WidgetPanel.css';
 import { useIsMobile } from '../lib/useMediaQuery';
 
-/** 小组件面板预览：与设计稿一致的静态微型预览，整卡点击添加到首页 */
+/** 小组件面板预览：静态微型预览，整卡点击添加到首页 */
 function WidgetPreview({ kind }: { kind: string }) {
   switch (kind) {
     case 'weather':

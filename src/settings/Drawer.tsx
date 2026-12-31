@@ -188,7 +188,7 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   migrate: '书签 / JSON / 旧版',
   reset: '恢复默认',
   share: '分享码 / 开关',
-  version: 'v1.0.0',
+  version: '项目信息与仓库',
 };
 
 const SECTION_ICON_PATHS: Record<string, string> = {

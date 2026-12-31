@@ -8,21 +8,21 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /**
- * GoTab 备份/云快照的模块键（见 orig GoTab persistedDataValidation）。
+ * 旧版备份/云快照的模块键。
  * 导出 JSON 与旧版 persist:* 缓存都是这些模块的集合。
  */
-const GO_TAB_MODULES = [
+const LEGACY_MODULES = [
   'home', 'openType', 'wallpaperTheme', 'swiper', 'clockAndDate', 'searchBar',
   'searchEngineData', 'card', 'appData', 'bottomArea', 'simpleMode', 'dock',
 ] as const;
-const MODULE_KEY_SET = new Set<string>(GO_TAB_MODULES);
+const MODULE_KEY_SET = new Set<string>(LEGACY_MODULES);
 
-/** 在任意包装层（state/data/snapshot/payload）里找出所有可识别的 GoTab 模块 */
+/** 在任意包装层（state/data/snapshot/payload）里找出所有可识别的旧版模块 */
 function collectModules(value: unknown, depth = 0, out: Record<string, unknown> = {}): Record<string, unknown> {
   if (depth > 5) return out;
   const cur = decodeJson(value);
   if (!isRecord(cur)) return out;
-  for (const key of GO_TAB_MODULES) {
+  for (const key of LEGACY_MODULES) {
     if (key in cur && !(key in out)) {
       const decoded = decodeJson(cur[key]);
       if (decoded !== null && decoded !== undefined) out[key] = decoded;
@@ -59,8 +59,8 @@ function openTargetOf(raw: unknown): ImportCard['openTarget'] {
   return undefined;
 }
 
-/** GoTab 卡片对象 → 通用 ImportCard（支持文件夹、内网/打开方式/自由坐标） */
-function cardFromGoTab(raw: unknown, depth = 0): ImportCard | null {
+/** 旧版卡片对象 → 通用 ImportCard（支持文件夹、内网/打开方式/自由坐标） */
+function cardFromLegacy(raw: unknown, depth = 0): ImportCard | null {
   if (!isRecord(raw) || depth > 4) return null;
   const type = str(raw.type);
   const icon = str(raw.icon);
@@ -69,7 +69,7 @@ function cardFromGoTab(raw: unknown, depth = 0): ImportCard | null {
     // 我方文件夹子项只有链接卡；嵌套文件夹拍平其链接
     const flat: ImportCard[] = [];
     const walk = (value: unknown) => {
-      const child = cardFromGoTab(value, depth + 1);
+      const child = cardFromLegacy(value, depth + 1);
       if (!child) return;
       if (child.type === 'folder') (child.children ?? []).forEach((c) => flat.push(c));
       else flat.push(child);
@@ -105,14 +105,14 @@ function cardFromGoTab(raw: unknown, depth = 0): ImportCard | null {
   return card;
 }
 
-/** 分组转换：GoTab { label, children } 与旧版 { name, cards } 都能解析 */
+/** 分组转换：兼容 { label, children } 与 { name, cards } 两种结构 */
 function groupFromRaw(raw: unknown, index: number): ImportGroup | null {
   if (!isRecord(raw)) return null;
   const name = str(raw.label) || str(raw.title) || str(raw.name) || `分组 ${index + 1}`;
   const rawList = Array.isArray(raw.cards)
     ? raw.cards
     : (Array.isArray(raw.children) ? raw.children : []);
-  const cards = rawList.map((c) => cardFromGoTab(c)).filter((c): c is ImportCard => c !== null);
+  const cards = rawList.map((c) => cardFromLegacy(c)).filter((c): c is ImportCard => c !== null);
   return { name, cards };
 }
 
@@ -146,7 +146,7 @@ function enginesFrom(modules: Record<string, unknown>): Engine[] {
   return out;
 }
 
-/** GoTab 备份模块 → 我方设置分片（只映射确定语义的字段，缺省不动当前设置） */
+/** 旧版备份模块 → 设置分片（只映射确定语义的字段，缺省不改当前设置） */
 function settingsFrom(modules: Record<string, unknown>): Partial<Record<keyof Settings, Record<string, unknown>>> {
   const out: Partial<Record<keyof Settings, Record<string, unknown>>> = {};
 
@@ -249,9 +249,9 @@ function countTree(cards: ImportCard[]): { cards: number; folders: number } {
 }
 
 /**
- * 解析旧版 GoTab 数据（备份 JSON / 云快照 / persist:appData 缓存）与旧版分组数据。
+ * 解析旧版备份数据（备份 JSON / 云快照 / persist:appData 缓存）与旧版分组数据。
  * 支持：
- * - GoTab 模块化备份：{ appData: { listData, freeDragListData, ... }, wallpaperTheme, searchEngineData, card, clockAndDate, ... }
+ * - 旧版模块化备份：{ appData: { listData, freeDragListData, ... }, wallpaperTheme, searchEngineData, card, clockAndDate, ... }
  * - 云快照包装：{ data: { ...modules }, timestamp }
  * - persist:appData / Redux 状态包装：{ appData: "<json string>", _persist: "..." } / { state: { listData } }
  * - 旧版分组：{ groups: [{ name, cards }] } 或直接 listData 数组
@@ -262,7 +262,7 @@ export function parseLegacyImport(rawText: string): LegacyImport | null {
   const modules = collectModules(root);
   let appData: Record<string, unknown> | null = isRecord(modules.appData) ? modules.appData : findAppData(root);
 
-  // 旧版 CloudFlare-tab 分支曾在 card.listData 下存卡片（兼容读取）
+  // 历史版本曾在 card.listData 下存卡片（兼容读取）
   if (!appData && isRecord(modules.card) && Array.isArray(modules.card.listData)) {
     appData = { listData: modules.card.listData };
   }
@@ -277,7 +277,7 @@ export function parseLegacyImport(rawText: string): LegacyImport | null {
         if (!isRecord(raw)) return null;
         // 自由拖拽区既可能是扁平卡片，也可能是带 children 的分组
         if (!str(raw.type) && Array.isArray(raw.children)) return null;
-        return cardFromGoTab(raw);
+        return cardFromLegacy(raw);
       })
       .filter((c): c is ImportCard => c !== null);
     if (freeCards.length) groups.push({ name: '自由拖拽', cards: freeCards });
@@ -293,7 +293,7 @@ export function parseLegacyImport(rawText: string): LegacyImport | null {
       if (rawList.length) {
         groups = rawList.map((raw, i) => groupFromRaw(raw, i)).filter((g): g is ImportGroup => g !== null);
       } else if (Array.isArray(root.cards)) {
-        const cards = root.cards.map((raw) => cardFromGoTab(raw)).filter((c): c is ImportCard => c !== null);
+        const cards = root.cards.map((raw) => cardFromLegacy(raw)).filter((c): c is ImportCard => c !== null);
         if (cards.length) groups = [{ name: str(root.name) || '导入的书签', cards }];
       }
     }
@@ -320,7 +320,7 @@ export function parseLegacyImport(rawText: string): LegacyImport | null {
 }
 
 /**
- * 读取当前站旧版 GoTab 缓存（localStorage 的 persist:appData / persist:* 模块或直接 appData）。
+ * 读取当前站旧版缓存（localStorage 的 persist:appData / persist:* 模块或直接 appData）。
  * 旧版以 persist:<模块名> 分片存储；同时兼容 IndexedDB 迁移后的普通 key。
  */
 export function collectLegacyStorageRaw(): string | null {

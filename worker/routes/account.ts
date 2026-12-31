@@ -59,7 +59,7 @@ export async function sendEmailCode(ctx: Ctx) {
 
   const sent = await sendMail(ctx.env, {
     to: email,
-    subject: 'GoTab 邮箱验证码',
+    subject: 'StartTab 邮箱验证码',
     text: `你的验证码是 ${code}，${CODE_TTL / 60000} 分钟内有效。如非本人操作请忽略。`,
   });
   // 邮件未配置属于配置问题而非服务器故障，返回业务错误并提示

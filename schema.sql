@@ -1,4 +1,4 @@
--- GoTab v2 数据模型（幂等）
+-- StartTab 数据模型（幂等）
 CREATE TABLE IF NOT EXISTS users(
   id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL,
   nickname TEXT DEFAULT '', email TEXT DEFAULT '', phone TEXT DEFAULT '', avatar TEXT DEFAULT '',

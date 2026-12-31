@@ -1,7 +1,7 @@
 import type { ImportCard, ImportGroup } from '../../model/transfer';
 
 /**
- * 解析书签 HTML（Chrome/Edge 导出，以及 GoTab 的「迁出为书签格式」）。
+ * 解析书签 HTML（Chrome/Edge 等浏览器导出格式）。
  * 用 DOMParser 递归按 DL 归属分组，兼容属性顺序、大小写、实体转义与嵌套目录。
  */
 export function parseBookmarkHtml(html: string): ImportGroup[] {

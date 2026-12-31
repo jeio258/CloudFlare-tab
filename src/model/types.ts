@@ -117,7 +117,7 @@ export interface LayoutSettings {
   keepEmpty: boolean;
   clickFeedback: boolean;
   sortMode: 'swap' | 'insert';
-  /* 卡片风格预设（迁移自 iori-nav）：只作用于链接卡片的图文形态 */
+  /* 卡片风格预设：只作用于链接卡片的图文形态 */
   cardStyle: CardStyle;
   cardAnim: 'none' | 'radial' | 'slideUp' | 'fadeIn' | 'slideLeft' | 'slideRight' | 'convergeIn' | 'flipIn';
   /** 卡片背景透明度 0-100（1-99 时启用毛玻璃） */

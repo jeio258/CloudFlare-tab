@@ -251,5 +251,5 @@ export const SECTIONS: Section[] = [
         { t: 'custom', kind: 'reset', label: '重置' },
       ] }] },
   { key: 'share', label: '个性分享', groups: [{ items: [{ t: 'custom', kind: 'share', label: '分享设置' }] }] },
-  { key: 'version', label: '版本说明', groups: [{ items: [{ t: 'custom', kind: 'version', label: '更新日志' }] }] },
+  { key: 'version', label: '关于', groups: [{ items: [{ t: 'custom', kind: 'version', label: '关于本项目' }] }] },
 ];

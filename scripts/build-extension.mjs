@@ -9,7 +9,7 @@ import { deflateRawSync } from 'node:zlib';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const extDir = join(root, 'extension');
 const outDir = join(root, 'public', 'downloads');
-const zipName = 'cloudflare-tab-chrome.zip';
+const zipName = 'starttab-chrome.zip';
 
 function walk(dir) {
   const files = [];
@@ -115,5 +115,5 @@ const meta = {
   zipSize: zip.length,
   sha256: createHash('sha256').update(zip).digest('hex'),
 };
-writeFileSync(join(outDir, 'cloudflare-tab-extension.json'), JSON.stringify(meta, null, 2) + '\n');
+writeFileSync(join(outDir, 'starttab-extension.json'), JSON.stringify(meta, null, 2) + '\n');
 console.log(`Built ${zipName}: ${entries.length} files, ${zip.length} bytes, v${manifest.version}`);
