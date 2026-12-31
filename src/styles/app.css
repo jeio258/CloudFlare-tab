@@ -373,7 +373,7 @@ button.tab{font-family:inherit}
 
 /* 右键菜单 */
 .ui-menu{background:var(--panel-bg);color:var(--panel-fg);border-radius:11px;border:1px solid var(--panel-border);
-  box-shadow:var(--shadow-panel);padding:4px;min-width:158px}
+  box-shadow:var(--shadow-panel);padding:4px;min-width:158px;max-height:calc(100vh - 16px);overflow-y:auto;max-width:calc(100vw - 16px)}
 .ui-menu-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:12.5px;cursor:pointer;
   color:var(--panel-fg);white-space:nowrap;transition:background .12s ease}
 .ui-menu-item:hover{background:var(--panel-hover)}

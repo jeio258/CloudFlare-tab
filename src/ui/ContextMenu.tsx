@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export interface MenuItem {
   key: string;
@@ -16,10 +16,35 @@ interface Props {
   onClose: () => void;
 }
 
+interface Box { left: number; top: number; width: number; height: number }
+
+const VIEWPORT_MARGIN = 8;
+const SUBMENU_GAP = 4;
+
+/** 视口内定位：优先贴合鼠标，超出右/下边界时翻转，仍溢出则夹在视口内 */
+function placeBox(anchorX: number, anchorY: number, width: number, height: number): { left: number; top: number } {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let left = anchorX;
+  if (left + width + VIEWPORT_MARGIN > vw) left = vw - width - VIEWPORT_MARGIN;
+  left = Math.max(VIEWPORT_MARGIN, left);
+  let top = anchorY;
+  if (top + height + VIEWPORT_MARGIN > vh) {
+    // 下方放不下：翻转到触发点上方
+    top = anchorY - height;
+  }
+  top = Math.max(VIEWPORT_MARGIN, Math.min(top, Math.max(VIEWPORT_MARGIN, vh - height - VIEWPORT_MARGIN)));
+  return { left, top };
+}
+
 // 原生右键菜单（支持一级子菜单）：替代 antd Dropdown，避免首屏加载 antd
 export function ContextMenu({ x, y, items, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [sub, setSub] = useState<{ items: MenuItem[]; top: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
+  const [menuPos, setMenuPos] = useState<Box | null>(null);
+  const [sub, setSub] = useState<{ items: MenuItem[]; anchorTop: number } | null>(null);
+  const [subPos, setSubPos] = useState<{ left: number; top: number } | null>(null);
 
   useEffect(() => {
     const close = (e: Event) => {
@@ -36,12 +61,44 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
     };
   }, [onClose]);
 
-  const left = Math.min(x, window.innerWidth - 200);
-  const top = Math.min(y, window.innerHeight - 40);
+  // 主菜单渲染后按实际尺寸定位（在绘制前完成，避免闪动）
+  useLayoutEffect(() => {
+    const el = menuRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const width = rect.width || 158;
+    const height = rect.height;
+    const placed = placeBox(x, y, width, height);
+    setMenuPos({ ...placed, width, height });
+  }, [x, y, items]);
+
+  // 子菜单按实际尺寸在父菜单左右/上下翻转，始终留在视口内
+  useLayoutEffect(() => {
+    const el = subRef.current;
+    if (!sub || !el || !menuPos) {
+      setSubPos(null);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const width = rect.width || 130;
+    const height = rect.height;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = menuPos.left + menuPos.width + SUBMENU_GAP;
+    if (left + width + VIEWPORT_MARGIN > vw) left = menuPos.left - width - SUBMENU_GAP;
+    left = Math.max(VIEWPORT_MARGIN, Math.min(left, Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN)));
+    let top = sub.anchorTop;
+    if (top + height + VIEWPORT_MARGIN > vh) top = vh - height - VIEWPORT_MARGIN;
+    top = Math.max(VIEWPORT_MARGIN, top);
+    setSubPos({ left, top });
+  }, [sub, menuPos]);
+
+  const left = menuPos?.left ?? x;
+  const top = menuPos?.top ?? y;
 
   return (
     <div ref={ref} style={{ position: 'fixed', left, top, zIndex: 1000 }}>
-      <div className="ui-menu">
+      <div ref={menuRef} className="ui-menu" style={{ visibility: menuPos ? 'visible' : 'hidden' }}>
         {items.map((it) =>
           it.type === 'divider' ? (
             <div key={it.key} className="ui-menu-sep" />
@@ -57,8 +114,12 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
               onMouseEnter={(e) => {
                 if (it.children?.length) {
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  setSub({ items: it.children, top: r.top });
-                } else setSub(null);
+                  setSub({ items: it.children, anchorTop: r.top });
+                  setSubPos(null);
+                } else {
+                  setSub(null);
+                  setSubPos(null);
+                }
               }}
             >
               <span>{it.label}</span>
@@ -68,7 +129,11 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
         )}
       </div>
       {sub && (
-        <div className="ui-submenu" style={{ left: left + 168, top: Math.min(sub.top, window.innerHeight - 40) }}>
+        <div
+          ref={subRef}
+          className="ui-submenu"
+          style={{ left: subPos?.left ?? left, top: subPos?.top ?? sub.anchorTop, visibility: subPos ? 'visible' : 'hidden' }}
+        >
           <div className="ui-menu">
             {sub.items.map((it) => (
               <div
