@@ -28,16 +28,3 @@ export const WIDGETS: WidgetEntry[] = [
   { key: 'iframe', label: '网页', component: Iframe },
   { key: 'translate', label: '翻译', component: Translate },
 ];
-
-
-export interface WidgetMeta {
-  label: string;
-  /** 首页网格默认占位：1 列 = 64px，跨 2 列即 160px */
-  defaultW: number;
-  defaultH: number;
-}
-
-/** 挂件在首页网格里的默认占位：统一 2 列 × 1 行（160×64） */
-export const WIDGET_META: Record<string, WidgetMeta> = Object.fromEntries(
-  WIDGETS.map(({ key, label }) => [key, { label, defaultW: 2, defaultH: 1 }]),
-);

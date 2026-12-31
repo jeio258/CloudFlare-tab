@@ -67,7 +67,6 @@ export async function sendEmailCode(ctx: Ctx) {
   return ok({ sent: true });
 }
 
-/** 校验邮箱验证码：只校验，不消费 */
 /** 忘记密码：邮箱验证码 + 新密码重置 */
 export async function resetPassword(ctx: Ctx) {
   const email = normalizeEmail(ctx.body.email);
@@ -99,7 +98,7 @@ export const changePassword = (ctx: Ctx) =>
     if (pwErr) return fail(400, pwErr);
     // 密码哈希不随登录态返回：需要时单独按主键读取
     const row = await ctx.env.DB.prepare('select password from users where id = ?').bind(u.id).first<{ password: string }>();
-    if (!row || !(await verifyPassword(oldPassword, row.password, ctx.env))) return fail(400, '原密码错误');
+    if (!row || !(await verifyPassword(oldPassword, row.password))) return fail(400, '原密码错误');
 
     await ctx.env.DB.prepare('update users set password = ? where id = ?')
       .bind(await hashPassword(newPassword, ctx.env), u.id).run();
@@ -127,9 +126,9 @@ export const bindEmail = (ctx: Ctx) =>
     const code = String(ctx.body.code ?? '').trim();
     if (!isEmail(email)) return fail(400, '邮箱格式不正确');
     const cErr = codeError(code);
-  if (cErr) return fail(400, cErr);
+    if (cErr) return fail(400, cErr);
 
-      const row = await findValidCode(ctx, email, 'bind', code);
+    const row = await findValidCode(ctx, email, 'bind', code);
     if (!row) return fail(400, '验证码错误或已过期');
 
     const taken = await emailTaken(ctx.env.DB, email, u.id);

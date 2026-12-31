@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../model/store';
-import { WEEK, lunarParts, pad2 } from '../features/lunar';
+import { WEEK, lunarParts, pad2 } from '../lib/lunar';
 
 interface Props {
   /** 点击时钟区域切换简约模式 */

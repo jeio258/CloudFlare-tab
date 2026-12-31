@@ -22,7 +22,7 @@ export async function updateUserFields(
   return fresh ? toUserInfo(fresh) : null;
 }
 
-export interface NewUser {
+interface NewUser {
   username: string;
   password: string;
   email?: string;

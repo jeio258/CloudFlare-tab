@@ -4,7 +4,7 @@
  */
 import type { TableColumn } from '../shared/tables';
 
-export type ConsoleMode = 'stats' | 'users' | 'notice' | 'defaultData' | 'settings' | 'crud' | 'backup';
+type ConsoleMode = 'stats' | 'users' | 'notice' | 'defaultData' | 'settings' | 'crud' | 'backup';
 
 export interface ConsolePage {
   key: string;

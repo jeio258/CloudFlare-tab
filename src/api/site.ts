@@ -1,8 +1,8 @@
 import { get } from './client';
 
 export interface SiteLink { name: string; url: string; icon: string; sort: number }
-export interface SitePageRef { slug: string; title: string }
-export interface SiteConfig {
+interface SitePageRef { slug: string; title: string }
+interface SiteConfig {
   title: string;
   description: string;
   keywords: string;

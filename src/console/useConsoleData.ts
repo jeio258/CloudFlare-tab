@@ -7,7 +7,7 @@ import { toast } from '../ui/toast';
 
 type Row = Record<string, unknown>;
 
-export interface ConsoleData {
+interface ConsoleData {
   stats: Record<string, number> | null;
   rows: Row[];
   cfg: Record<string, unknown>;

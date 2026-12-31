@@ -94,7 +94,7 @@ const setWallpaper = async (color) => {
     const raw = JSON.parse(localStorage.getItem('gotab2:data') || 'null') || { state: {} };
     raw.state = raw.state || {}; raw.state.settings = raw.state.settings || {};
     raw.state.settings.wallpaper = { ...(raw.state.settings.wallpaper || {}), type: 'color', color: c, brightness: 1 };
-    raw.version = raw.version ?? 3;
+    raw.version = raw.version ?? 4;
     localStorage.setItem('gotab2:data', JSON.stringify(raw));
   }, color);
   await page.reload({ waitUntil: 'load' });

@@ -40,7 +40,7 @@ export async function hashPassword(pw: string, env?: { PBKDF2_ITERATIONS?: strin
   return `pbkdf2$${iterations}$${hex(salt.buffer)}:${hex(await derive(pw, salt, iterations))}`;
 }
 
-export async function verifyPassword(pw: string, stored: string, env?: { PBKDF2_ITERATIONS?: string }) {
+export async function verifyPassword(pw: string, stored: string) {
   const parts = stored.split('$');
   const versioned = parts.length === 3 && parts[0] === 'pbkdf2';
   const iterations = versioned ? Number(parts[1]) : LEGACY_ITERATIONS;

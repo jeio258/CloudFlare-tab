@@ -2,7 +2,7 @@
 // 只走 HTTP 邮件 API（Resend / MailChannels），CF 上不可用 SMTP。
 import { parseJson, type Env } from './http';
 
-export type MailResult = { ok: true } | { ok: false; reason: string };
+type MailResult = { ok: true } | { ok: false; reason: string };
 
 interface MailConfig {
   provider: string;

@@ -9,9 +9,6 @@ const settingsOf = async (ctx: Ctx, key: string): Promise<Cfg> => {
 };
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
-export interface PublicLink { name: string; url: string; icon: string; sort: number }
-export interface PublicPage { slug: string; title: string }
-
 /** 站点公开配置：前端标题/SEO、页脚链接、自定义页面索引、功能开关 */
 export async function getSiteConfig(ctx: Ctx) {
   const [info, linksCfg, pagesCfg, featuresCfg] = await Promise.all([

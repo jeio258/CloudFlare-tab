@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readJson, writeJson } from '../lib/storage';
 
-export type RemoteSource = 'remote' | 'cache' | 'fallback';
+type RemoteSource = 'remote' | 'cache' | 'fallback';
 
-export interface RemoteState<T> {
+interface RemoteState<T> {
   data: T | null;
   loading: boolean;
   error: string | null;

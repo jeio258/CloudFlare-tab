@@ -1,13 +1,11 @@
 import { fail, listOf, ok, type Ctx } from '../lib/http';
 import { withAdmin } from '../lib/auth';
 
-import { TABLES, type TableSpec } from '../../src/shared/tables';
-
-const CRUD: Record<string, TableSpec> = TABLES;
+import { TABLES } from '../../src/shared/tables';
 
 export const crudList = (ctx: Ctx) => withAdmin(ctx, async () => {
   const table = String(ctx.url.searchParams.get('table') ?? '');
-  const spec = CRUD[table];
+  const spec = TABLES[table];
   if (!spec) return fail(400, '未知表');
   const kw = (ctx.url.searchParams.get('keyword') ?? '').trim();
   const statusRaw = ctx.url.searchParams.get('status');
@@ -29,7 +27,7 @@ export const crudList = (ctx: Ctx) => withAdmin(ctx, async () => {
 export const crudAction = (ctx: Ctx) => withAdmin(ctx, async () => {
   const b = ctx.body;
   const table = String(b.table ?? '');
-  const spec = CRUD[table];
+  const spec = TABLES[table];
   if (!spec) return fail(400, '未知表');
   const keyCol = spec.keyCol ?? 'id';
   const id = String(b.id ?? '');

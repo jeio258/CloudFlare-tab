@@ -1,4 +1,4 @@
-// 云端快照同步：推送/拉取/清空只在这里实现，用户中心与迁移面板共用
+// 云端快照同步：推送/拉取/清空只在这里实现（用户中心与重置回退共用）
 import { get, post } from './client';
 import { useApp } from '../model/store';
 import { DEFAULT_ENGINES, DEFAULT_SETTINGS } from '../model/defaults';
@@ -9,7 +9,7 @@ import type { Engine, Group, Settings } from '../model/types';
 const SNAPSHOT_VERSION = 2;
 
 /** 小组件本地内容（便签/倒计时/内嵌页）随快照一起备份 */
-export interface WidgetSnapshot {
+interface WidgetSnapshot {
   note: string;
   countdown: unknown;
   iframe: string;
@@ -17,7 +17,7 @@ export interface WidgetSnapshot {
   searchHistory: string[];
 }
 
-export interface CloudSnapshot {
+interface CloudSnapshot {
   schemaVersion: number;
   groups: Group[];
   activeGroup: string;

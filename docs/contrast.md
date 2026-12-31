@@ -4,9 +4,9 @@
 
 | 表面 | 规则 | 令牌 |
 |---|---|---|
-| 面板 / 弹层 / 输入框 | 永远浅色：白底 + 深字 | `--panel-bg:#fff`、`--panel-fg:#1f2329`、`--panel-muted`、`--panel-hover`、`--panel-border` |
+| 面板 / 弹层 / 输入框 | 永远浅色：白底 + 深字 | `--panel-bg:#fff`、`--panel-fg:#111827`、`--panel-muted:rgb(17 24 39 / 68%)`、`--panel-hover`、`--panel-border:#e2e7ef` |
 | 壁纸上的文字与控件 | 跟随壁纸亮度：深壁纸白字 / 浅壁纸深字，可手动锁定 | `--fg`、`--fg-muted`、`--fg-dim`、`--fg-chip*`、`--fg-shadow-hard`，由 `:root[data-wallpaper="light|dark"]` 切换 |
-| 卡片内部（含小组件） | 跟随卡片 `背景色/字体色` | `--card-bg`、`--card-fg` |
+| 卡片内部（含小组件） | 固定浅色：白底深字（无每卡自定义颜色） | `--card-bg:#fff`、`--card-fg:#111827` |
 
 判定：正文 ≥ 4.5:1，大字（≥18px 或 ≥14px 粗体）≥ 3:1。
 

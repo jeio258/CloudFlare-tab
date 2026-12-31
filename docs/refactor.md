@@ -6,15 +6,21 @@
 
 | 事实 | 唯一来源 | 谁在用 |
 |---|---|---|
-| 卡片默认值 / 尺寸换算 / 展示与打开方式选项 | `src/model/constants.ts` | defaults、CardModal、CardGrid 菜单、批量应用、小组件面板、设置 schema |
-| 卡片 ID 生成 | `src/model/constants.ts` 的 `newId` | store、迁移、引擎、分享码 |
+| 卡片默认值 / 固定尺寸常量 / 展示与打开方式选项 | `src/model/constants.ts` | defaults、CardModal、CardGrid 菜单、小组件面板、设置 schema |
+| 卡片 ID 生成 | `src/model/constants.ts` 的 `newId` | store、导入合并（transfer）、引擎、分享码 |
 | 全部卡片写操作 | `src/model/store.ts` 的 `updateCards` + `patchCards` | 单卡编辑、右键菜单、拖拽、批量、迁移 |
 | 设置字段与文案 | `src/settings/schema.ts`（helper 的 field 参数受 `keyof Settings[sec]` 约束） | 设置抽屉 |
-| 设置抽屉自定义面板 | `src/settings/customs/index.ts` 的 `CUSTOMS`（`Record<CustomKind, …>`） | Drawer |
+| 设置抽屉自定义面板 | `src/settings/customs/index.ts` 的 `CUSTOMS`（`Record<CustomKind, …>`） | Drawer（Version 面板在 `customs/Version.tsx`） |
 | 消息提示 | `src/ui/toast.ts` 的 `toast` | 全站（antd message 已移除） |
 | 弹窗 / 右键菜单 | `src/ui/Modal.tsx`、`src/ui/ContextMenu.tsx` | 首页路径（antd 只在懒加载块中使用） |
 | 本地存储 | `src/lib/storage.ts`（统一 `gotab2:` 前缀与 try/catch） | 汇率缓存、便签、倒计时、内嵌页、搜索历史 |
-| 云端快照 | `src/api/cloud.ts`（pushCloud / pullCloud / clearCloud） | 用户中心、迁移备份、重置 |
+| 云端快照 | `src/api/cloud.ts`（pushCloud / pullCloud / clearCloud） | 用户中心（手动推送/拉取）、重置回退（云端重置） |
+| 导入解析（纯函数） | `src/api/import/legacy.ts`、`bookmarks.ts`、`backup.ts`、`json.ts` | 迁移备份面板（旧版 GoTab / 书签 HTML / JSON 备份） |
+| 导入转换与合并（纯函数） | `src/model/transfer.ts`（`importCardToCardItem` / `mergeImportGroups` / `mergeBackupGroups` / `buildOverwriteGroups` / `mergeEngines`） | 迁移备份面板 |
+| 站点信息抓取 API 封装 | `src/api/siteInfo.ts`（`requestWebsiteInfo` / `fetchWebsiteInfo`） | CardModal「获取信息」、迁移备份「一键补全」 |
+| 并发任务池 | `src/lib/runPool.ts` | 迁移备份批量补全 |
+| 颜色工具（hex→rgb / alpha） | `src/lib/color.ts` | Home 卡片透明度、壁纸亮度估算 |
+| 农历与日期格式化 | `src/lib/lunar.ts` | ClockBlock、Calendar 小组件 |
 | 控制台页面声明（含表格列 key/label） | `src/console/menus.ts` 的 `CONSOLE_PAGES` | 菜单、分发、表格列 |
 | 控制台页面能力推导 | `src/console/meta.ts`（从 menus + tables 推导，不再单独声明集合） | RowActions、views |
 | 卡片/分享页的标题与图标取值 | `src/layout/cards/cardLink.ts` 的 `titleOf`、`iconOf`（只要求最小结构） | CardGrid、FolderPanel、SharePage |
@@ -37,11 +43,18 @@
 
 ## 已删除（不要再加回来）
 
-- 6 个无调用者的接口：`/api/user/profile`、`/api/user/isAdmin`、`/api/getDefaultDataTime`、`GET /api/tools/getWebsiteInfo`、`/api/account/verify-email-code`（保留 `getDefaultData`，首页首次访问会用它套用默认主页）。
+- 无调用者的接口：`/api/user/profile`、`/api/user/isAdmin`、`/api/getDefaultDataTime`、`/api/account/verify-email-code`（保留 `/api/tools/getWebsiteInfo` 的 GET/POST 两种调用，保留 `getDefaultData`，首页首次访问会用它套用默认主页）。
 - 12 个无渲染/无消费者的设置项：9 个入口开关（showResource / showSimpleToggle / showCornerAvatar / showSideAvatar / showNetwork / showSort / showBatch / showDonate / showSettingsCenter）、`layout.gridCols`、`more.batchEdit`、`more.tooltipDelay`。
 - 死文件：`src/ui/QrOverlay.tsx`（二维码已并入 ui/Modal 用法）、`src/layout/cards/CardColorField.tsx`。
 - 死配置：控制台「基础信息」的「后台服务地址」（无任何读取点）、`src/console/meta.ts` 中属于已删除模块的列映射（申请称号、资源类型、文件类型、文件大小、文件地址、上传时间、预览）。
 - 死字段：`Ctx.method`（仅构造不使用）；持久化里的 `history`（rehydrate 本来就会重置为空数组，写进去只是放大每次写入的序列化量）。
+- 被卡片风格预设接管的旧设置项：`layout.cardBlur`（由卡片透明度毛玻璃替代）、`layout.hoverEffect`（由 style1/2/3 悬停行为替代）、`layout.iconTrace`（图标印迹）；`layout.nameShadow` 在「主界面/排版布局」重复出现，只保留主界面一处。
+- 重复入口：设置→书签导入与备份 里的「推送云端/拉取云端」只保留在用户中心「概览」；「重置为默认」只保留在「重置回退」。
+- 卡片风格统一由 `layout.cardStyle`（style1/2/3，单一全局选项）定形：删除每卡 `showType`（含纯图标/纯文字旧形态）、`batch` 批量调整面板与 BatchApply、`more.defaultShow/defaultSize`、`more.useDefault/folderBg/addBg/bgFollow/placeholder`、`more.avoidDuplicate`、`more.fetchInfoSource` 的 network 档、`layout.cardBorder/linkFullBg/customIconFont/cardBg/cardFg/folderIconSize/detachAlign/pageEffect/pageDir`；卡片尺寸固定（图文/竖排跨 2 列=180px，方标按 iori 紧凑瓦片跨 1 列=84px，网格列 84px + 间距 12px；添加按钮卡片沿用原版 CF 的 64×64 单列方形），只保留 `layout.cardStyle` 三风格（style1 横排图文 / style2 竖排居中 / style3 透明原生图标（10px 圆角）+名称），不再提供 `cardHeight/iconSize/iconPadding/mobileCardStyle` 与每卡 `w/h` 调整；上传书签走「书签导入与备份」拖拽区（导入并补全 / 只导入）、`search.alpha/suggest/openInNewTab`、`open.resultTarget`、`simple.dragArea/borderColor/fontColor`、`dock.hideBottom`、`drag.showName`，以及每卡自定义 `backgroundColor/fontColor`（背景色/字体色，卡片统一跟随风格）；`batch.showDesc` 与 `cardShowDesc` 合并为后者。
+- 默认不预置任何分组（空就是空，手动新建分组才出现分组与标签栏）；默认搜索引擎对齐 iori（Google / Baidu / Bing / Github，图标在 `public/engines/`）。HTML 响应通过 `public/_headers` 设为 no-store，刷新即取新构建。
+- 旧版 GoTab 导入（`src/api/import/` + `src/model/transfer.ts`）兼容模块化备份（`appData.listData/freeDragListData`、`wallpaperTheme`、`searchEngineData`、`card`、`clockAndDate`、`openType` 等）、`persist:appData`/当前站旧版缓存及旧版 `groups/listData`，支持合并或覆盖导入；书签 HTML 用 DOMParser 解析。
+- 云端手动推送/拉取入口位于「用户中心 → 概览」（`推送至云端` / `从云端拉取`），迁移面板不再重复提供。
+- 设计稿蓝图：`public/design/ui-redesign.html`，预览地址 `/design/ui-redesign`。
 - 控制台不可达分支：recommendManage / websiteManage / shareManage；`meta.ts` 里与 menus 重复的 6 个集合。
 - `console/meta.ts` 的中文列名 → 字段反查表：列名与字段 key 现在直接声明在 `menus.ts` 的 `columns` 与 `shared/tables.ts` 的 `labels`。
 - `menus.ts` 的 `PAGES` 别名（与 `CONSOLE_PAGES` 同一数组）；`worker/lib/http.ts` 对外的裸 `json` 导出（只保留 `ok`/`fail` 两个出口）。
@@ -69,9 +82,9 @@
 
 | 字段 | 内容 |
 |---|---|
-| `groups` | 分组 + 卡片全部字段（`label/description/link/icon(URL)/internalLink/w/h/showType/openTarget/iconPadding/backgroundColor/fontColor/network/children/widget/x/y`） |
+| `groups` | 分组 + 卡片全部字段（`label/description/link/icon(URL)/internalLink/w/h/openTarget/network/children/widget/x/y`） |
 | `activeGroup` | 当前分组 |
-| `settings` | 13 个分区全部设置项 |
+| `settings` | 12 个分区全部设置项 |
 | `engines` | 搜索引擎（name/url/icon 均为文本/URL） |
 | `widgets` | 便签文本、倒计时（标题+日期）、内嵌页 URL、搜索历史 |
 
@@ -84,8 +97,8 @@
 
 ## 图标与站点信息（国内网络）
 
-- **图标取站点自带的**：`POST /api/tools/getWebsiteInfo` 解析 `<link rel="icon">`（绝对化），无声明用 `${origin}/favicon.ico`。
-- **并行校验 + 备用源**：服务端同时校验"站点自带图标"和备用源 `https://faviconsnap.com/api/favicon?url=<站点>`，自带有效优先，否则用备用源；两者都不可用时仍返回自带地址，交给前端兜底。
+- **图标取站点自带的**：`POST/GET /api/tools/getWebsiteInfo` 解析 `<link rel*=icon>`（含 apple-touch-icon，绝对化；https 页面自动升级 http 图标），无声明用 `${origin}/favicon.ico`。
+- **并行校验 + 备用源**：服务端对最多 4 个候选图标并行校验（content-type 为 image 且体积 ≥100 字节），按声明顺序取第一个可用；全部不可用或 faviconsnap 校验失败时回退 `https://faviconsnap.com/api/favicon?url=<站点>`，交给前端兜底。
 - **前端三级兜底**：`<img onError>` → 备用图标源 → 本地字母 SVG（data URI），不会出现碎图。
-- **站点信息**：桌面 UA 失败或被反爬页命中时换移动端 UA 重试一次；标题按 `og:title → twitter:title → name=title → <title>` 提取，取不到留空（不用域名兜底），由用户手填。
-- **书签导入 / 一键补全**：抓站点自带图标并**覆盖**旧值（不再只在为空时填写）。
+- **站点信息**：桌面 UA 与移动 UA 并行抓取（桌面可用优先，被拦截/无标题时用移动端结果）；标题按 `og:title → twitter:title → name=title → <title>` 提取，取不到留空（不用域名兜底），支持 GBK/GB2312/GB18030 解码。
+- **书签导入 / 一键补全**：补全只覆盖描述与图标；标题仅在为空时补（避免站点长标题覆盖用户维护的名称）；抓取失败且图标为空/默认时回退 faviconsnap。

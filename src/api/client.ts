@@ -1,6 +1,6 @@
 import { getToken, notifyExpired } from './session';
 
-export interface ApiResult<T = unknown> {
+interface ApiResult<T = unknown> {
   code: number;
   msg?: string;
   data: T;
@@ -10,7 +10,7 @@ export interface ApiResult<T = unknown> {
 /** 默认超时：隧道/弱网下避免请求无限挂起，超时给出明确提示 */
 const TIMEOUT_MS = 10_000;
 
-export async function request<T = unknown>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
+async function request<T = unknown>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
   if (init.body) headers['content-type'] = 'application/json';
   const token = getToken();
