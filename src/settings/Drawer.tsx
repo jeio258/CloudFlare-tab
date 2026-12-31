@@ -7,6 +7,7 @@ import type { Item } from './schema';
 import { CUSTOMS } from './customs';
 import type { Settings } from '../model/types';
 import { useIsMobile } from '../lib/useMediaQuery';
+import { effectiveTabIcon, effectiveTabTitle } from '../lib/branding';
 
 /** 设置中心：全部内容由 schema 声明驱动，自定义面板由 CUSTOMS 注册表提供 */
 export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -223,7 +224,7 @@ function ItemRow({ item, value, onChange }: { item: Item; value: unknown; onChan
       case 'select':
         return <Select style={{ width: 160 }} value={String(value)} options={item.options} onChange={onChange} />;
       case 'input':
-        return <Input style={{ width: 260 }} value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />;
+        return <Input style={{ width: 260 }} value={String(value ?? '')} placeholder={item.field === 'tabTitle' ? effectiveTabTitle() : item.field === 'tabIcon' ? effectiveTabIcon() : undefined} onChange={(e) => onChange(e.target.value)} />;
     }
   })();
 

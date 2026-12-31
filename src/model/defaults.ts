@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
     clickOutsideExit: true, keepEmpty: false, clickFeedback: true, sortMode: 'swap',
     cardStyle: 'style1', cardAnim: 'none', cardTransparency: 0,
     cardShowDesc: true, cardDescSize: 12, cardShowLinkRow: true,
+    tabTitle: '', tabIcon: '',
     bottomContent: 'none', bottomHtml: '',
   },
   dock: { show: false, size: 52, gap: 16, bottom: 0, background: true, magnify: true },

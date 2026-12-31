@@ -21,6 +21,13 @@ StartTab 是一个自托管的个人新标签页应用，提供时钟日期、�
 - 服务端：Cloudflare Workers / Pages Functions，数据库使用 D1。
 - 部署：支持 Cloudflare Workers、Cloudflare Pages 与 Docker 单容器。
 
+## 标签页名称与图标
+
+默认标签页标题为「临渊羡鱼」，图标为 `/favicon.svg`（Microsoft Fluent Emoji 3D，MIT 许可）。
+
+- 在「设置 → 排版布局 → 标签页」中修改「标签页名称」和「标签页图标」，即时生效并保存在本地设置。
+- 也可通过构建环境变量设置默认值：`VITE_TAB_TITLE`、`VITE_TAB_ICON`（见 `.env.example`）。
+
 ## 本地运行
 
 ```bash

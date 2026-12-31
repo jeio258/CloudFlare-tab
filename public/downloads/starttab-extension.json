@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "description": "将浏览器新标签页替换为 StartTab 导航页，支持自定义站点地址。",
   "zip": "/downloads/starttab-chrome.zip",
-  "zipSize": 174615,
-  "sha256": "c9ce00c20cf763a3d8cc8ef1b6be6d50a83c0061d5c25fbd557d603b66af33ea"
+  "zipSize": 180531,
+  "sha256": "7d9268a8b78970413b46f2df9d8c6e0fb897c17e540b6650be16b601a8571a75"
 }

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#12151a" />
-    <title>StartTab</title>
+    <title>__TAB_TITLE__</title>
     <meta name="description" content="StartTab 是一个个人新标签页应用，提供时钟、搜索、卡片分组、小组件、壁纸与云端同步。" />
-    <link rel="icon" type="image/png" href="/logo.svg" />
+    <link rel="icon" href="__TAB_ICON__" />
     <!-- 首屏背景：在 JS 到达前直接显示用户保存的壁纸/纯色/渐变，避免黑屏等待 -->
     <script>
       (function () {
@@ -16,6 +16,16 @@
           var raw = localStorage.getItem('gotab2:data');
           if (raw) {
             var state = JSON.parse(raw).state || {};
+            var layout = state.settings && state.settings.layout;
+            if (layout) {
+              var t = layout.tabTitle && String(layout.tabTitle).trim();
+              if (t) document.title = t;
+              var ic = layout.tabIcon && String(layout.tabIcon).trim();
+              if (ic) {
+                var iconEl = document.querySelector('link[rel="icon"]');
+                if (iconEl) iconEl.setAttribute('href', ic);
+              }
+            }
             var w = state.settings && state.settings.wallpaper;
             if (w) {
               if (w.type === 'color' && w.color) {

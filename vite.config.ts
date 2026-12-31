@@ -1,8 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+const escapeHtml = (value: string) => value
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const tabTitle = String(env.VITE_TAB_TITLE ?? '').trim() || '临渊羡鱼';
+  const tabIcon = String(env.VITE_TAB_ICON ?? '').trim() || '/favicon.svg';
+  return {
+  plugins: [
+    react(),
+    {
+      // 构建/开发时把 index.html 的默认标签页标题与图标替换为变量值
+      name: 'tab-branding',
+      transformIndexHtml(html) {
+        return html
+          .replaceAll('__TAB_TITLE__', escapeHtml(tabTitle))
+          .replaceAll('__TAB_ICON__', escapeHtml(tabIcon));
+      },
+    },
+  ],
   server: { host: '0.0.0.0', port: 5300, allowedHosts: true, proxy: { '/api': 'http://127.0.0.1:8788' } },
   build: {
     outDir: 'dist',
@@ -19,4 +37,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });

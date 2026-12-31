@@ -125,6 +125,9 @@ export interface LayoutSettings {
   cardShowDesc: boolean;
   cardDescSize: number;
   cardShowLinkRow: boolean;
+  /** 标签页标题与图标（留空使用默认值 / 变量） */
+  tabTitle: string;
+  tabIcon: string;
   /* 底部内容 */
   bottomContent: 'none' | 'html' | 'hitokoto';
   bottomHtml: string;

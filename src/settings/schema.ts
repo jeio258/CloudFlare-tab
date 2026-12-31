@@ -152,6 +152,10 @@ export const SECTIONS: Section[] = [
   {
     key: 'layout', label: '排版布局',
     groups: [
+      { title: '标签页', items: [
+        { t: 'input', sec: 'layout', field: 'tabTitle', label: '标签页名称', hint: '浏览器标签页标题；留空使用默认标题「临渊羡鱼」' },
+        { t: 'input', sec: 'layout', field: 'tabIcon', label: '标签页图标', hint: '图标地址或站内路径；留空使用默认图标' },
+      ]},
       { title: '顶部区域', items: [
         num('layout', 'topHeight', '顶部高度', 0, 120),
         num('layout', 'topGap', '时间与搜索上下间距', 0, 120),

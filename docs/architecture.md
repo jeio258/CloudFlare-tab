@@ -31,6 +31,7 @@
 | 并发任务池 | `src/lib/runPool.ts` |
 | 日期与农历格式化 | `src/lib/lunar.ts` |
 | 颜色工具 | `src/lib/color.ts` |
+| 标签页标题与图标 | `src/shared/branding.ts`、`src/lib/branding.ts` |
 
 ### 移动端
 
