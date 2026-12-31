@@ -30,18 +30,25 @@ export function Share() {
   }, [fields, share.enabled, share.code, user]);
 
   const toggle = async (enabled: boolean) => {
-    patch('share', { enabled });
-    if (!user) return toast.warning('需要先登录才能分享');
+    if (!user) {
+      toast.warning('需要先登录才能分享');
+      return;
+    }
     if (!enabled) {
       const r = await apiPost('/api/share/disable');
-      toast[r.code === 200 ? 'success' : 'error'](r.code === 200 ? '分享已关闭' : r.msg ?? '操作失败');
+      if (r.code === 200) {
+        patch('share', { enabled: false });
+        toast.success('分享已关闭');
+      } else toast.error(r.msg ?? '操作失败');
       return;
     }
     const r = await apiPost<{ shareCode: string }>('/api/share/enable', {
       code: share.code, title: share.title, description: share.description, keywords: share.keywords, say: share.say,
     });
-    toast[r.code === 200 ? 'success' : 'error'](r.code === 200 ? '分享已开启' : r.msg ?? '操作失败');
-    if (r.code === 200) patch('share', { code: r.data.shareCode });
+    if (r.code === 200) {
+      patch('share', { enabled: true, code: r.data.shareCode });
+      toast.success('分享已开启');
+    } else toast.error(r.msg ?? '操作失败');
   };
 
   return (

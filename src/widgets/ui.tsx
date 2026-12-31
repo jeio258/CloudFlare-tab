@@ -114,6 +114,7 @@ export function WidgetShell({
           {extra}
         </div>
       )}
+      {compact && extra != null && <div className="widget-compact-extra">{extra}</div>}
       {children}
     </div>
   );
