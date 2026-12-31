@@ -39,12 +39,12 @@ export function CustomPage({ slug }: { slug: string }) {
   }, [slug]);
 
   if (state.loading) {
-    return <div style={shell}><div style={{ ...card, textAlign: 'center', color: 'rgb(28 36 52 / 55%)' }}>加载中…</div></div>;
+    return <div style={shell} className="custom-page-shell"><div style={{ ...card, textAlign: 'center', color: 'rgb(28 36 52 / 55%)' }} className="custom-page-card">加载中…</div></div>;
   }
   if (!state.page) {
     return (
-      <div style={shell}>
-        <div style={card}>
+      <div style={shell} className="custom-page-shell">
+        <div style={card} className="custom-page-card">
           <h1 style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-.01em', marginBottom: 8 }}>页面不存在</h1>
           <p style={{ fontSize: 13, color: 'rgb(28 36 52 / 58%)', marginBottom: 18 }}>{state.error || '该自定义页面未配置或已下线。'}</p>
           <a href="/" style={{ color: '#4f6ef7', fontSize: 13, textDecoration: 'none' }}>← 返回首页</a>
@@ -54,8 +54,8 @@ export function CustomPage({ slug }: { slug: string }) {
   }
 
   return (
-    <div style={shell}>
-      <div style={card}>
+    <div style={shell} className="custom-page-shell">
+      <div style={card} className="custom-page-card">
         <h1 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', marginBottom: 12 }}>{state.page.title}</h1>
         <div style={{ fontSize: 13, lineHeight: 1.85, color: 'rgb(28 36 52 / 78%)', whiteSpace: 'pre-wrap' }}>{state.page.content}</div>
         <div style={{ marginTop: 32, paddingTop: 18, borderTop: '1px solid #eef1f6' }}>

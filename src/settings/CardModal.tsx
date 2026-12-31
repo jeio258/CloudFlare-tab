@@ -111,7 +111,7 @@ export function CardModal({ open, card, onClose }: Props) {
 
   return (
     <AntdTheme>
-    <Modal open={open} title={card ? '编辑卡片' : '添加卡片'} onCancel={onClose} onOk={submit} okText="保存" cancelText="取消" destroyOnHidden width={500}>
+    <Modal open={open} className="card-edit-modal" title={card ? '编辑卡片' : '添加卡片'} onCancel={onClose} onOk={submit} okText="保存" cancelText="取消" destroyOnHidden width={500}>
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
         <Form.Item label="卡片类型" name="type">
           <Select options={[

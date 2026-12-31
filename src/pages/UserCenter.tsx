@@ -187,9 +187,9 @@ export function UserCenter() {
   );
 
   return (
-    <div style={pageStyle}>
-      <div style={wrapStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+    <div style={pageStyle} className="user-center-page">
+      <div style={wrapStyle} className="user-center-wrap">
+        <div className="user-center-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>{user ? '用户中心' : '登录 / 注册'}</div>
             <div style={{ fontSize: 12, color: 'rgba(0,0,0,.45)', marginTop: 2 }}>
@@ -198,7 +198,7 @@ export function UserCenter() {
           </div>
           <Button onClick={() => (window.location.href = '/')}>返回主页</Button>
         </div>
-        <div style={{ background: '#fff', border: '1px solid #e7eaf1', borderRadius: 14, padding: '14px 18px', boxShadow: '0 1px 2px rgb(0 0 0 / 4%)' }}>
+        <div className="user-center-card" style={{ background: '#fff', border: '1px solid #e7eaf1', borderRadius: 14, padding: '14px 18px', boxShadow: '0 1px 2px rgb(0 0 0 / 4%)' }}>
           {user ? (
             <Tabs
               activeKey={userTab}

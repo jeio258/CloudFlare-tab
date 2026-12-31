@@ -55,6 +55,19 @@ const SHARE_CSS = `
 .share-head .share-desc{font-size:12px;line-height:18px;opacity:.7;white-space:pre-wrap;word-break:break-word}
 .share-status{margin-top:56px;font-size:13px;line-height:20px;color:rgb(255 255 255 / 88%);
   text-shadow:0 2px 4px rgb(0 0 0 / 28%);text-align:center}
+@media (max-width:768px){
+  .share-page .share-stage{padding:calc(52px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+  .share-home{left:12px;top:calc(12px + env(safe-area-inset-top));min-height:36px;padding:8px 12px}
+  .share-head .share-title{font-size:19px}
+  .share-head .share-say,.share-head .share-desc{font-size:12px}
+  .share-page .tabs{padding:0 2px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .share-page .tab{flex:none;white-space:nowrap;min-height:32px;display:flex;align-items:center}
+  .share-page .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
+  .share-page .cards .card{min-height:64px;padding:9px;gap:7px}
+  .share-page .cards .card .icon{width:28px;height:28px}
+  .share-page .cards .card .title{font-size:12px}
+  .share-page .cards .card .desc{font-size:10.5px}
+}
 `;
 
 function readShareCode(): string {

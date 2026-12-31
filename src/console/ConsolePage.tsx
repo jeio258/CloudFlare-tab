@@ -31,13 +31,14 @@ export function ConsolePage() {
   const [reviewStatus, setReviewStatus] = useState('');
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [creatingUser, setCreatingUser] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const page = useMemo(() => CONSOLE_PAGES.find((p) => p.key === active) ?? CONSOLE_PAGES[0], [active]);
   const { stats, rows, cfg, loading, setCfg, reload } = useConsoleData(page, keyword, reviewStatus);
   const { pending, busy, run } = usePending();
 
   if (!token || !user) {
     return (
-      <div style={{ padding: 48, display: 'flex', justifyContent: 'center' }}>
+      <div className="console-gate" style={{ padding: 48, display: 'flex', justifyContent: 'center' }}>
         <Alert type="warning" showIcon message="需要管理员登录" description="请返回主页，点击右上角头像登录后再进入控制台。"
           action={<Button type="primary" onClick={() => (location.href = '/')}>返回主页</Button>} />
       </div>
@@ -45,7 +46,7 @@ export function ConsolePage() {
   }
   if (user.userType !== 1) {
     return (
-      <div style={{ padding: 48, display: 'flex', justifyContent: 'center' }}>
+      <div className="console-gate" style={{ padding: 48, display: 'flex', justifyContent: 'center' }}>
         <Alert type="error" showIcon message="无权限" description="当前账号不是管理员。"
           action={<Button onClick={() => (location.href = '/')}>返回主页</Button>} />
       </div>
@@ -177,23 +178,25 @@ export function ConsolePage() {
   };
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f4f6fb' }}>
-      <Sider width={188} theme="light" style={{ borderRight: '1px solid #e7eaf1' }}>
+    <Layout className="console-layout" style={{ minHeight: '100vh', background: '#f4f6fb' }}>
+      {menuOpen && <button type="button" className="console-sider-mask" aria-label="关闭菜单" onClick={() => setMenuOpen(false)} />}
+      <Sider className={`console-sider${menuOpen ? ' open' : ''}`} width={188} theme="light" style={{ borderRight: '1px solid #e7eaf1' }}>
         <div style={{ height: 46, display: 'flex', alignItems: 'center', padding: '0 14px', fontWeight: 700, fontSize: 13 }}>管理后台</div>
         <Menu mode="inline" selectedKeys={[active]} items={menuItems}
-          onClick={(e) => { setActive(e.key); setKeyword(''); setReviewStatus(''); setDraft({}); }}
+          onClick={(e) => { setActive(e.key); setKeyword(''); setReviewStatus(''); setDraft({}); setMenuOpen(false); }}
           style={{ borderInlineEnd: 0 }} />
       </Sider>
-      <Layout>
-        <Header style={{ background: '#fff', padding: '0 16px', height: 46, lineHeight: '46px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #e7eaf1' }}>
-          <Typography.Text strong>{page.label}</Typography.Text>
+      <Layout className="console-main">
+        <Header className="console-header" style={{ background: '#fff', padding: '0 16px', height: 46, lineHeight: '46px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #e7eaf1' }}>
+          <button type="button" className="console-menu-btn" aria-label="打开导航菜单" onClick={() => setMenuOpen((v) => !v)}>☰</button>
+          <Typography.Text strong className="console-title">{page.label}</Typography.Text>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
             <Button size="small" onClick={reload}>刷新</Button>
             <Button size="small" onClick={() => (location.href = '/')}>返回主页</Button>
           </div>
         </Header>
-        <Content style={{ padding: '14px 18px', maxWidth: 1040, width: '100%', margin: '0 auto' }}>
-          {renderToolbar()}
+        <Content className="console-content" style={{ padding: '14px 18px', maxWidth: 1040, width: '100%', margin: '0 auto' }}>
+          <div className="console-toolbar-host">{renderToolbar()}</div>
           {renderBody()}
         </Content>
       </Layout>

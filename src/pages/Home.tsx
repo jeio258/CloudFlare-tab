@@ -230,6 +230,7 @@ export function Home() {
             batchSignal={batchSignal}
             onAdd={() => { setEditing(null); setCardOpen(true); }}
             onEdit={(c) => { setEditing(c); setCardOpen(true); }}
+            onBatch={() => setBatchSignal((n) => n + 1)}
           />
         </div>
         {(settings.layout.bottomContent !== 'none' || siteLinks.length > 0 || sitePages.length > 0) && (

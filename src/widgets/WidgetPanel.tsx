@@ -5,6 +5,7 @@ import { CARD_H, CARD_W, DEFAULT_ICON, DEFAULT_OPEN_TARGET } from '../model/cons
 import { WIDGETS } from './index';
 import { toast } from '../ui/toast';
 import './WidgetPanel.css';
+import { useIsMobile } from '../lib/useMediaQuery';
 
 /** 小组件面板预览：与设计稿一致的静态微型预览，整卡点击添加到首页 */
 function WidgetPreview({ kind }: { kind: string }) {
@@ -193,6 +194,7 @@ function WidgetPreview({ kind }: { kind: string }) {
 
 /** 小组件面板：3 列紧凑卡片，点击整卡/＋ 添加到首页 */
 export function WidgetPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const mobile = useIsMobile();
   const addCard = useApp((s) => s.addCard);
   const add = (key: string, label: string) => {
     addCard({
@@ -213,11 +215,12 @@ export function WidgetPanel({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <AntdTheme>
       <Drawer
-        rootClassName="widget-drawer-root"
+        rootClassName={`widget-drawer-root${mobile ? ' is-mobile' : ''}`}
         className="widget-drawer"
         title={title}
-        placement="left"
-        width={600}
+        placement={mobile ? 'bottom' : 'left'}
+        width={mobile ? undefined : 600}
+        height={mobile ? 'calc(100dvh - 56px)' : undefined}
         open={open}
         onClose={onClose}
       >

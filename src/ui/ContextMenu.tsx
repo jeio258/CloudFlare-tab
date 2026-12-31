@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useIsMobile } from '../lib/useMediaQuery';
 
 export interface MenuItem {
   key: string;
@@ -39,6 +40,7 @@ function placeBox(anchorX: number, anchorY: number, width: number, height: numbe
 
 // 原生右键菜单（支持一级子菜单）：替代 antd Dropdown，避免首屏加载 antd
 export function ContextMenu({ x, y, items, onClose }: Props) {
+  const mobile = useIsMobile();
   const ref = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const subRef = useRef<HTMLDivElement>(null);
@@ -92,6 +94,48 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
     top = Math.max(VIEWPORT_MARGIN, top);
     setSubPos({ left, top });
   }, [sub, menuPos]);
+
+  if (mobile) {
+    return (
+      <div ref={ref} className="ctx-sheet-layer">
+        <div className="ctx-sheet-mask" onClick={onClose} />
+        <div className="ctx-sheet" role="menu" aria-label="卡片操作">
+          <div className="ctx-sheet-handle" />
+          <div className="ctx-sheet-body">
+            {items.map((it) => {
+              if (it.type === 'divider') return <div key={it.key} className="ctx-sheet-sep" />;
+              if (it.children?.length) {
+                return (
+                  <div key={it.key} className="ctx-sheet-group">
+                    <div className="ctx-sheet-group-title">{it.label}</div>
+                    <div className="ctx-sheet-children">
+                      {it.children.map((child) => (
+                        <button
+                          key={child.key}
+                          type="button"
+                          className={`ctx-sheet-chip${child.danger ? ' danger' : ''}`}
+                          onClick={() => { child.onClick?.(); onClose(); }}
+                        >{child.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <button
+                  key={it.key}
+                  type="button"
+                  className={`ctx-sheet-row${it.danger ? ' danger' : ''}`}
+                  onClick={() => { it.onClick?.(); onClose(); }}
+                >{it.label}</button>
+              );
+            })}
+          </div>
+          <button type="button" className="ctx-sheet-cancel" onClick={onClose}>取消</button>
+        </div>
+      </div>
+    );
+  }
 
   const left = menuPos?.left ?? x;
   const top = menuPos?.top ?? y;

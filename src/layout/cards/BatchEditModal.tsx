@@ -44,6 +44,7 @@ export function BatchEditModal({ open, ids, onClose, onApplied }: Props) {
   return (
     <AntdTheme>
       <Modal
+        className="batch-edit-modal"
         open={open}
         title={`批量编辑（已选 ${ids.length} 张）`}
         onCancel={onClose}

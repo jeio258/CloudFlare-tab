@@ -23,9 +23,11 @@ interface Props {
   simple: boolean;
   /** 递增信号：顶部「批量」入口触发全选 */
   batchSignal: number;
+  /** 移动端分组标签行右侧的「批量编辑」入口（桌面端仍在左下角） */
+  onBatch: () => void;
 }
 
-/** --grid-col 的固定值（app.css :root），用于列数换算；跨 2 列卡宽 = 2×84 + 12 = 180，与设计稿一致 */
+/** --grid-col 的固定值（app.css :root），用于列数换算；跨 2 列卡宽 = 2×84 + 12 = 180，与网格基准一致 */
 const GRID_COL = 84;
 /** 自由拖拽默认坐标的横向步长：2 列卡宽 180 + 列距 12 = 192 */
 const DRAG_COL_STEP = 192;
@@ -33,7 +35,7 @@ const DRAG_COL_STEP = 192;
 const FOLDER_PANEL_W = 340;
 const FOLDER_PANEL_H = 360;
 
-export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
+export function CardGrid({ onEdit, onAdd, simple, batchSignal, onBatch }: Props) {
   const layout = useApp((s) => s.settings.layout);
   const dragSet = useApp((s) => s.settings.drag);
   const more = useApp((s) => s.settings.more);
@@ -344,6 +346,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
   const folderCard = folderPanel ? group.cards.find((c) => c.id === folderPanel.id) : undefined;
   const cardsClass = [
     'cards',
+    `style-${activeCardStyle.slice(-1)}`,
     freeMode ? 'free' : '',
     freeMode && !dragSet.showName ? 'free-no-name' : '',
     layout.nameScroll ? 'name-scroll' : '',
@@ -371,15 +374,20 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
 
   return (
     <>
-      <div className="tabs">
-        {groups.map((g) => (
-          <div key={g.id} className={`tab ${g.id === group.id ? 'active' : ''}`} onClick={() => setActiveGroup(g.id)}>{g.name}</div>
-        ))}
-        <div className="tab" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>＋</div>
+      <div className="tabs-row">
+        <div className="tabs">
+          {groups.map((g) => (
+            <div key={g.id} className={`tab ${g.id === group.id ? 'active' : ''}`} onClick={() => setActiveGroup(g.id)}>{g.name}</div>
+          ))}
+          <div className="tab" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>＋</div>
+        </div>
+        <button type="button" className="mobile-batch-btn" onClick={onBatch} aria-label="批量编辑" title="批量编辑">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></svg>
+        </button>
       </div>
 
       {batchMode && (
-        <div className="tabs" style={{ justifyContent: 'center' }}>
+        <div className="tabs batch-tabs" style={{ justifyContent: 'center' }}>
           <span className="tab" style={{ background: 'rgba(0,0,0,.35)' }}>已选 {selected.size}</span>
           <button className="tab" onClick={() => setBatchOpen(true)}>批量编辑</button>
           <button className="tab" onClick={() => {
@@ -453,8 +461,16 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
               onDragStart={(e) => { if (freeMode) e.preventDefault(); }}
               onClick={(e) => onCardClick(c, e)}
               onPointerDown={(e) => {
-                if (layout.longPressEdit && e.pointerType === 'touch') {
-                  longPressRef.current = window.setTimeout(() => { movedRef.current = true; toggle(c.id); }, 650);
+                if ((e.target as HTMLElement).closest('.card-more-btn')) return;
+                if (e.pointerType === 'touch' && !freeMode) {
+                  if (layout.longPressEdit) {
+                    longPressRef.current = window.setTimeout(() => { movedRef.current = true; toggle(c.id); }, 650);
+                  } else {
+                    longPressRef.current = window.setTimeout(() => {
+                      movedRef.current = true;
+                      setCtxMenu({ x: 0, y: 0, items: menu(c) });
+                    }, 500);
+                  }
                 }
                 if (!freeMode) return;
                 movedRef.current = false;
@@ -525,6 +541,18 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                 </div>
               )}
               {isFolder && <span className="folder-badge">{c.children?.length ?? 0}</span>}
+              <span
+                className="card-more-btn"
+                role="button"
+                tabIndex={-1}
+                aria-label="更多操作"
+                onPointerDown={(e) => { e.stopPropagation(); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setCtxMenu({ x: 0, y: 0, items: menu(c) });
+                }}
+              >⋯</span>
             </a>
           );
         })}
