@@ -472,9 +472,14 @@ button.tab{font-family:inherit}
 .empty-groups{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:72px 16px;text-align:center}
 .empty-groups-title{font-size:16px;font-weight:600;color:var(--fg);text-shadow:var(--fg-shadow-hard)}
 .empty-groups-hint{font-size:12.5px;color:var(--fg-muted);max-width:340px;line-height:1.6;text-shadow:var(--fg-shadow-hard)}
-.empty-groups-btn{margin-top:8px;height:38px;padding:0 18px;border-radius:999px;border:1px solid var(--surface-glass-border);
-  background:var(--surface-glass);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);transition:background .16s ease,transform .16s ease}
+.empty-groups-icon{width:46px;height:46px;border-radius:14px;background:var(--surface-glass);border:1px solid var(--surface-glass-border);
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;color:var(--fg);backdrop-filter:blur(12px)}
+.empty-groups-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.empty-groups-btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--surface-glass-border);
+  background:#fff;color:#111827;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);transition:background .16s ease,transform .16s ease;display:inline-flex;align-items:center;justify-content:center}
 .empty-groups-btn:hover{background:var(--fg-chip-hover);transform:translateY(-1px)}
+.empty-groups-btn.ghost{background:var(--surface-glass);color:var(--fg);border-color:var(--surface-glass-border)}
+.empty-groups-btn.ghost:hover{background:var(--fg-chip-hover)}
 
 /* 小组件紧凑卡片（首页）保留标题栏里的刷新/编辑/清除等操作入口 */
 .widget-compact-extra{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:18px;flex:none;font-size:11px;line-height:16px}
@@ -589,9 +594,12 @@ button.tab{font-family:inherit}
   /* 空分组 */
   .empty-groups{margin:18px 14px;padding:26px 18px;min-height:0;justify-content:center;background:var(--surface-glass);
     border:1px dashed var(--surface-glass-border);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);gap:8px}
+  .empty-groups-inline{margin-top:24px}
   .empty-groups-title{font-size:15px}
   .empty-groups-hint{font-size:12px;max-width:280px}
-  .empty-groups-btn{height:40px;min-width:140px;font-size:13px;margin-top:6px}
+  .empty-groups-actions{margin-top:6px}
+  .empty-groups-btn{height:44px;min-width:132px;font-size:13px;padding:0 18px}
+  .empty-groups-btn.ghost{border-color:var(--surface-glass-border)}
 
   /* 公告 / 撤销 / 保存提示 */
   .announcement{left:12px;right:12px;width:auto;max-width:none;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px 12px;z-index:48}
@@ -768,4 +776,154 @@ button.tab{font-family:inherit}
   /* 小组件抽屉外壳（WidgetPanel.css 内另有细化） */
   .panel-skeleton{width:100vw!important}
   .settings-drawer-root .ant-drawer-content,.widget-drawer-root .ant-drawer-content{overscroll-behavior:contain}
+}
+
+/* ===== 移动端统一细节：触控尺寸、底部面板头部、用户中心 ===== */
+@media (max-width:768px){
+  /* 顶部按钮统一 44px 触控 */
+  .corner.tl{left:12px;top:calc(10px + env(safe-area-inset-top))}
+  .corner.tr{right:12px;top:calc(10px + env(safe-area-inset-top))}
+  .ctl,.avatar{width:44px;height:44px;border-radius:15px}
+  .avatar{border-radius:50%}
+  .ctl svg,.avatar svg{width:18px;height:18px}
+  .stage{padding-top:calc(60px + env(safe-area-inset-top))}
+  .mobile-batch-btn{width:44px;height:44px;border-radius:12px}
+  .mobile-batch-btn svg{width:17px;height:17px}
+
+  /* 卡片「⋯」：视觉保持紧凑，点击区域扩大到 44px */
+  .card-more-btn{top:0;right:0;width:44px;height:44px;background:transparent;box-shadow:none;border-radius:0;
+    font-size:18px;color:#111827;z-index:4;display:flex;align-items:center;justify-content:center}
+  .card-more-btn::before{content:"";position:absolute;width:26px;height:26px;border-radius:999px;
+    background:rgb(255 255 255 / .78);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgb(0 0 0 / .1);z-index:-1}
+  .card.style-3 .card-more-btn{top:0;right:0;width:44px;height:44px;font-size:15px;color:#fff;background:transparent;box-shadow:none}
+  .card.style-3 .card-more-btn::before{width:22px;height:22px;background:rgb(0 0 0 / .26);box-shadow:none}
+
+  /* 底部面板统一拖拽条与头部 */
+  .card-edit-modal .ant-modal-header,.batch-edit-modal .ant-modal-header{position:relative;padding-top:24px!important}
+  .card-edit-modal .ant-modal-header::before,.batch-edit-modal .ant-modal-header::before{
+    content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;border-radius:3px;background:#c9d0db;transform:translateX(-50%)}
+  .ui-modal-panel{position:relative}
+  .ui-modal-panel::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;border-radius:3px;
+    background:#c9d0db;transform:translateX(-50%);z-index:2}
+  .ui-modal-head{padding-top:22px!important}
+  .folder-panel{padding-top:22px!important}
+  .folder-panel::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;border-radius:3px;
+    background:#c9d0db;transform:translateX(-50%)}
+  .folder-panel-close{width:44px;height:44px}
+  .folder-panel-open-all{height:40px;padding:0 14px}
+
+  /* 设置页头部与表单按钮 */
+  .settings-mobile-back,.settings-mobile-close,.settings-mobile-head-gap{width:44px;height:44px}
+  .settings-mobile-account .ant-btn{height:44px;min-height:44px;border-radius:12px}
+  .settings-mobile-pane .ant-btn{min-height:44px;border-radius:12px}
+
+  /* 其他触控入口 */
+  .announcement .close{width:44px;height:44px}
+  .ctx-sheet-chip{min-height:40px;padding:8px 13px}
+  .ctx-sheet-row{min-height:50px}
+
+  /* 用户中心移动端：深色资料卡、分段标签、统计与同步卡片 */
+  .user-center-page{padding:calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))!important;
+    min-height:100dvh!important;color:#111827;align-items:flex-start!important}
+  .um-head{height:46px;display:flex;align-items:center;gap:4px;margin-bottom:10px}
+  .um-back{width:44px;height:44px;border:0;background:transparent;font-size:26px;line-height:1;color:#111827;cursor:pointer;
+    border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0;margin-left:-6px;flex:none}
+  .um-back:active{background:rgb(17 24 39 / 6%)}
+  .um-head h1{flex:1;min-width:0;font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0}
+  .um-head-gap{width:44px;height:44px;flex:none}
+  .um-profile{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;
+    background:linear-gradient(135deg,#1c2434,#2f3d59);color:#fff;box-shadow:0 10px 24px rgb(17 24 39 / .18);margin-bottom:12px}
+  .um-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#4f6ef7);
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex:none}
+  .um-profile-copy{flex:1;min-width:0}
+  .um-name{font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .um-email{font-size:11.5px;color:rgb(255 255 255 / .7);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .um-role{font-style:normal;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;
+    background:rgb(255 255 255 / .16);color:#dbe4ff;flex:none}
+  .um-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:#e9eef6;border-radius:12px;padding:3px;margin-bottom:12px}
+  .um-tabs button{height:38px;border:0;border-radius:9px;background:transparent;color:#4b5563;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+  .um-tabs button.on{background:#fff;color:#111827;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / .08)}
+  .um-content{display:flex;flex-direction:column;gap:10px}
+  .um-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .um-stat{background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:10px 8px;text-align:center}
+  .um-stat b{display:block;font-size:17px;font-weight:700;color:#111827}
+  .um-stat small{display:block;font-size:10px;color:rgb(17 24 39 / .56);margin-top:1px}
+  .um-card{background:#fff;border:1px solid #e5eaf2;border-radius:15px;overflow:hidden;box-shadow:0 2px 8px rgb(17 24 39 / .03)}
+  .um-card-title{padding:11px 14px 3px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:rgb(17 24 39 / .56)}
+  .um-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:10px 14px;border-top:1px solid #eef1f6}
+  .um-row-copy{min-width:0}
+  .um-row-copy b{display:block;font-size:12.5px;font-weight:600;color:#111827}
+  .um-row-copy small{display:block;font-size:10px;color:rgb(17 24 39 / .56);margin-top:2px;line-height:1.4}
+  .um-row .ant-btn{flex:none;height:40px;min-width:68px;border-radius:10px;font-size:12px}
+  .um-note{font-size:11px;line-height:1.65;color:rgb(17 24 39 / .56);padding:0 2px}
+  .um-ghost-btn,.um-logout{height:44px;border-radius:12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .um-ghost-btn{border:1px solid #d7dde8;background:#fff;color:#111827}
+  .um-logout{margin-top:4px;border:1px solid rgb(217 69 61 / .28);background:#fff;color:#d9453d}
+  .um-panel{background:#fff;border:1px solid #e5eaf2;border-radius:15px;padding:14px 14px 16px;box-shadow:0 2px 8px rgb(17 24 39 / .03)}
+  .um-panel .ant-form-item{margin-bottom:14px}
+  .um-panel .ant-form-item-label>label{font-size:12.5px;font-weight:600}
+  .um-panel .ant-input,.um-panel .ant-input-affix-wrapper{min-height:44px;font-size:16px!important;border-radius:10px}
+  .um-panel .ant-select-single .ant-select-selector{height:44px!important;border-radius:10px;align-items:center}
+  .um-panel .ant-select-selection-item,.um-panel .ant-select-selection-placeholder{line-height:42px!important}
+  .um-panel .ant-btn{min-height:44px;border-radius:12px;font-size:13.5px}
+  .um-panel .ant-btn:not(.ant-btn-block){flex:none;padding:0 12px}
+  .um-inline{display:flex;gap:8px;align-items:center}
+  .um-inline .ant-input,.um-inline .ant-input-affix-wrapper{flex:1;min-width:0}
+  .um-panel .ant-divider{margin:16px 0 12px!important;font-size:12px}
+}
+
+/* 设置主界面内的用户中心紧凑区块 */
+.account-block{background:#fbfcfe;border:1px solid var(--panel-border);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.account-main{display:flex;align-items:center;gap:10px;min-width:0}
+.account-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#4f6ef7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.account-avatar.ghost{background:#eef2f8;color:#64748b}
+.account-copy{min-width:0;flex:1}
+.account-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--panel-fg);line-height:1.35}
+.account-role{font-style:normal;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3f51b5;flex:none}
+.account-sub{font-size:11px;color:var(--panel-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-state{flex:none;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgb(31 157 107 / .12);color:#17764f}
+.account-state.off{background:#f1f4f9;color:#64748b}
+.account-actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;border-top:1px solid var(--panel-border)}
+.account-btn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--panel-border);background:#fff;color:var(--panel-fg);font:inherit;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.account-btn:hover{background:#f7f9fc}
+.account-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.account-btn.danger{color:var(--danger);border-color:rgb(217 69 61 / .25)}
+.account-btn.ghost{background:transparent;border-color:transparent;color:var(--accent);padding:0 6px}
+
+/* 用户中心弹窗与内嵌表单 */
+.user-center-embedded{max-width:640px;margin:0 auto;color:#111827}
+.user-center-embedded .user-center-wrap{max-width:640px}
+.account-center-modal .ant-modal-content{padding:0;border-radius:16px;overflow:hidden}
+.account-center-modal .ant-modal-header{padding:14px 18px 10px;margin:0;border-bottom:1px solid var(--panel-border)}
+.account-center-modal .ant-modal-title{font-size:14px;font-weight:700}
+.account-center-modal .ant-modal-body{padding:14px 16px 18px;max-height:min(72vh,560px);overflow-y:auto}
+.account-center-modal .user-center-embedded{padding:0!important;min-height:0!important;background:transparent!important;display:block!important}
+.account-center-modal .user-center-card{border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+.account-center-modal .user-center-wrap{max-width:none;width:100%}
+.account-center-modal .ant-divider{margin:14px 0!important}
+
+@media (max-width:768px){
+  .account-block{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgb(17 24 39 / .04);margin-bottom:10px}
+  .account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:10px}
+  .account-btn{height:40px;border-radius:10px;font-size:12.5px}
+  .account-btn.danger{grid-column:1 / -1}
+  .account-btn.ghost{background:#fff;border:1px solid var(--panel-border);color:#111827;padding:0 11px}
+  .ant-modal-root:has(.account-center-modal) .ant-modal-wrap{display:flex;align-items:flex-end;overflow:hidden}
+  .account-center-modal{top:auto!important;bottom:0!important;margin:0!important;padding-bottom:0!important;width:100vw!important;max-width:100vw!important}
+  .account-center-modal .ant-modal-content{border-radius:22px 22px 0 0!important;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding:0!important}
+  .account-center-modal .ant-modal-header{padding:20px 16px 10px!important;flex:none;border-bottom:1px solid var(--panel-border);position:relative}
+  .account-center-modal .ant-modal-header::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;border-radius:3px;background:#c9d0db;transform:translateX(-50%)}
+  .account-center-modal .ant-modal-body{padding:12px 14px calc(20px + env(safe-area-inset-bottom))!important;overflow-y:auto;flex:1;min-height:0;max-height:none}
+  .account-center-modal .ant-modal-close{top:12px;right:10px;width:40px;height:40px;border-radius:10px}
+  .account-center-modal .user-center-page.user-center-embedded{padding:0!important;min-height:0!important;background:transparent!important}
+  .account-center-modal .user-center-embedded .um-head{display:none}
+  .account-center-modal .user-center-embedded .um-panel{padding:14px 14px 16px}
+}
+
+/* 控制台移动端菜单按钮：桌面端隐藏 */
+.console-menu-btn,.console-sider-mask{display:none}
+@media (max-width:768px){
+  .console-menu-btn{display:flex}
+  .console-sider-mask{display:block}
 }

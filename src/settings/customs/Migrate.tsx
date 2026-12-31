@@ -399,7 +399,7 @@ export function Migrate() {
 
       <h4>导出备份</h4>
       <div className="row"><div className="label">导出备份 JSON</div><Button onClick={exportJson}>导出</Button></div>
-      <div className="row"><div className="hint">云端推送 / 拉取在「用户中心 → 概览」，重置在「重置回退」。</div></div>
+      <div className="row"><div className="hint">云端推送 / 拉取在「设置 → 主界面 → 用户中心 → 云端同步」，重置在「重置回退」。</div></div>
 
       <Modal
         open={pendingBackup !== null}

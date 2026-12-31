@@ -365,10 +365,42 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal, onBatch }: Props)
   if (!groups.length) {
     return (
       <div className="empty-groups">
+        <span className="empty-groups-icon" aria-hidden="true">＋</span>
         <div className="empty-groups-title">还没有分组</div>
         <div className="empty-groups-hint">新建分组开始整理书签，或到「设置 → 书签导入与备份」导入数据</div>
-        <button type="button" className="empty-groups-btn" onClick={() => addGroup('分组 1')}>＋ 新建分组</button>
+        <div className="empty-groups-actions">
+          <button type="button" className="empty-groups-btn" onClick={() => addGroup('分组 1')}>＋ 新建分组</button>
+        </div>
       </div>
+    );
+  }
+
+  if (group.cards.length === 0) {
+    return (
+      <>
+        <div className="tabs-row">
+          <div className="tabs">
+            {groups.map((g) => (
+              <div key={g.id} className={`tab ${g.id === group.id ? 'active' : ''}`} onClick={() => setActiveGroup(g.id)}>{g.name}</div>
+            ))}
+            <div className="tab" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>＋</div>
+          </div>
+          <button type="button" className="mobile-batch-btn" onClick={onBatch} aria-label="批量编辑" title="批量编辑">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></svg>
+          </button>
+        </div>
+        <div className="empty-groups empty-groups-inline">
+          <span className="empty-groups-icon" aria-hidden="true">＋</span>
+          <div className="empty-groups-title">这个分组还没有卡片</div>
+          <div className="empty-groups-hint">添加第一张卡片，或新建一个分组开始整理。</div>
+          <div className="empty-groups-actions">
+            {layout.showAddButton && (
+              <button type="button" className="empty-groups-btn" onClick={onAdd}>＋ 添加卡片</button>
+            )}
+            <button type="button" className="empty-groups-btn ghost" onClick={() => addGroup(`分组 ${groups.length + 1}`)}>新建分组</button>
+          </div>
+        </div>
+      </>
     );
   }
 
