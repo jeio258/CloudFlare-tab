@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>临渊羡鱼 · 扩展设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <img class="brand" src="icons/icon128.png" alt="" />
+        <div>
+          <p class="eyebrow">TAB EXTENSION</p>
+          <h1>临渊羡鱼 · 新标签页</h1>
+          <p class="lead">将浏览器新标签页替换为你的临渊羡鱼导航页。</p>
+        </div>
+        <span class="version" id="version">v1.0.0</span>
+      </header>
+
+      <form id="settingsForm" class="card" novalidate>
+        <h2>站点地址</h2>
+        <p class="hint">新标签页会打开以下地址。默认使用云端版本；如果你使用自建 Workers / Pages / Docker，填写自己的站点根地址即可。</p>
+        <label class="label" for="siteUrl">站点根地址</label>
+        <input id="siteUrl" name="siteUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://cloudflare-tab.pages.dev/" />
+        <p class="field-hint" id="urlHint">支持 http:// 或 https://；不填协议时自动补全 https://。</p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="submit" class="primary">保存设置</button>
+          <button type="button" class="secondary" id="resetBtn">恢复默认</button>
+          <button type="button" class="secondary" id="openBtn">打开导航页</button>
+        </div>
+      </form>
+
+      <section class="card info">
+        <h2>说明</h2>
+        <ul>
+          <li>打开浏览器新标签页时，会直接进入上面配置的导航页；加载期间会先显示壁纸和时钟骨架。</li>
+          <li>点击工具栏上的扩展图标可以快速打开导航页或进入本设置页。</li>
+          <li>扩展只保存这一个站点地址，不读取浏览记录、书签或页面内容。</li>
+          <li>如需恢复浏览器默认新标签页，在扩展管理页停用或移除本扩展即可。</li>
+        </ul>
+        <p class="default-tip">默认站点：<code id="defaultUrl">https://cloudflare-tab.pages.dev/</code></p>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

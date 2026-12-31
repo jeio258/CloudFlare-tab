@@ -14,7 +14,8 @@
     "pages:deploy": "npm run build:pages && wrangler pages deploy dist --project-name cloudflare-tab",
     "docker:build": "docker build -t cloudflare-tab:local .",
     "docker:run": "docker run --rm -p 8080:8080 -e JWT_SECRET=dev-secret-change-me-please-32-chars-min -v tab-data:/data cloudflare-tab:local",
-    "build:pages": "npm run build && node scripts/pages-prepare.mjs"
+    "build:pages": "npm run build && node scripts/pages-prepare.mjs",
+    "build:extension": "node scripts/build-extension.mjs"
   },
   "dependencies": {
     "antd": "^5.26.0",

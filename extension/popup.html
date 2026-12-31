@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>临渊羡鱼</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img class="brand" src="icons/icon48.png" alt="" />
+      <div class="head-copy">
+        <h1>临渊羡鱼</h1>
+        <p id="version">新标签页扩展</p>
+      </div>
+    </header>
+
+    <section class="site">
+      <span class="site-label">新标签页打开</span>
+      <p class="site-url" id="siteUrl">--</p>
+    </section>
+
+    <p class="badge">已接管浏览器新标签页</p>
+
+    <div class="actions">
+      <button id="openSite" type="button" class="primary">打开导航页</button>
+      <button id="openOptions" type="button" class="secondary">扩展设置</button>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
