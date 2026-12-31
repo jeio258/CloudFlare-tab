@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent, WheelEvent } from 'react';
-import Sortable from 'sortablejs';
 import { lazy, Suspense } from 'react';
 import { ContextMenu } from '../ui/ContextMenu';
 import type { MenuItem } from '../ui/ContextMenu';
@@ -10,7 +9,7 @@ import { useApp } from '../model/store';
 import { OPEN_TARGET_OPTIONS } from '../model/constants';
 import type { CardItem } from '../model/types';
 import { FolderPanel } from './cards/FolderPanel';
-import { WidgetCard } from '../widgets/WidgetCard';
+const WidgetCard = lazy(() => import('../widgets/WidgetCard').then((m) => ({ default: m.WidgetCard })));
 const BatchEditModal = lazy(() => import('./cards/BatchEditModal').then((m) => ({ default: m.BatchEditModal })));
 import { hrefOf, iconOf, isPopup, targetOf, titleOf } from './cards/cardLink';
 import './cards/cards.css';
@@ -110,14 +109,20 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
 
   useEffect(() => {
     if (!gridRef.current || layout.dragInView === false || freeMode) return;
-    const inst = Sortable.create(gridRef.current, {
-      animation: 160, draggable: '.card:not(.add)', ghostClass: 'dragging',
-      onEnd: (evt) => {
-        if (evt.oldIndex == null || evt.newIndex == null) return;
-        moveCard(evt.oldIndex, evt.newIndex);
-      },
-    });
-    return () => inst.destroy();
+    // Sortable 延迟到首屏渲染后按需加载，避免拖拽库阻塞首屏
+    let inst: { destroy: () => void } | null = null;
+    let cancelled = false;
+    void import('sortablejs').then(({ default: SortableCtor }) => {
+      if (cancelled || !gridRef.current) return;
+      inst = SortableCtor.create(gridRef.current, {
+        animation: 160, draggable: '.card:not(.add)', ghostClass: 'dragging',
+        onEnd: (evt) => {
+          if (evt.oldIndex == null || evt.newIndex == null) return;
+          moveCard(evt.oldIndex, evt.newIndex);
+        },
+      });
+    }).catch(() => { /* 拖拽库加载失败不影响卡片点击 */ });
+    return () => { cancelled = true; inst?.destroy(); };
   }, [moveCard, activeGroup, layout.dragInView, freeMode]);
 
   // 点击卡片外部退出批量选择（编辑模式）
@@ -477,7 +482,7 @@ export function CardGrid({ onEdit, onAdd, simple, batchSignal }: Props) {
                 animation: layout.batchShake && selected.has(c.id) ? 'tab-shake .3s infinite' : undefined,
               }}
             >
-              {isWidget && c.widget && <WidgetCard kind={c.widget} />}
+              {isWidget && c.widget && <Suspense fallback={null}><WidgetCard kind={c.widget} /></Suspense>}
               {!isWidget && (
                 <img
                   className="icon"
