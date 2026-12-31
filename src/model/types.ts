@@ -65,6 +65,8 @@ export interface SearchSettings {
   radius: number;
   btnHeight: number;
   localSearch: boolean;
+  /** 在线搜索联想词（请求搜索引擎建议，失败回退本地搜索） */
+  suggest: boolean;
   history: boolean;
   /** 附加搜索：一次向所有已配置引擎提交当前关键词 */
   multi: boolean;

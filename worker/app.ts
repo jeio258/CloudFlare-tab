@@ -6,6 +6,7 @@ import * as pub from './routes/public';
 import * as consoleRoutes from './routes/console';
 import * as crud from './routes/crud';
 import * as account from './routes/account';
+import * as suggest from './routes/suggest';
 import { API_PREFIX } from '../src/shared/paths';
 
 type Handler = (ctx: Ctx) => Promise<Response> | Response;
@@ -36,6 +37,7 @@ const ROUTES: Record<string, Handler> = {
   'GET /api/getWallpapers': pub.getWallpapers,
   'POST /api/tools/getWebsiteInfo': pub.getWebsiteInfo,
   'GET /api/tools/getWebsiteInfo': pub.getWebsiteInfo,
+  'GET /api/tools/searchSuggest': suggest.searchSuggest,
 
   'GET /api/console/stats': consoleRoutes.stats,
   'GET /api/console/users': consoleRoutes.users,

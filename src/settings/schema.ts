@@ -118,6 +118,7 @@ export const SECTIONS: Section[] = [
       { title: '行为', items: [
         sw('search', 'show', '搜索栏'),
         sw('search', 'localSearch', '本地搜索'),
+        sw('search', 'suggest', '搜索联想', '输入时请求搜索引擎联想词，失败自动回退本地卡片联想'),
         sw('search', 'history', '本地历史记录'),
         sw('search', 'multi', '附加搜索', '提交时同时向全部引擎搜索'),
       ]},

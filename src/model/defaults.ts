@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS: Settings = {
   date: { show: true, showYear: true, showMonth: true, showDay: true, showWeek: true, showLunar: true, size: 13 },
   search: {
     show: true, engine: 'google', placeholder: '搜一搜，看一看', radius: 16,
-    btnHeight: 36, localSearch: true, history: true, multi: false,
+    btnHeight: 36, localSearch: true, suggest: true, history: true, multi: false,
   },
   wallpaper: { type: 'static', src: '/wallpaper.webp', color: '#12151a', gradient: 'linear-gradient(135deg,#1f2937,#111827)', brightness: 0.8, blur: 0, carousel: false, carouselList: '', carouselInterval: 30 },
   layout: {

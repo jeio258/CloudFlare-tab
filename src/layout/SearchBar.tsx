@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../model/store';
 import { readJson, writeJson } from '../lib/storage';
 import { DEFAULT_ENGINES } from '../model/defaults';
+import { get } from '../api/client';
 
 const HISTORY_KEY = 'search-history';
 const HISTORY_LIMIT = 10;
+const REMOTE_SUGGEST_DEBOUNCE = 280;
+const REMOTE_SUGGEST_MAX = 8;
 
 const readHistory = (): string[] => {
   const parsed = readJson<unknown>(HISTORY_KEY, []);
@@ -38,6 +41,9 @@ export function SearchBar({ hint }: Props) {
   const [value, setValue] = useState('');
   const [openPanel, setOpenPanel] = useState(false);
   const [engineMenu, setEngineMenu] = useState(false);
+  const [remoteSuggestions, setRemoteSuggestions] = useState<string[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const remoteSeq = useRef(0);
   const engineWrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!engineMenu) return;
@@ -57,6 +63,34 @@ export function SearchBar({ hint }: Props) {
     return allCards.filter((c) => c.label.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)).slice(0, 6);
   }, [value, allCards, search.localSearch]);
 
+  // 在线联想词：250ms 左右防抖 + 请求序号防竞态；失败静默降级为本地卡片联想
+  useEffect(() => {
+    const q = value.trim();
+    const seq = remoteSeq.current + 1;
+    remoteSeq.current = seq;
+    setRemoteSuggestions([]);
+    if (!search.suggest || !q) return;
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams({ q, engine: engine.key, name: engine.name, url: engine.url });
+      void get<{ suggestions?: string[] }>(`/api/tools/searchSuggest?${params.toString()}`).then((r) => {
+        if (!alive || remoteSeq.current !== seq) return;
+        const raw = r.code === 200 && Array.isArray(r.data?.suggestions) ? r.data.suggestions : [];
+        setRemoteSuggestions(
+          raw.filter((s): s is string => typeof s === 'string' && Boolean(s.trim())).slice(0, REMOTE_SUGGEST_MAX),
+        );
+      }).catch(() => {
+        if (alive && remoteSeq.current === seq) setRemoteSuggestions([]);
+      });
+    }, REMOTE_SUGGEST_DEBOUNCE);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [value, engine.key, engine.name, engine.url, search.suggest]);
+
+  // 输入内容或候选列表变化时重置键盘选中项
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [value, suggestions.length, remoteSuggestions.length]);
+
   const pushHistory = (raw: string) => {
     if (!search.history) return;
     setHistory((prev) => {
@@ -70,6 +104,8 @@ export function SearchBar({ hint }: Props) {
     const q = raw.trim();
     if (!q) return;
     pushHistory(q);
+    setOpenPanel(false);
+    setActiveIndex(-1);
     if (kind === 'local') {
       window.open(q, open.target === 'blank' ? '_blank' : '_self');
       return;
@@ -88,6 +124,20 @@ export function SearchBar({ hint }: Props) {
   };
 
   if (!search.show) return null;
+
+  const remoteItems = search.suggest ? remoteSuggestions : [];
+  const totalItems = suggestions.length + remoteItems.length;
+
+  const selectActive = (index: number) => {
+    if (index < 0 || index >= totalItems) return;
+    if (index < suggestions.length) {
+      const card = suggestions[index];
+      if (card) go(card.link, 'local');
+      return;
+    }
+    const term = remoteItems[index - suggestions.length];
+    if (term) go(term);
+  };
 
   return (
     <div className="search-wrap">
@@ -115,14 +165,35 @@ export function SearchBar({ hint }: Props) {
           )}
         </div>
         <input
-          
           value={value}
           placeholder={search.placeholder}
           onChange={(e) => { setValue(e.target.value); setOpenPanel(true); }}
           onFocus={() => setOpenPanel(true)}
           onBlur={() => window.setTimeout(() => setOpenPanel(false), 150)}
           onKeyDown={(e) => {
+            if (e.key === 'ArrowDown' && totalItems > 0) {
+              e.preventDefault();
+              setOpenPanel(true);
+              setActiveIndex((i) => (i + 1) % totalItems);
+              return;
+            }
+            if (e.key === 'ArrowUp' && totalItems > 0) {
+              e.preventDefault();
+              setOpenPanel(true);
+              setActiveIndex((i) => (i <= 0 ? totalItems - 1 : i - 1));
+              return;
+            }
+            if (e.key === 'Escape') {
+              setOpenPanel(false);
+              setActiveIndex(-1);
+              return;
+            }
             if (e.key === 'Enter') {
+              if (activeIndex >= 0 && activeIndex < totalItems) {
+                e.preventDefault();
+                selectActive(activeIndex);
+                return;
+              }
               const first = suggestions[0];
               if (search.localSearch && first && value.trim()) go(first.link, 'local');
               else go(value);
@@ -153,17 +224,41 @@ export function SearchBar({ hint }: Props) {
         </div>
       )}
 
-      {openPanel && suggestions.length > 0 && (
+      {openPanel && value.trim() && totalItems > 0 && (
         <div className="search-panel">
-          {suggestions.map((c) => (
-            <div key={c.id}
-              className="suggest-item"
-              onMouseDown={() => go(c.link, 'local')}>
-              <img src={c.icon} alt="" />
-              <span className="suggest-label">{c.label}</span>
-              <span className="suggest-group">{c.group}</span>
-            </div>
-          ))}
+          {suggestions.length > 0 && (
+            <>
+              {remoteItems.length > 0 && (
+                <div className="search-panel-head"><span>本地卡片</span></div>
+              )}
+              {suggestions.map((c, index) => (
+                <div key={c.id}
+                  className={`suggest-item${activeIndex === index ? ' active' : ''}`}
+                  onMouseDown={() => go(c.link, 'local')}>
+                  <img src={c.icon} alt="" />
+                  <span className="suggest-label">{c.label}</span>
+                  <span className="suggest-group">{c.group}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {remoteItems.length > 0 && (
+            <>
+              <div className="search-panel-head"><span>联想词</span><span>{engine.name}</span></div>
+              {remoteItems.map((term, i) => {
+                const index = suggestions.length + i;
+                return (
+                  <div key={`${term}-${i}`}
+                    className={`suggest-item${activeIndex === index ? ' active' : ''}`}
+                    onMouseDown={() => go(term)}>
+                    <img src={engine.icon} alt="" />
+                    <span className="suggest-label">{term}</span>
+                    <span className="suggest-group">搜索</span>
+                  </div>
+                );
+              })}
+            </>
+          )}
         </div>
       )}
     </div>

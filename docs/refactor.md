@@ -18,6 +18,8 @@
 | 导入解析（纯函数） | `src/api/import/legacy.ts`、`bookmarks.ts`、`backup.ts`、`json.ts` | 迁移备份面板（旧版 GoTab / 书签 HTML / JSON 备份） |
 | 导入转换与合并（纯函数） | `src/model/transfer.ts`（`importCardToCardItem` / `mergeImportGroups` / `mergeBackupGroups` / `buildOverwriteGroups` / `mergeEngines`） | 迁移备份面板 |
 | 站点信息抓取 API 封装 | `src/api/siteInfo.ts`（`requestWebsiteInfo` / `fetchWebsiteInfo`） | CardModal「获取信息」、迁移备份「一键补全」 |
+| 搜索联想词代理 | `worker/lib/suggest.ts`（引擎适配/Baidu 回退/缓存/限流）+ `worker/routes/suggest.ts` | SearchBar、`worker/app.ts` |
+| 小组件面板设计稿 | `public/design/widgets-panel.html` | `src/widgets/WidgetPanel.css` / `WidgetPanel.tsx` 实现参照 |
 | 并发任务池 | `src/lib/runPool.ts` | 迁移备份批量补全 |
 | 颜色工具（hex→rgb / alpha） | `src/lib/color.ts` | Home 卡片透明度、壁纸亮度估算 |
 | 农历与日期格式化 | `src/lib/lunar.ts` | ClockBlock、Calendar 小组件 |
@@ -50,7 +52,7 @@
 - 死字段：`Ctx.method`（仅构造不使用）；持久化里的 `history`（rehydrate 本来就会重置为空数组，写进去只是放大每次写入的序列化量）。
 - 被卡片风格预设接管的旧设置项：`layout.cardBlur`（由卡片透明度毛玻璃替代）、`layout.hoverEffect`（由 style1/2/3 悬停行为替代）、`layout.iconTrace`（图标印迹）；`layout.nameShadow` 在「主界面/排版布局」重复出现，只保留主界面一处。
 - 重复入口：设置→书签导入与备份 里的「推送云端/拉取云端」只保留在用户中心「概览」；「重置为默认」只保留在「重置回退」。
-- 卡片风格统一由 `layout.cardStyle`（style1/2/3，单一全局选项）定形：删除每卡 `showType`（含纯图标/纯文字旧形态）、`batch` 批量调整面板与 BatchApply、`more.defaultShow/defaultSize`、`more.useDefault/folderBg/addBg/bgFollow/placeholder`、`more.avoidDuplicate`、`more.fetchInfoSource` 的 network 档、`layout.cardBorder/linkFullBg/customIconFont/cardBg/cardFg/folderIconSize/detachAlign/pageEffect/pageDir`；卡片尺寸固定（图文/竖排跨 2 列=180px，方标按 iori 紧凑瓦片跨 1 列=84px，网格列 84px + 间距 12px；添加按钮卡片沿用原版 CF 的 64×64 单列方形），只保留 `layout.cardStyle` 三风格（style1 横排图文 / style2 竖排居中 / style3 透明原生图标（10px 圆角）+名称），不再提供 `cardHeight/iconSize/iconPadding/mobileCardStyle` 与每卡 `w/h` 调整；上传书签走「书签导入与备份」拖拽区（导入并补全 / 只导入）、`search.alpha/suggest/openInNewTab`、`open.resultTarget`、`simple.dragArea/borderColor/fontColor`、`dock.hideBottom`、`drag.showName`，以及每卡自定义 `backgroundColor/fontColor`（背景色/字体色，卡片统一跟随风格）；`batch.showDesc` 与 `cardShowDesc` 合并为后者。
+- 卡片风格统一由 `layout.cardStyle`（style1/2/3，单一全局选项）定形：删除每卡 `showType`（含纯图标/纯文字旧形态）、`batch` 批量调整面板与 BatchApply、`more.defaultShow/defaultSize`、`more.useDefault/folderBg/addBg/bgFollow/placeholder`、`more.avoidDuplicate`、`more.fetchInfoSource` 的 network 档、`layout.cardBorder/linkFullBg/customIconFont/cardBg/cardFg/folderIconSize/detachAlign/pageEffect/pageDir`；卡片尺寸固定（图文/竖排跨 2 列=180px，方标按 iori 紧凑瓦片跨 1 列=84px，网格列 84px + 间距 12px；添加按钮卡片沿用原版 CF 的 64×64 单列方形），只保留 `layout.cardStyle` 三风格（style1 横排图文 / style2 竖排居中 / style3 透明原生图标（10px 圆角）+名称），不再提供 `cardHeight/iconSize/iconPadding/mobileCardStyle` 与每卡 `w/h` 调整；上传书签走「书签导入与备份」拖拽区（导入并补全 / 只导入）、`search.alpha/openInNewTab`（`search.suggest` 后在「搜索联想」需求中重新加入）、`open.resultTarget`、`simple.dragArea/borderColor/fontColor`、`dock.hideBottom`、`drag.showName`，以及每卡自定义 `backgroundColor/fontColor`（背景色/字体色，卡片统一跟随风格）；`batch.showDesc` 与 `cardShowDesc` 合并为后者。
 - 默认不预置任何分组（空就是空，手动新建分组才出现分组与标签栏）；默认搜索引擎对齐 iori（Google / Baidu / Bing / Github，图标在 `public/engines/`）。HTML 响应通过 `public/_headers` 设为 no-store，刷新即取新构建。
 - 旧版 GoTab 导入（`src/api/import/` + `src/model/transfer.ts`）兼容模块化备份（`appData.listData/freeDragListData`、`wallpaperTheme`、`searchEngineData`、`card`、`clockAndDate`、`openType` 等）、`persist:appData`/当前站旧版缓存及旧版 `groups/listData`，支持合并或覆盖导入；书签 HTML 用 DOMParser 解析。
 - 云端手动推送/拉取入口位于「用户中心 → 概览」（`推送至云端` / `从云端拉取`），迁移面板不再重复提供。
