@@ -19,7 +19,7 @@
 | 导入转换与合并（纯函数） | `src/model/transfer.ts`（`importCardToCardItem` / `mergeImportGroups` / `mergeBackupGroups` / `buildOverwriteGroups` / `mergeEngines`） | 迁移备份面板 |
 | 站点信息抓取 API 封装 | `src/api/siteInfo.ts`（`requestWebsiteInfo` / `fetchWebsiteInfo`） | CardModal「获取信息」、迁移备份「一键补全」 |
 | 搜索联想词代理 | `worker/lib/suggest.ts`（引擎适配/Baidu 回退/缓存/限流）+ `worker/routes/suggest.ts` | SearchBar、`worker/app.ts` |
-| 小组件面板设计稿 | `public/design/widgets-panel.html` | `src/widgets/WidgetPanel.css` / `WidgetPanel.tsx` 实现参照 |
+| 移动端 UI 设计稿 | `public/design/mobile-ui.html`（预览 `/design/mobile-ui`） | 移动端适配实现参照 |
 | 并发任务池 | `src/lib/runPool.ts` | 迁移备份批量补全 |
 | 颜色工具（hex→rgb / alpha） | `src/lib/color.ts` | Home 卡片透明度、壁纸亮度估算 |
 | 农历与日期格式化 | `src/lib/lunar.ts` | ClockBlock、Calendar 小组件 |
@@ -57,7 +57,6 @@
 - 默认不预置任何分组（空就是空，手动新建分组才出现分组与标签栏）；默认搜索引擎对齐 iori（Google / Baidu / Bing / Github，图标在 `public/engines/`）。HTML 响应通过 `public/_headers` 设为 no-store，刷新即取新构建。
 - 旧版 GoTab 导入（`src/api/import/` + `src/model/transfer.ts`）兼容模块化备份（`appData.listData/freeDragListData`、`wallpaperTheme`、`searchEngineData`、`card`、`clockAndDate`、`openType` 等）、`persist:appData`/当前站旧版缓存及旧版 `groups/listData`，支持合并或覆盖导入；书签 HTML 用 DOMParser 解析。
 - 云端手动推送/拉取入口位于「用户中心 → 概览」（`推送至云端` / `从云端拉取`），迁移面板不再重复提供。
-- 设计稿蓝图：`public/design/ui-redesign.html`，预览地址 `/design/ui-redesign`。
 - 控制台不可达分支：recommendManage / websiteManage / shareManage；`meta.ts` 里与 menus 重复的 6 个集合。
 - `console/meta.ts` 的中文列名 → 字段反查表：列名与字段 key 现在直接声明在 `menus.ts` 的 `columns` 与 `shared/tables.ts` 的 `labels`。
 - `menus.ts` 的 `PAGES` 别名（与 `CONSOLE_PAGES` 同一数组）；`worker/lib/http.ts` 对外的裸 `json` 导出（只保留 `ok`/`fail` 两个出口）。
